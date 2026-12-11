@@ -1,0 +1,4568 @@
+{
+  "url": "https://findrulesoforigin.org/api/getftalist?showall=false",
+  "data": [
+    {
+      "FtaId": 13,
+      "FtaName": "AAP.A25TM 24: CARICOM-Venezuela",
+      "FtaStatus": "In force",
+      "FtaYear": 1993,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 18,
+      "FtaName": "AAP.A25TM 31: CARICOM-Colombia",
+      "FtaStatus": "In force",
+      "FtaYear": 1997,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 60,
+      "FtaName": "Algeria-Mauritania",
+      "FtaStatus": "Signed",
+      "FtaYear": 1996,
+      "IsSigned": true,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 77,
+      "FtaName": "Belize-Guatemala",
+      "FtaStatus": "In force",
+      "FtaYear": 2010,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 90,
+      "FtaName": "Canada for LDCs",
+      "FtaStatus": "In force",
+      "FtaYear": 1983,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 100,
+      "FtaName": "CEPA, India-Korea",
+      "FtaStatus": "In force",
+      "FtaYear": 2010,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 107,
+      "FtaName": "China for LDCs",
+      "FtaStatus": "In force",
+      "FtaYear": 2001,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 109,
+      "FtaName": "China-Macao",
+      "FtaStatus": "In force",
+      "FtaYear": 2004,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 117,
+      "FtaName": "CU, EU-San Marino",
+      "FtaStatus": "In force",
+      "FtaYear": 2002,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 143,
+      "FtaName": "EPA, China-Hong Kong",
+      "FtaStatus": "In force",
+      "FtaYear": 2004,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 144,
+      "FtaName": "EPA, EAC-EU (Interim Agreement)",
+      "FtaStatus": "In force",
+      "FtaYear": 2008,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 153,
+      "FtaName": "EPA, Japan-Mexico",
+      "FtaStatus": "In force",
+      "FtaYear": 2005,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 155,
+      "FtaName": "EPA, Japan-Philippines",
+      "FtaStatus": "In force",
+      "FtaYear": 2008,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 163,
+      "FtaName": "EU for GSP Countries",
+      "FtaStatus": "In force",
+      "FtaYear": 1971,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 203,
+      "FtaName": "FTA, Australia-China",
+      "FtaStatus": "In force",
+      "FtaYear": 2015,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 247,
+      "FtaName": "FTA, CACM & Panama-EU",
+      "FtaStatus": "In force",
+      "FtaYear": 2013,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 258,
+      "FtaName": "FTA, Canada-Jordan",
+      "FtaStatus": "In force",
+      "FtaYear": 2012,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 272,
+      "FtaName": "FTA, Chile-Indonesia",
+      "FtaStatus": "In force",
+      "FtaYear": 2019,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 280,
+      "FtaName": "FTA, China-Costa Rica",
+      "FtaStatus": "In force",
+      "FtaYear": 2011,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 287,
+      "FtaName": "FTA, China-New Zealand",
+      "FtaStatus": "In force",
+      "FtaYear": 2008,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 326,
+      "FtaName": "FTA, EFTA-Canada",
+      "FtaStatus": "In force",
+      "FtaYear": 2009,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 344,
+      "FtaName": "FTA, EFTA-Morocco",
+      "FtaStatus": "In force",
+      "FtaYear": 1999,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 348,
+      "FtaName": "FTA, EFTA-Peru",
+      "FtaStatus": "In force",
+      "FtaYear": 2011,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 355,
+      "FtaName": "FTA, EFTA-Tunisia",
+      "FtaStatus": "In force",
+      "FtaYear": 2005,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 379,
+      "FtaName": "FTA, EU-Japan",
+      "FtaStatus": "In force",
+      "FtaYear": 2019,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 386,
+      "FtaName": "FTA, EU-MERCOSUR",
+      "FtaStatus": "In force",
+      "FtaYear": 2026,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 389,
+      "FtaName": "FTA, EU-Montenegro",
+      "FtaStatus": "In force",
+      "FtaYear": 2008,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 398,
+      "FtaName": "FTA, EU-Tunisia",
+      "FtaStatus": "In force",
+      "FtaYear": 1998,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 446,
+      "FtaName": "FTA, Jordan-Kuwait",
+      "FtaStatus": "In force",
+      "FtaYear": 2005,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 451,
+      "FtaName": "FTA, Jordan-Syria",
+      "FtaStatus": "In force",
+      "FtaYear": 2002,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 473,
+      "FtaName": "FTA, Macedonia-Ukraine",
+      "FtaStatus": "In force",
+      "FtaYear": 2001,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 520,
+      "FtaName": "FTA, Russia-Serbia and Montenegro",
+      "FtaStatus": "In force",
+      "FtaYear": 2000,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 533,
+      "FtaName": "Trans-Pacific Strategic Economic Partnership Agreement",
+      "FtaStatus": "In force",
+      "FtaYear": 2006,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": "Trans-Pacific Strategic Economic Partner..."
+    },
+    {
+      "FtaId": 567,
+      "FtaName": "Iran-Turkey",
+      "FtaStatus": "In force",
+      "FtaYear": 2015,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 576,
+      "FtaName": "Jordan-Lebanon",
+      "FtaStatus": "In force",
+      "FtaYear": 1993,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 601,
+      "FtaName": "Mauritania-Morocco",
+      "FtaStatus": "In force",
+      "FtaYear": 1986,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 619,
+      "FtaName": "Mozambique-Zimbabwe",
+      "FtaStatus": "In force",
+      "FtaYear": 2005,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 624,
+      "FtaName": "Norway for GSP countries",
+      "FtaStatus": "In force",
+      "FtaYear": 1971,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 631,
+      "FtaName": "PATCRA",
+      "FtaStatus": "In force",
+      "FtaYear": 1977,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 637,
+      "FtaName": "Regional group, ASEAN",
+      "FtaStatus": "In force",
+      "FtaYear": 1992,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 642,
+      "FtaName": "Agreement on CIS FTA",
+      "FtaStatus": "In force",
+      "FtaYear": 1996,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 652,
+      "FtaName": "Regional group, MERCOSUR (AAP.CE 18)",
+      "FtaStatus": "In force",
+      "FtaYear": 1991,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 679,
+      "FtaName": "United States for Caribbean Basin Economic Recovery Act (CBERA)",
+      "FtaStatus": "In force",
+      "FtaYear": 1984,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": "United States for Caribbean Basin Econom..."
+    },
+    {
+      "FtaId": 704,
+      "FtaName": "FTA, Colombia-Costa Rica",
+      "FtaStatus": "In force",
+      "FtaYear": 2016,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 716,
+      "FtaName": "DCFTA, EU-Georgia",
+      "FtaStatus": "In force",
+      "FtaYear": 2014,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 728,
+      "FtaName": "FTA, Israel-Ukraine",
+      "FtaStatus": "In force",
+      "FtaYear": 2021,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 826,
+      "FtaName": "Armenia for LDCs",
+      "FtaStatus": "In force",
+      "FtaYear": 2015,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 828,
+      "FtaName": "Cuba-El Salvador",
+      "FtaStatus": "In force",
+      "FtaYear": 2012,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 840,
+      "FtaName": "FTA, Moldova-Turkey",
+      "FtaStatus": "In force",
+      "FtaYear": 2016,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 861,
+      "FtaName": "United States Special Trade Preferences for Nepal",
+      "FtaStatus": "In force",
+      "FtaYear": 2017,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": "United States Special Trade Preferences ..."
+    },
+    {
+      "FtaId": 873,
+      "FtaName": "GSTP",
+      "FtaStatus": "In force",
+      "FtaYear": 1989,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 896,
+      "FtaName": "FTA, EAEU-Serbia",
+      "FtaStatus": "In force",
+      "FtaYear": 2021,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 962,
+      "FtaName": "FTA, UK-Andean countries",
+      "FtaStatus": "In force",
+      "FtaYear": 2021,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 964,
+      "FtaName": "UK-Central America Association Agreement",
+      "FtaStatus": "In force",
+      "FtaYear": 2021,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 973,
+      "FtaName": "UK-Morocco Association Agreement",
+      "FtaStatus": "In force",
+      "FtaYear": 2021,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 983,
+      "FtaName": "FTA, Cambodia-South Korea",
+      "FtaStatus": "In force",
+      "FtaYear": 2022,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1066,
+      "FtaName": "EPA, UK-Kenya",
+      "FtaStatus": "In force",
+      "FtaYear": 2021,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1071,
+      "FtaName": "FTA, UK-Vietnam",
+      "FtaStatus": "In force",
+      "FtaYear": 2021,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1074,
+      "FtaName": "UK for GSP Countries (Enhanced Framework)",
+      "FtaStatus": "Inactive",
+      "FtaYear": 2022,
+      "IsSigned": false,
+      "InNegotiation": true,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1085,
+      "FtaName": "EU-Turkey (coal and steel)",
+      "FtaStatus": "In force",
+      "FtaYear": 1996,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1096,
+      "FtaName": "Treaty on CIS FTA",
+      "FtaStatus": "In force",
+      "FtaYear": 2012,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1099,
+      "FtaName": "FTA, Belarus-Russian Federation",
+      "FtaStatus": "Inactive",
+      "FtaYear": 2012,
+      "IsSigned": false,
+      "InNegotiation": true,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1101,
+      "FtaName": "FTA, Kazakhstan-Russian Federation",
+      "FtaStatus": "Inactive",
+      "FtaYear": 2012,
+      "IsSigned": false,
+      "InNegotiation": true,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1102,
+      "FtaName": "FTA, Kyrgyzstan-Russian Federation",
+      "FtaStatus": "Inactive",
+      "FtaYear": 2013,
+      "IsSigned": false,
+      "InNegotiation": true,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1108,
+      "FtaName": "FTA, Belarus-Uzbekistan",
+      "FtaStatus": "Inactive",
+      "FtaYear": 1999,
+      "IsSigned": false,
+      "InNegotiation": true,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1110,
+      "FtaName": "FTA, Azerbaijan-Georgia",
+      "FtaStatus": "Inactive",
+      "FtaYear": 2002,
+      "IsSigned": false,
+      "InNegotiation": true,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1117,
+      "FtaName": "FTA, Armenia-Turkmenistan",
+      "FtaStatus": "In force",
+      "FtaYear": 1996,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1119,
+      "FtaName": "FTA, Azerbaijan-Ukraine",
+      "FtaStatus": "Inactive",
+      "FtaYear": 1999,
+      "IsSigned": false,
+      "InNegotiation": true,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 2,
+      "FtaName": "AAP.A14TM 07: Brazil-Uruguay",
+      "FtaStatus": "In force",
+      "FtaYear": 1992,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 9,
+      "FtaName": "AAP.A25TM 16: Venezuela for Honduras",
+      "FtaStatus": "In force",
+      "FtaYear": 1986,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 36,
+      "FtaName": "AAP.CE 42: Chile-Cuba",
+      "FtaStatus": "In force",
+      "FtaYear": 2008,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 46,
+      "FtaName": "AAP.CE 52: Cuba-Paraguay",
+      "FtaStatus": "Inactive",
+      "FtaYear": 2009,
+      "IsSigned": false,
+      "InNegotiation": true,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 48,
+      "FtaName": "AAP.CE 55: MERCOSUR-Mexico",
+      "FtaStatus": "In force",
+      "FtaYear": 2003,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 68,
+      "FtaName": "APTA (formerly Bangkok Agreement)",
+      "FtaStatus": "In force",
+      "FtaYear": 1976,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 123,
+      "FtaName": "ECOTA",
+      "FtaStatus": "Signed",
+      "FtaYear": 2003,
+      "IsSigned": true,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 142,
+      "FtaName": "EPA, Chile-Japan",
+      "FtaStatus": "In force",
+      "FtaYear": 2007,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 147,
+      "FtaName": "EPA, EU-CAEMC & São Tomé and Príncipe",
+      "FtaStatus": "In force",
+      "FtaYear": 2014,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 148,
+      "FtaName": "EPA, EU-Pacific Islands",
+      "FtaStatus": "In force",
+      "FtaYear": 2009,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 159,
+      "FtaName": "EPA, Japan-Viet Nam",
+      "FtaStatus": "In force",
+      "FtaYear": 2009,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 212,
+      "FtaName": "FTA, Australia-Singapore",
+      "FtaStatus": "In force",
+      "FtaYear": 2003,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 259,
+      "FtaName": "FTA, Canada-Korea",
+      "FtaStatus": "In force",
+      "FtaYear": 2015,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 265,
+      "FtaName": "FTA, Canada-Ukraine",
+      "FtaStatus": "In force",
+      "FtaYear": 2017,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 291,
+      "FtaName": "FTA, China-Singapore",
+      "FtaStatus": "In force",
+      "FtaYear": 2009,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 299,
+      "FtaName": "FTA, Chinese Taipei-Panama",
+      "FtaStatus": "In force",
+      "FtaYear": 2004,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 303,
+      "FtaName": "FTA, Colombia-Korea",
+      "FtaStatus": "In force",
+      "FtaYear": 2016,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 336,
+      "FtaName": "FTA, EFTA-Jordan",
+      "FtaStatus": "In force",
+      "FtaYear": 2002,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 342,
+      "FtaName": "FTA, EFTA-Mexico",
+      "FtaStatus": "In force",
+      "FtaYear": 2001,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 356,
+      "FtaName": "FTA, EFTA-Turkey",
+      "FtaStatus": "In force",
+      "FtaYear": 1992,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 372,
+      "FtaName": "FTA, EU-Chile",
+      "FtaStatus": "In force",
+      "FtaYear": 2005,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 374,
+      "FtaName": "FTA, EU-Egypt",
+      "FtaStatus": "In force",
+      "FtaYear": 2004,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 387,
+      "FtaName": "FTA, EU-Mexico",
+      "FtaStatus": "In force",
+      "FtaYear": 2000,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 440,
+      "FtaName": "FTA, Israel-United States",
+      "FtaStatus": "In force",
+      "FtaYear": 1985,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 447,
+      "FtaName": "FTA, Jordan-Libya",
+      "FtaStatus": "Inactive",
+      "FtaYear": 1998,
+      "IsSigned": false,
+      "InNegotiation": true,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 464,
+      "FtaName": "FTA, Korea-Turkey",
+      "FtaStatus": "In force",
+      "FtaYear": 2013,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 478,
+      "FtaName": "FTA, Mauritius-Turkey",
+      "FtaStatus": "In force",
+      "FtaYear": 2013,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 482,
+      "FtaName": "FTA, Mexico-Nicaragua",
+      "FtaStatus": "Inactive",
+      "FtaYear": 2012,
+      "IsSigned": false,
+      "InNegotiation": true,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 493,
+      "FtaName": "FTA, Morocco-Tunisia",
+      "FtaStatus": "In force",
+      "FtaYear": 1999,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 504,
+      "FtaName": "FTA, Pakistan-Sri Lanka",
+      "FtaStatus": "In force",
+      "FtaYear": 2005,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 509,
+      "FtaName": "FTA, Panama-Peru",
+      "FtaStatus": "In force",
+      "FtaYear": 2012,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 531,
+      "FtaName": "FTA, Syria-Turkey",
+      "FtaStatus": "Inactive",
+      "FtaYear": 2011,
+      "IsSigned": false,
+      "InNegotiation": true,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 534,
+      "FtaName": "FTA, Triangulo del Norte-Colombia",
+      "FtaStatus": "In force",
+      "FtaYear": 2009,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 536,
+      "FtaName": "FTA, Tunisia-Turkey",
+      "FtaStatus": "In force",
+      "FtaYear": 2005,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 566,
+      "FtaName": "Iran-Syria",
+      "FtaStatus": "In force",
+      "FtaYear": 2009,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 572,
+      "FtaName": "Iraq-Morocco",
+      "FtaStatus": "In force",
+      "FtaYear": 1982,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 580,
+      "FtaName": "Jordan-Sudan",
+      "FtaStatus": "In force",
+      "FtaYear": 2003,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 597,
+      "FtaName": "Libya-Morocco",
+      "FtaStatus": "Inactive",
+      "FtaYear": 1998,
+      "IsSigned": false,
+      "InNegotiation": true,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 598,
+      "FtaName": "Malawi-Mozambique",
+      "FtaStatus": "In force",
+      "FtaYear": 2006,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 603,
+      "FtaName": "Mauritius-Pakistan",
+      "FtaStatus": "In force",
+      "FtaYear": 2007,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 625,
+      "FtaName": "Organization of the Islamic Cooperation (OIC)",
+      "FtaStatus": "In force",
+      "FtaYear": 2022,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": "Organization of the Islamic Cooperation ..."
+    },
+    {
+      "FtaId": 645,
+      "FtaName": "Regional group, ECCAS",
+      "FtaStatus": "Signed",
+      "FtaYear": 1983,
+      "IsSigned": true,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 648,
+      "FtaName": "Regional group, European Union",
+      "FtaStatus": "In force",
+      "FtaYear": 1968,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 673,
+      "FtaName": "Tajikistan for LDCs",
+      "FtaStatus": "In force",
+      "FtaYear": 2003,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 680,
+      "FtaName": "United States for Caribbean Basin Trade Partnership Act (CBTPA)",
+      "FtaStatus": "In force",
+      "FtaYear": 2000,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": "United States for Caribbean Basin Trade ..."
+    },
+    {
+      "FtaId": 684,
+      "FtaName": "FTA, Australia-Japan",
+      "FtaStatus": "In force",
+      "FtaYear": 2015,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 751,
+      "FtaName": "Chile for LDCs",
+      "FtaStatus": "In force",
+      "FtaYear": 2014,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 752,
+      "FtaName": "FTA, Mexico-Panama",
+      "FtaStatus": "In force",
+      "FtaYear": 2015,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 768,
+      "FtaName": "FTA, China-Maldives",
+      "FtaStatus": "In force",
+      "FtaYear": 2025,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 816,
+      "FtaName": "AAP.CE 24: Chile-Colombia",
+      "FtaStatus": "In force",
+      "FtaYear": 2009,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 827,
+      "FtaName": "Kyrgyzstan for Developing Countries",
+      "FtaStatus": "In force",
+      "FtaYear": 2015,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 876,
+      "FtaName": "FTA, Canada-Honduras",
+      "FtaStatus": "In force",
+      "FtaYear": 2014,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 895,
+      "FtaName": "ECA, Chinese Taipei-Eswatini",
+      "FtaStatus": "In force",
+      "FtaYear": 2018,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 938,
+      "FtaName": "FTA, UK-Turkey",
+      "FtaStatus": "In force",
+      "FtaYear": 2021,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 963,
+      "FtaName": "EPA, UK-CARIFORUM",
+      "FtaStatus": "In force",
+      "FtaYear": 2021,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 974,
+      "FtaName": "EPA, UK-Pacific States (Interim)",
+      "FtaStatus": "In force",
+      "FtaYear": 2021,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 979,
+      "FtaName": "Framework on Economic Cooperation and Trade between Palestine and Canada",
+      "FtaStatus": "In force",
+      "FtaYear": 1999,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": "Framework on Economic Cooperation and Tr..."
+    },
+    {
+      "FtaId": 1062,
+      "FtaName": "FTA, Australia-UK",
+      "FtaStatus": "In force",
+      "FtaYear": 2023,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 25,
+      "FtaName": "AAP.CE 13: Argentina-Paraguay",
+      "FtaStatus": "In force",
+      "FtaYear": 1989,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 32,
+      "FtaName": "AAP.CE 36: MERCOSUR-Bolivia",
+      "FtaStatus": "In force",
+      "FtaYear": 1997,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 44,
+      "FtaName": "AAP.CE 50: Cuba-Peru",
+      "FtaStatus": "In force",
+      "FtaYear": 2001,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 62,
+      "FtaName": "Algeria-Tunisia",
+      "FtaStatus": "In force",
+      "FtaYear": 2014,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 85,
+      "FtaName": "Brazil-Suriname (Rice)",
+      "FtaStatus": "In force",
+      "FtaYear": 2006,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 92,
+      "FtaName": "CARICOM-Cuba",
+      "FtaStatus": "In force",
+      "FtaYear": 2005,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 93,
+      "FtaName": "Cartagena Agreement",
+      "FtaStatus": "In force",
+      "FtaYear": 1969,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 103,
+      "FtaName": "RCEP",
+      "FtaStatus": "In force",
+      "FtaYear": 2022,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 115,
+      "FtaName": "CU, EU-Andorra",
+      "FtaStatus": "In force",
+      "FtaYear": 1991,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 141,
+      "FtaName": "EPA, Cariforum-EU",
+      "FtaStatus": "In force",
+      "FtaYear": 2008,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 156,
+      "FtaName": "EPA, Japan-Singapore",
+      "FtaStatus": "In force",
+      "FtaYear": 2002,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 182,
+      "FtaName": "FTA, AAP.CE 66: Bolivia-Mexico",
+      "FtaStatus": "In force",
+      "FtaYear": 2010,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 199,
+      "FtaName": "FTA, ASEAN-India",
+      "FtaStatus": "In force",
+      "FtaYear": 2010,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 202,
+      "FtaName": "FTA, Australia-Chile",
+      "FtaStatus": "In force",
+      "FtaYear": 2009,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 211,
+      "FtaName": "FTA, Australia-Peru",
+      "FtaStatus": "In force",
+      "FtaYear": 2020,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 234,
+      "FtaName": "FTA, Bosnia and Herzegovina-Turkey",
+      "FtaStatus": "In force",
+      "FtaYear": 2003,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 246,
+      "FtaName": "FTA, CACM-Dominican Republic",
+      "FtaStatus": "In force",
+      "FtaYear": 2001,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 249,
+      "FtaName": "FTA, CACM-Panama",
+      "FtaStatus": "In force",
+      "FtaYear": 2003,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 275,
+      "FtaName": "FTA, Chile-Panama",
+      "FtaStatus": "In force",
+      "FtaYear": 2008,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 277,
+      "FtaName": "FTA, Chile-Turkey",
+      "FtaStatus": "In force",
+      "FtaYear": 2011,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 278,
+      "FtaName": "FTA, Chile-United States",
+      "FtaStatus": "In force",
+      "FtaYear": 2004,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 279,
+      "FtaName": "FTA, Chile-Viet Nam",
+      "FtaStatus": "In force",
+      "FtaYear": 2014,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 316,
+      "FtaName": "FTA, EEU-Vietnam",
+      "FtaStatus": "In force",
+      "FtaYear": 2016,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 328,
+      "FtaName": "FTA, EFTA-Colombia",
+      "FtaStatus": "In force",
+      "FtaYear": 2011,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 335,
+      "FtaName": "FTA, EFTA-Israel",
+      "FtaStatus": "In force",
+      "FtaYear": 1993,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 339,
+      "FtaName": "FTA, EFTA-Macedonia",
+      "FtaStatus": "In force",
+      "FtaYear": 2002,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 353,
+      "FtaName": "FTA, EFTA-Singapore",
+      "FtaStatus": "In force",
+      "FtaYear": 2003,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 365,
+      "FtaName": "FTA, Egypt-Turkey",
+      "FtaStatus": "In force",
+      "FtaYear": 2007,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 416,
+      "FtaName": "FTA, GCC-Singapore",
+      "FtaStatus": "In force",
+      "FtaYear": 2013,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 431,
+      "FtaName": "PTA, Indonesia-Pakistan",
+      "FtaStatus": "In force",
+      "FtaYear": 2013,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 434,
+      "FtaName": "FTA, Israel & Palestine-Mexico",
+      "FtaStatus": "In force",
+      "FtaYear": 2000,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 460,
+      "FtaName": "FTA, Korea-Peru",
+      "FtaStatus": "In force",
+      "FtaYear": 2011,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 525,
+      "FtaName": "FTA, Singapore-Sri Lanka",
+      "FtaStatus": "In force",
+      "FtaYear": 2018,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 538,
+      "FtaName": "FTA, USA-DRCAFTA",
+      "FtaStatus": "In force",
+      "FtaYear": 2006,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 573,
+      "FtaName": "Israel-Jordan",
+      "FtaStatus": "In force",
+      "FtaYear": 2005,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 578,
+      "FtaName": "Jordan-Palestine",
+      "FtaStatus": "In force",
+      "FtaYear": 1995,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 585,
+      "FtaName": "Korea for LDCs",
+      "FtaStatus": "In force",
+      "FtaYear": 2000,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 606,
+      "FtaName": "FTA, MERCOSUR-Israel",
+      "FtaStatus": "In force",
+      "FtaYear": 2009,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 610,
+      "FtaName": "MERCOSUR-Palestine",
+      "FtaStatus": "Signed",
+      "FtaYear": 2011,
+      "IsSigned": true,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 620,
+      "FtaName": "MSG",
+      "FtaStatus": "In force",
+      "FtaYear": 1993,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 633,
+      "FtaName": "Regional group, Aladi: A.REG 04",
+      "FtaStatus": "In force",
+      "FtaYear": 1984,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 639,
+      "FtaName": "Regional group, CAEMC",
+      "FtaStatus": "In force",
+      "FtaYear": 1999,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 656,
+      "FtaName": "Regional group, SACU",
+      "FtaStatus": "In force",
+      "FtaYear": 1970,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 718,
+      "FtaName": "FTA, EU-Singapore",
+      "FtaStatus": "In force",
+      "FtaYear": 2019,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 735,
+      "FtaName": "FTA, Montenegro-Ukraine",
+      "FtaStatus": "In force",
+      "FtaYear": 2013,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 737,
+      "FtaName": "Panama-Trinidad and Tobago",
+      "FtaStatus": "In force",
+      "FtaYear": 2016,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 750,
+      "FtaName": "Regional group, Alianza del Pacifico",
+      "FtaStatus": "In force",
+      "FtaYear": 2016,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 774,
+      "FtaName": "Regional Group, Eurasian Economic Union (EEU)",
+      "FtaStatus": "In force",
+      "FtaYear": 2015,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": "Regional Group, Eurasian Economic Union ..."
+    },
+    {
+      "FtaId": 798,
+      "FtaName": "CEPA, Australia-Indonesia",
+      "FtaStatus": "In force",
+      "FtaYear": 2020,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 820,
+      "FtaName": "Zimbabwe-Namibia Trade Agreement",
+      "FtaStatus": "In force",
+      "FtaYear": 1993,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 825,
+      "FtaName": "Armenia for Developing Countries",
+      "FtaStatus": "In force",
+      "FtaYear": 2015,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 830,
+      "FtaName": "Swiss-Liechtenstein Customs Union",
+      "FtaStatus": "In force",
+      "FtaYear": 1924,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 952,
+      "FtaName": "Russian Federation (EAEU) for LDCs",
+      "FtaStatus": "In force",
+      "FtaYear": 2016,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 961,
+      "FtaName": "FTA, UK-Korea",
+      "FtaStatus": "In force",
+      "FtaYear": 2021,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 976,
+      "FtaName": "EPA, UK-SACUM",
+      "FtaStatus": "In force",
+      "FtaYear": 2021,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1044,
+      "FtaName": "CEPA, Japan-UK",
+      "FtaStatus": "In force",
+      "FtaYear": 2021,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1078,
+      "FtaName": "FTA, UK-Moldova",
+      "FtaStatus": "In force",
+      "FtaYear": 2021,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1100,
+      "FtaName": "FTA, Georgia-Russian Federation",
+      "FtaStatus": "In force",
+      "FtaYear": 1994,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1105,
+      "FtaName": "FTA, Russian Federation-Turkmenistan",
+      "FtaStatus": "In force",
+      "FtaYear": 1993,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 38,
+      "FtaName": "AAP.CE 44: Cuba-Uruguay",
+      "FtaStatus": "Inactive",
+      "FtaYear": 2008,
+      "IsSigned": false,
+      "InNegotiation": true,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 43,
+      "FtaName": "AAP.CE 49: Colombia-Cuba",
+      "FtaStatus": "In force",
+      "FtaYear": 2001,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 45,
+      "FtaName": "AAP.CE 51: Cuba-Mexico",
+      "FtaStatus": "In force",
+      "FtaYear": 2001,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 88,
+      "FtaName": "Canada for Commonwealth Caribbean Countries",
+      "FtaStatus": "In force",
+      "FtaYear": 1986,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": "Canada for Commonwealth Caribbean Countr..."
+    },
+    {
+      "FtaId": 91,
+      "FtaName": "Canada-New Zealand",
+      "FtaStatus": "In force",
+      "FtaYear": 1982,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 121,
+      "FtaName": "Dominican Republic-Panama",
+      "FtaStatus": "In force",
+      "FtaYear": 2002,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 131,
+      "FtaName": "Egypt-Palestine",
+      "FtaStatus": "In force",
+      "FtaYear": 1994,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 140,
+      "FtaName": "EPA, Brunei-Japan",
+      "FtaStatus": "In force",
+      "FtaYear": 2008,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 149,
+      "FtaName": "EPA, EU-SADC",
+      "FtaStatus": "In force",
+      "FtaYear": 2016,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 152,
+      "FtaName": "EPA, Japan-Malaysia",
+      "FtaStatus": "In force",
+      "FtaYear": 2006,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 181,
+      "FtaName": "FTA, AAP.CE 60: Mexico-Uruguay",
+      "FtaStatus": "In force",
+      "FtaYear": 2004,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 196,
+      "FtaName": "AANZFTA",
+      "FtaStatus": "In force",
+      "FtaYear": 2010,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 220,
+      "FtaName": "FTA, Bahrain-United States",
+      "FtaStatus": "In force",
+      "FtaYear": 2006,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 224,
+      "FtaName": "FTA, Belarus-Serbia",
+      "FtaStatus": "Inactive",
+      "FtaYear": 2021,
+      "IsSigned": false,
+      "InNegotiation": true,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 250,
+      "FtaName": "FTA, Canada-Chile",
+      "FtaStatus": "In force",
+      "FtaYear": 1997,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 266,
+      "FtaName": "FTA, CAN-EU",
+      "FtaStatus": "In force",
+      "FtaYear": 2013,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 293,
+      "FtaName": "FTA, China-Switzerland",
+      "FtaStatus": "In force",
+      "FtaYear": 2014,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 305,
+      "FtaName": "FTA, Colombia-United States",
+      "FtaStatus": "In force",
+      "FtaYear": 2012,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 324,
+      "FtaName": "FTA, EFTA-Bosnia and Herzegovina",
+      "FtaStatus": "In force",
+      "FtaYear": 2015,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 330,
+      "FtaName": "FTA, EFTA-Egypt",
+      "FtaStatus": "In force",
+      "FtaYear": 2007,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 337,
+      "FtaName": "FTA, EFTA-Korea",
+      "FtaStatus": "In force",
+      "FtaYear": 2006,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 428,
+      "FtaName": "FTA, India-Sri Lanka",
+      "FtaStatus": "In force",
+      "FtaYear": 2001,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 458,
+      "FtaName": "FTA, Korea-New Zealand",
+      "FtaStatus": "In force",
+      "FtaYear": 2015,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 508,
+      "FtaName": "FTA, Palestine-Turkey",
+      "FtaStatus": "In force",
+      "FtaYear": 2005,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 528,
+      "FtaName": "FTA, Singapore-United States",
+      "FtaStatus": "In force",
+      "FtaYear": 2004,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 605,
+      "FtaName": "MERCOSUR-India",
+      "FtaStatus": "In force",
+      "FtaYear": 2009,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 617,
+      "FtaName": "Morocco-Saudi Arabia",
+      "FtaStatus": "In force",
+      "FtaYear": 1987,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 632,
+      "FtaName": "PICTA",
+      "FtaStatus": "In force",
+      "FtaYear": 2007,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 638,
+      "FtaName": "Regional group, CACM",
+      "FtaStatus": "In force",
+      "FtaYear": 1961,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 640,
+      "FtaName": "Regional group, CARICOM",
+      "FtaStatus": "In force",
+      "FtaYear": 1973,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 650,
+      "FtaName": "Regional group, IOC",
+      "FtaStatus": "In force",
+      "FtaYear": 2000,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 654,
+      "FtaName": "Regional group, SAARC",
+      "FtaStatus": "In force",
+      "FtaYear": 2006,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 659,
+      "FtaName": "Regional group, WAEMU",
+      "FtaStatus": "Inactive",
+      "FtaYear": 2014,
+      "IsSigned": false,
+      "InNegotiation": true,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 674,
+      "FtaName": "Turkey for GSP countries",
+      "FtaStatus": "In force",
+      "FtaYear": 2002,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 697,
+      "FtaName": "FTA, Chile-Hong Kong",
+      "FtaStatus": "In force",
+      "FtaYear": 2014,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 702,
+      "FtaName": "FTA, Chinese Taipei-New Zealand",
+      "FtaStatus": "In force",
+      "FtaYear": 2013,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 819,
+      "FtaName": "Inter-Korean Exchange and Cooperation Act",
+      "FtaStatus": "In force",
+      "FtaYear": 1990,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 831,
+      "FtaName": "Cuba-Nicaragua",
+      "FtaStatus": "In force",
+      "FtaYear": 2014,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 832,
+      "FtaName": "Iran-Bosnia and Herzegovina",
+      "FtaStatus": "In force",
+      "FtaYear": 2010,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 837,
+      "FtaName": "AAP.CE 63: Uruguay-Venezuela",
+      "FtaStatus": "In force",
+      "FtaYear": 2009,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 851,
+      "FtaName": "FTA, EU-Kosovo",
+      "FtaStatus": "In force",
+      "FtaYear": 2016,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 863,
+      "FtaName": "FTA, Australia-Hong Kong",
+      "FtaStatus": "In force",
+      "FtaYear": 2020,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 865,
+      "FtaName": "Ecuador-Nicaragua",
+      "FtaStatus": "In force",
+      "FtaYear": 2017,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 886,
+      "FtaName": "FTA, EAEU-Singapore",
+      "FtaStatus": "Signed",
+      "FtaYear": 2019,
+      "IsSigned": true,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 899,
+      "FtaName": "Unites States-Japan Trade Agreement",
+      "FtaStatus": "In force",
+      "FtaYear": 2020,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 906,
+      "FtaName": "Turkey for LDCs",
+      "FtaStatus": "In force",
+      "FtaYear": 2002,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 951,
+      "FtaName": "Russian Federation (EAEU) for Developing Countries",
+      "FtaStatus": "In force",
+      "FtaYear": 2016,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": "Russian Federation (EAEU) for Developing..."
+    },
+    {
+      "FtaId": 975,
+      "FtaName": "UK-Palestinian Authority Political, Trade and Partnership Agreement (Interim)",
+      "FtaStatus": "In force",
+      "FtaYear": 2021,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": "UK-Palestinian Authority Political, Trad..."
+    },
+    {
+      "FtaId": 977,
+      "FtaName": "UK-Tunisia Association Agreement",
+      "FtaStatus": "In force",
+      "FtaYear": 2021,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1077,
+      "FtaName": "EU-UK TCA",
+      "FtaStatus": "In force",
+      "FtaYear": 2021,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1091,
+      "FtaName": "FTA, EU-Iceland",
+      "FtaStatus": "In force",
+      "FtaYear": 1973,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1103,
+      "FtaName": "FTA, Moldova-Russian Federation",
+      "FtaStatus": "Inactive",
+      "FtaYear": 2012,
+      "IsSigned": false,
+      "InNegotiation": true,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1116,
+      "FtaName": "FTA, Armenia-Tajikistan",
+      "FtaStatus": "Inactive",
+      "FtaYear": 2000,
+      "IsSigned": false,
+      "InNegotiation": true,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1118,
+      "FtaName": "FTA, Armenia-Ukraine",
+      "FtaStatus": "Inactive",
+      "FtaYear": 2000,
+      "IsSigned": false,
+      "InNegotiation": true,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1121,
+      "FtaName": "FTA, Kyrgyzstan-Ukraine",
+      "FtaStatus": "Inactive",
+      "FtaYear": 1999,
+      "IsSigned": false,
+      "InNegotiation": true,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1123,
+      "FtaName": "FTA, Ukraine-Uzbekistan",
+      "FtaStatus": "Inactive",
+      "FtaYear": 1999,
+      "IsSigned": false,
+      "InNegotiation": true,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 40,
+      "FtaName": "AAP.CE 46: Cuba-Ecuador",
+      "FtaStatus": "In force",
+      "FtaYear": 2001,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 59,
+      "FtaName": "Algeria-Jordan",
+      "FtaStatus": "In force",
+      "FtaYear": 1999,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 65,
+      "FtaName": "Australia for GSP Countries",
+      "FtaStatus": "In force",
+      "FtaYear": 1966,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 94,
+      "FtaName": "CECA, ASEAN-Korea",
+      "FtaStatus": "In force",
+      "FtaYear": 2007,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 127,
+      "FtaName": "Egypt-Jordan",
+      "FtaStatus": "In force",
+      "FtaYear": 1999,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 138,
+      "FtaName": "EHP, Peru-Thailand",
+      "FtaStatus": "In force",
+      "FtaYear": 2011,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 145,
+      "FtaName": "EPA, ECOWAS & Mauritania-EU",
+      "FtaStatus": "In force",
+      "FtaYear": 2008,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 157,
+      "FtaName": "EPA, Japan-Switzerland",
+      "FtaStatus": "In force",
+      "FtaYear": 2009,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 158,
+      "FtaName": "EPA, Japan-Thailand",
+      "FtaStatus": "In force",
+      "FtaYear": 2007,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 171,
+      "FtaName": "EU-Overseas Countries and Territories",
+      "FtaStatus": "In force",
+      "FtaYear": 1971,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 205,
+      "FtaName": "ECTA, Australia-India",
+      "FtaStatus": "In force",
+      "FtaYear": 2022,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 213,
+      "FtaName": "FTA, Australia-Thailand",
+      "FtaStatus": "In force",
+      "FtaYear": 2005,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 245,
+      "FtaName": "FTA, CACM-Chile",
+      "FtaStatus": "In force",
+      "FtaYear": 2002,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 252,
+      "FtaName": "FTA, Canada-Costa Rica",
+      "FtaStatus": "In force",
+      "FtaYear": 2002,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 271,
+      "FtaName": "FTA, Chile-China",
+      "FtaStatus": "In force",
+      "FtaYear": 2006,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 281,
+      "FtaName": "FTA, China-Iceland",
+      "FtaStatus": "In force",
+      "FtaYear": 2014,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 295,
+      "FtaName": "FTA, Chinese Taipei-El Salvador and Honduras",
+      "FtaStatus": "In force",
+      "FtaYear": 2008,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": "FTA, Chinese Taipei-El Salvador and Hond..."
+    },
+    {
+      "FtaId": 331,
+      "FtaName": "FTA, EFTA-GCC",
+      "FtaStatus": "In force",
+      "FtaYear": 2014,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 332,
+      "FtaName": "FTA, EFTA-Hong Kong",
+      "FtaStatus": "In force",
+      "FtaYear": 2012,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 343,
+      "FtaName": "FTA, EFTA-Montenegro",
+      "FtaStatus": "In force",
+      "FtaYear": 2012,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 357,
+      "FtaName": "FTA, EFTA-Ukraine",
+      "FtaStatus": "In force",
+      "FtaYear": 2012,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 359,
+      "FtaName": "FTA, Egypt-Morocco",
+      "FtaStatus": "In force",
+      "FtaYear": 1999,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 368,
+      "FtaName": "CEPA, EU-Armenia",
+      "FtaStatus": "In force",
+      "FtaYear": 2018,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 378,
+      "FtaName": "FTA, EU-Israel",
+      "FtaStatus": "In force",
+      "FtaYear": 2000,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 381,
+      "FtaName": "FTA, EU-Korea",
+      "FtaStatus": "In force",
+      "FtaYear": 2011,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 382,
+      "FtaName": "FTA, EU-Lebanon",
+      "FtaStatus": "In force",
+      "FtaYear": 2006,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 399,
+      "FtaName": "DCFTA, EU-Ukraine",
+      "FtaStatus": "In force",
+      "FtaYear": 2014,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 452,
+      "FtaName": "FTA, Jordan-Turkey",
+      "FtaStatus": "Inactive",
+      "FtaYear": 2018,
+      "IsSigned": false,
+      "InNegotiation": true,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 500,
+      "FtaName": "FTA, Oman-United States",
+      "FtaStatus": "In force",
+      "FtaYear": 2009,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 511,
+      "FtaName": "FTA, Panama-United States",
+      "FtaStatus": "In force",
+      "FtaYear": 2012,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 589,
+      "FtaName": "Kyrgyzstan for LDCs",
+      "FtaStatus": "In force",
+      "FtaYear": 2006,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 615,
+      "FtaName": "Morocco for African LDCs",
+      "FtaStatus": "In force",
+      "FtaYear": 2001,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 635,
+      "FtaName": "Regional group, Aladi: AAP.AG 02 (Seeds)",
+      "FtaStatus": "In force",
+      "FtaYear": 1991,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 647,
+      "FtaName": "Regional group, EFTA",
+      "FtaStatus": "In force",
+      "FtaYear": 1960,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 651,
+      "FtaName": "Regional group, League Of Arab States",
+      "FtaStatus": "In force",
+      "FtaYear": 1998,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 669,
+      "FtaName": "SPARTECA",
+      "FtaStatus": "In force",
+      "FtaYear": 1981,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 681,
+      "FtaName": "United States for GSP countries",
+      "FtaStatus": "In force",
+      "FtaYear": 1976,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 717,
+      "FtaName": "DCFTA, EU-Moldova",
+      "FtaStatus": "In force",
+      "FtaYear": 2014,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 767,
+      "FtaName": "FTA, EFTA-Georgia",
+      "FtaStatus": "In force",
+      "FtaYear": 2017,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 784,
+      "FtaName": "EEU-Iran (Interim)",
+      "FtaStatus": "In force",
+      "FtaYear": 2019,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 786,
+      "FtaName": "Thailand for LDCs",
+      "FtaStatus": "In force",
+      "FtaYear": 2015,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 813,
+      "FtaName": "EU for GSP+ Countries",
+      "FtaStatus": "In force",
+      "FtaYear": 2005,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 853,
+      "FtaName": "African Continental Free Trade Area (AfCFTA)",
+      "FtaStatus": "In force",
+      "FtaYear": 2023,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": "African Continental Free Trade Area (AfC..."
+    },
+    {
+      "FtaId": 857,
+      "FtaName": "Norway for LDCs",
+      "FtaStatus": "In force",
+      "FtaYear": 1971,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 858,
+      "FtaName": "New Zealand for LDCs",
+      "FtaStatus": "In force",
+      "FtaYear": 1972,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 859,
+      "FtaName": "FTA, Georgia-Hong Kong",
+      "FtaStatus": "In force",
+      "FtaYear": 2019,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 955,
+      "FtaName": "Belarus (EAEU) for Developing Countries",
+      "FtaStatus": "In force",
+      "FtaYear": 2016,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 965,
+      "FtaName": "UK-Chile Association Agreement",
+      "FtaStatus": "In force",
+      "FtaYear": 2021,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 972,
+      "FtaName": "UK-Switzerland trade agreement",
+      "FtaStatus": "In force",
+      "FtaYear": 2021,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1059,
+      "FtaName": "ECA, Belize-Chinese Taipei",
+      "FtaStatus": "In force",
+      "FtaYear": 2022,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1065,
+      "FtaName": "EPA, UK-Cote dIvoire",
+      "FtaStatus": "In force",
+      "FtaYear": 2021,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1072,
+      "FtaName": "UK-Mexico Trade Continuity Agreement",
+      "FtaStatus": "In force",
+      "FtaYear": 2021,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1076,
+      "FtaName": "UK for GSP Countries",
+      "FtaStatus": "Inactive",
+      "FtaYear": 2023,
+      "IsSigned": false,
+      "InNegotiation": true,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1079,
+      "FtaName": "EPA, UK-Cameroon",
+      "FtaStatus": "In force",
+      "FtaYear": 2021,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1107,
+      "FtaName": "FTA, Russian Federation-Uzbekistan",
+      "FtaStatus": "Inactive",
+      "FtaYear": 2016,
+      "IsSigned": false,
+      "InNegotiation": true,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1111,
+      "FtaName": "FTA, Georgia-Kazakhstan",
+      "FtaStatus": "Inactive",
+      "FtaYear": 2002,
+      "IsSigned": false,
+      "InNegotiation": true,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1106,
+      "FtaName": "FTA, Russian Federation-Ukraine",
+      "FtaStatus": "Inactive",
+      "FtaYear": 2012,
+      "IsSigned": false,
+      "InNegotiation": true,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1125,
+      "FtaName": "FTA, Turkmenistan-Uzbekistan",
+      "FtaStatus": "Signed",
+      "FtaYear": 1996,
+      "IsSigned": true,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1063,
+      "FtaName": "FTA, UK-Ukraine",
+      "FtaStatus": "In force",
+      "FtaYear": 2021,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1104,
+      "FtaName": "FTA, Russian Federation-Tajikistan",
+      "FtaStatus": "Inactive",
+      "FtaYear": 2015,
+      "IsSigned": false,
+      "InNegotiation": true,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1109,
+      "FtaName": "FTA, Armenia-Georgia",
+      "FtaStatus": "Inactive",
+      "FtaYear": 2002,
+      "IsSigned": false,
+      "InNegotiation": true,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1113,
+      "FtaName": "FTA, Georgia-Ukraine",
+      "FtaStatus": "Inactive",
+      "FtaYear": 2002,
+      "IsSigned": false,
+      "InNegotiation": true,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1114,
+      "FtaName": "FTA, Armenia-Kyrgyzstan",
+      "FtaStatus": "Inactive",
+      "FtaYear": 2000,
+      "IsSigned": false,
+      "InNegotiation": true,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1120,
+      "FtaName": "FTA, Kazakhstan-Ukraine",
+      "FtaStatus": "Inactive",
+      "FtaYear": 1999,
+      "IsSigned": false,
+      "InNegotiation": true,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1127,
+      "FtaName": "FTA, Azerbaijan-Moldova",
+      "FtaStatus": "Inactive",
+      "FtaYear": 1996,
+      "IsSigned": false,
+      "InNegotiation": true,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1129,
+      "FtaName": "FTA, Kazakhstan-Kyrgyzstan",
+      "FtaStatus": "Inactive",
+      "FtaYear": 1995,
+      "IsSigned": false,
+      "InNegotiation": true,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1130,
+      "FtaName": "FTA, Belarus-Turkmenistan",
+      "FtaStatus": "In force",
+      "FtaYear": 1994,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1211,
+      "FtaName": "AAP.CE 75: Chile-Ecuador",
+      "FtaStatus": "In force",
+      "FtaYear": 2022,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1,
+      "FtaName": "AAP.A14TM 06: Argentina-Brazil-Uruguay",
+      "FtaStatus": "In force",
+      "FtaYear": 1992,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 14,
+      "FtaName": "AAP.A25TM 25: Venezuela for Nicaragua",
+      "FtaStatus": "In force",
+      "FtaYear": 1992,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 15,
+      "FtaName": "AAP.A25TM 26: Venezuela for Costa Rica",
+      "FtaStatus": "In force",
+      "FtaYear": 1986,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 27,
+      "FtaName": "AAP.CE 22: Bolivia-Chile",
+      "FtaStatus": "In force",
+      "FtaYear": 1993,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 57,
+      "FtaName": "Afghanistan-India",
+      "FtaStatus": "In force",
+      "FtaYear": 2003,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 99,
+      "FtaName": "CEP, Hong Kong-New Zealand",
+      "FtaStatus": "In force",
+      "FtaYear": 2011,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 104,
+      "FtaName": "Chile-India",
+      "FtaStatus": "In force",
+      "FtaYear": 2007,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 111,
+      "FtaName": "Chinese Taipei for LDCs",
+      "FtaStatus": "In force",
+      "FtaYear": 2003,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 118,
+      "FtaName": "CU, EU-Turkey",
+      "FtaStatus": "In force",
+      "FtaYear": 1995,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 124,
+      "FtaName": "European Economic Area",
+      "FtaStatus": "In force",
+      "FtaYear": 1994,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 136,
+      "FtaName": "EHP, India-Thailand",
+      "FtaStatus": "In force",
+      "FtaYear": 2004,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 146,
+      "FtaName": "EPA, ESA-EU",
+      "FtaStatus": "In force",
+      "FtaYear": 2012,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 179,
+      "FtaName": "FTA, AAP.CE 38: Chile-Peru",
+      "FtaStatus": "In force",
+      "FtaYear": 2009,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 180,
+      "FtaName": "FTA, AAP.CE 41: Chile-Mexico",
+      "FtaStatus": "In force",
+      "FtaYear": 1999,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 208,
+      "FtaName": "FTA, Australia-Malaysia",
+      "FtaStatus": "In force",
+      "FtaYear": 2013,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 216,
+      "FtaName": "FTA, Bahrain-Jordan",
+      "FtaStatus": "In force",
+      "FtaYear": 2005,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 256,
+      "FtaName": "FTA, Canada-Israel",
+      "FtaStatus": "In force",
+      "FtaYear": 1997,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 273,
+      "FtaName": "FTA, Chile-Korea",
+      "FtaStatus": "In force",
+      "FtaYear": 2004,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 290,
+      "FtaName": "FTA, China-Peru",
+      "FtaStatus": "In force",
+      "FtaYear": 2010,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 296,
+      "FtaName": "FTA, Chinese Taipei-Guatemala",
+      "FtaStatus": "In force",
+      "FtaYear": 2006,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 298,
+      "FtaName": "FTA, Chinese Taipei-Nicaragua",
+      "FtaStatus": "Inactive",
+      "FtaYear": 2021,
+      "IsSigned": false,
+      "InNegotiation": true,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 300,
+      "FtaName": "FTA, Chinese Taipei-Paraguay",
+      "FtaStatus": "In force",
+      "FtaYear": 2018,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 308,
+      "FtaName": "FTA, Costa Rica-Singapore",
+      "FtaStatus": "In force",
+      "FtaYear": 2013,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 322,
+      "FtaName": "FTA, EFTA-Albania",
+      "FtaStatus": "In force",
+      "FtaYear": 2010,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 367,
+      "FtaName": "FTA, EU-Algeria",
+      "FtaStatus": "In force",
+      "FtaYear": 2005,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 371,
+      "FtaName": "FTA, EU-Canada",
+      "FtaStatus": "In force",
+      "FtaYear": 2017,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 375,
+      "FtaName": "FTA, EU-Faroe Islands",
+      "FtaStatus": "In force",
+      "FtaYear": 1997,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 380,
+      "FtaName": "FTA, EU-Jordan",
+      "FtaStatus": "In force",
+      "FtaYear": 2002,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 392,
+      "FtaName": "FTA, EU-Palestine",
+      "FtaStatus": "In force",
+      "FtaYear": 1997,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 439,
+      "FtaName": "FTA, Israel-Turkey",
+      "FtaStatus": "In force",
+      "FtaYear": 1997,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 448,
+      "FtaName": "FTA, Jordan-Morocco",
+      "FtaStatus": "In force",
+      "FtaYear": 1999,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 454,
+      "FtaName": "FTA, Jordan-United States",
+      "FtaStatus": "In force",
+      "FtaYear": 2001,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 465,
+      "FtaName": "FTA, Korea-United States",
+      "FtaStatus": "In force",
+      "FtaYear": 2012,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 490,
+      "FtaName": "FTA, Montenegro-Turkey",
+      "FtaStatus": "In force",
+      "FtaYear": 2010,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 496,
+      "FtaName": "FTA, Morocco-United States",
+      "FtaStatus": "In force",
+      "FtaYear": 2006,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 498,
+      "FtaName": "FTA, New Zealand-Thailand",
+      "FtaStatus": "In force",
+      "FtaYear": 2005,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 510,
+      "FtaName": "FTA, Panama-Singapore",
+      "FtaStatus": "In force",
+      "FtaYear": 2006,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 548,
+      "FtaName": "Iceland for GSP countries (LDCs)",
+      "FtaStatus": "In force",
+      "FtaYear": 2002,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 549,
+      "FtaName": "India for LDCs",
+      "FtaStatus": "In force",
+      "FtaYear": 2008,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 556,
+      "FtaName": "India-Nepal",
+      "FtaStatus": "In force",
+      "FtaYear": 1991,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 577,
+      "FtaName": "Jordan-Oman",
+      "FtaStatus": "In force",
+      "FtaYear": 1993,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 581,
+      "FtaName": "Jordan-Tunisia",
+      "FtaStatus": "In force",
+      "FtaYear": 1999,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 630,
+      "FtaName": "United States for Palestine",
+      "FtaStatus": "In force",
+      "FtaYear": 1996,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 641,
+      "FtaName": "Regional group, CEFTA",
+      "FtaStatus": "In force",
+      "FtaYear": 2007,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 672,
+      "FtaName": "Switzerland for GSP Countries",
+      "FtaStatus": "In force",
+      "FtaYear": 1972,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 682,
+      "FtaName": "FTA, COMESA-EAC-SADC",
+      "FtaStatus": "Signed",
+      "FtaYear": 2015,
+      "IsSigned": true,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 708,
+      "FtaName": "FTA, Costa Rica-Peru",
+      "FtaStatus": "In force",
+      "FtaYear": 2013,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 732,
+      "FtaName": "FTA, Korea-Viet Nam",
+      "FtaStatus": "In force",
+      "FtaYear": 2015,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 766,
+      "FtaName": "FTA, EU-Norway",
+      "FtaStatus": "In force",
+      "FtaYear": 1973,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 782,
+      "FtaName": "FTA, China-Georgia",
+      "FtaStatus": "In force",
+      "FtaYear": 2018,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 850,
+      "FtaName": "FTA, China-Mauritius",
+      "FtaStatus": "In force",
+      "FtaYear": 2021,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 878,
+      "FtaName": "Hoyvík Agreement",
+      "FtaStatus": "In force",
+      "FtaYear": 2006,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 959,
+      "FtaName": "Kazakhstan (EAEU) for LDCs",
+      "FtaStatus": "In force",
+      "FtaYear": 2016,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 968,
+      "FtaName": "UK-Georgia Strategic Partnership and Cooperation Agreement",
+      "FtaStatus": "In force",
+      "FtaYear": 2021,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": "UK-Georgia Strategic Partnership and Coo..."
+    },
+    {
+      "FtaId": 969,
+      "FtaName": "UK-Iceland-Norway trade agreement",
+      "FtaStatus": "In force",
+      "FtaYear": 2021,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 980,
+      "FtaName": "Indonesia-Palestine",
+      "FtaStatus": "In force",
+      "FtaYear": 2019,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1001,
+      "FtaName": "FTA, EFTA-Guatemala (CACM)",
+      "FtaStatus": "Signed",
+      "FtaYear": 2015,
+      "IsSigned": true,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1042,
+      "FtaName": "Cuba-Vietnam",
+      "FtaStatus": "In force",
+      "FtaYear": 2020,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 4,
+      "FtaName": "AAP.A25TM 06: Colombia for Nicaragua",
+      "FtaStatus": "In force",
+      "FtaYear": 1985,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 12,
+      "FtaName": "AAP.A25TM 23: Venezuela for Guatemala",
+      "FtaStatus": "In force",
+      "FtaYear": 1986,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 17,
+      "FtaName": "AAP.A25TM 29: Colombia-Panama",
+      "FtaStatus": "In force",
+      "FtaYear": 1995,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 20,
+      "FtaName": "AAP.A25TM 37: Guatemala-Mexico (Natural Gas)",
+      "FtaStatus": "In force",
+      "FtaYear": 2001,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": "AAP.A25TM 37: Guatemala-Mexico (Natural ..."
+    },
+    {
+      "FtaId": 28,
+      "FtaName": "AAP.CE 23: Chile-Venezuela",
+      "FtaStatus": "In force",
+      "FtaYear": 1993,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 35,
+      "FtaName": "AAP.CE 40: Cuba-Venezuela",
+      "FtaStatus": "In force",
+      "FtaYear": 2001,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 41,
+      "FtaName": "AAP.CE 47: Bolivia-Cuba",
+      "FtaStatus": "In force",
+      "FtaYear": 2000,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 61,
+      "FtaName": "Algeria-Morocco",
+      "FtaStatus": "In force",
+      "FtaYear": 1990,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 66,
+      "FtaName": "Australia-Canada",
+      "FtaStatus": "In force",
+      "FtaYear": 1960,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 97,
+      "FtaName": "CECA, India-Singapore",
+      "FtaStatus": "In force",
+      "FtaYear": 2005,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 101,
+      "FtaName": "CEPA, Malaysia-Pakistan",
+      "FtaStatus": "In force",
+      "FtaYear": 2008,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 102,
+      "FtaName": "CEPA, New Zealand-Singapore",
+      "FtaStatus": "In force",
+      "FtaYear": 2001,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 150,
+      "FtaName": "EPA, India-Japan",
+      "FtaStatus": "In force",
+      "FtaYear": 2011,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 151,
+      "FtaName": "EPA, Indonesia-Japan",
+      "FtaStatus": "In force",
+      "FtaYear": 2008,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 197,
+      "FtaName": "FTA, ASEAN-China",
+      "FtaStatus": "In force",
+      "FtaYear": 2005,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 215,
+      "FtaName": "FTA, Australia-United States",
+      "FtaStatus": "In force",
+      "FtaYear": 2005,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 242,
+      "FtaName": "FTA, Korea-Central America",
+      "FtaStatus": "In force",
+      "FtaYear": 2019,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 248,
+      "FtaName": "FTA, CACM-Mexico",
+      "FtaStatus": "In force",
+      "FtaYear": 2012,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 251,
+      "FtaName": "FTA, Canada-Colombia",
+      "FtaStatus": "In force",
+      "FtaYear": 2011,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 262,
+      "FtaName": "FTA, Canada-Peru",
+      "FtaStatus": "In force",
+      "FtaYear": 2009,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 270,
+      "FtaName": "FTA, CARICOM-Dominican Republic",
+      "FtaStatus": "In force",
+      "FtaYear": 2001,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 289,
+      "FtaName": "FTA, China-Pakistan",
+      "FtaStatus": "In force",
+      "FtaYear": 2007,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 301,
+      "FtaName": "FTA, Chinese Taipei-Singapore",
+      "FtaStatus": "In force",
+      "FtaYear": 2014,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 334,
+      "FtaName": "FTA, EFTA-Indonesia",
+      "FtaStatus": "In force",
+      "FtaYear": 2021,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 338,
+      "FtaName": "FTA, EFTA-Lebanon",
+      "FtaStatus": "In force",
+      "FtaYear": 2007,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 346,
+      "FtaName": "FTA, EFTA-Palestine",
+      "FtaStatus": "In force",
+      "FtaYear": 1999,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 351,
+      "FtaName": "FTA, EFTA-SACU",
+      "FtaStatus": "In force",
+      "FtaYear": 2008,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 369,
+      "FtaName": "FTA, EU-Bosnia and Herzegovina",
+      "FtaStatus": "In force",
+      "FtaYear": 2008,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 390,
+      "FtaName": "FTA, EU-Morocco",
+      "FtaStatus": "In force",
+      "FtaYear": 2000,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 397,
+      "FtaName": "FTA, EU-Switzerland",
+      "FtaStatus": "In force",
+      "FtaYear": 1973,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 404,
+      "FtaName": "FTA, Faroe Islands-Turkey",
+      "FtaStatus": "In force",
+      "FtaYear": 2017,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 419,
+      "FtaName": "FTA, Georgia-Turkey",
+      "FtaStatus": "In force",
+      "FtaYear": 2008,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 450,
+      "FtaName": "FTA, Jordan-Singapore",
+      "FtaStatus": "In force",
+      "FtaYear": 2005,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 453,
+      "FtaName": "FTA, Jordan-United Arab Emirates",
+      "FtaStatus": "In force",
+      "FtaYear": 2001,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 462,
+      "FtaName": "FTA, Korea-Singapore",
+      "FtaStatus": "In force",
+      "FtaYear": 2006,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 474,
+      "FtaName": "FTA, Malaysia-New Zealand (MNZFTA)",
+      "FtaStatus": "In force",
+      "FtaYear": 2010,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 494,
+      "FtaName": "FTA, Morocco-Turkey",
+      "FtaStatus": "In force",
+      "FtaYear": 2006,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 495,
+      "FtaName": "FTA, Morocco-United Arab Emirates",
+      "FtaStatus": "In force",
+      "FtaYear": 2003,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 512,
+      "FtaName": "FTA, Peru-Singapore",
+      "FtaStatus": "In force",
+      "FtaYear": 2009,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 513,
+      "FtaName": "FTA, Peru-United States",
+      "FtaStatus": "In force",
+      "FtaYear": 2009,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 524,
+      "FtaName": "FTA, Serbia-Turkey",
+      "FtaStatus": "In force",
+      "FtaYear": 2010,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 542,
+      "FtaName": "Group of Eight (D8)",
+      "FtaStatus": "In force",
+      "FtaYear": 2016,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 562,
+      "FtaName": "Interim, EU-Albania",
+      "FtaStatus": "In force",
+      "FtaYear": 2006,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 563,
+      "FtaName": "Iran-Pakistan",
+      "FtaStatus": "In force",
+      "FtaYear": 2006,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 570,
+      "FtaName": "Iraq-Jordan",
+      "FtaStatus": "In force",
+      "FtaYear": 1966,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 604,
+      "FtaName": "FTA, MERCOSUR-Egypt",
+      "FtaStatus": "In force",
+      "FtaYear": 2017,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 611,
+      "FtaName": "MERCOSUR-SACU",
+      "FtaStatus": "In force",
+      "FtaYear": 2016,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 621,
+      "FtaName": "New Zealand for GSP Countries",
+      "FtaStatus": "In force",
+      "FtaYear": 1972,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 644,
+      "FtaName": "Regional group, EAC",
+      "FtaStatus": "In force",
+      "FtaYear": 2009,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 646,
+      "FtaName": "Regional group, ECOWAS",
+      "FtaStatus": "In force",
+      "FtaYear": 1993,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 653,
+      "FtaName": "Regional group, NAFTA",
+      "FtaStatus": "Inactive",
+      "FtaYear": 2020,
+      "IsSigned": false,
+      "InNegotiation": true,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 658,
+      "FtaName": "Regional group, UMA",
+      "FtaStatus": "Signed",
+      "FtaYear": 1991,
+      "IsSigned": true,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 676,
+      "FtaName": "United States for AGOA countries",
+      "FtaStatus": "In force",
+      "FtaYear": 2000,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 705,
+      "FtaName": "FTA, Colombia-Israel",
+      "FtaStatus": "In force",
+      "FtaYear": 2020,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 723,
+      "FtaName": "FTA, Honduras-Peru",
+      "FtaStatus": "In force",
+      "FtaYear": 2017,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 730,
+      "FtaName": "EPA, Japan-Peru",
+      "FtaStatus": "In force",
+      "FtaYear": 2012,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 741,
+      "FtaName": "CEPA, Indonesia-Korea",
+      "FtaStatus": "In force",
+      "FtaYear": 2023,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 754,
+      "FtaName": "FTA, Israel-Panama",
+      "FtaStatus": "In force",
+      "FtaYear": 2020,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1068,
+      "FtaName": "UK-North Macedonia Partnership, Trade and Cooperation Agreement",
+      "FtaStatus": "In force",
+      "FtaYear": 2021,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": "UK-North Macedonia Partnership, Trade an..."
+    },
+    {
+      "FtaId": 1069,
+      "FtaName": "UK-Egypt Association Agreement",
+      "FtaStatus": "In force",
+      "FtaYear": 2021,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1086,
+      "FtaName": "PTCA, UK-Albania",
+      "FtaStatus": "In force",
+      "FtaYear": 2021,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1087,
+      "FtaName": "EPA, UK-Ghana",
+      "FtaStatus": "In force",
+      "FtaYear": 2021,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1098,
+      "FtaName": "FTA, Azerbaijan-Russian Federation",
+      "FtaStatus": "In force",
+      "FtaYear": 1993,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1122,
+      "FtaName": "FTA, Ukraine-Turkmenistan",
+      "FtaStatus": "In force",
+      "FtaYear": 1995,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1131,
+      "FtaName": "CEPA, India-UAE",
+      "FtaStatus": "In force",
+      "FtaYear": 2022,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 5,
+      "FtaName": "AAP.A25TM 07: Colombia for Costa Rica",
+      "FtaStatus": "In force",
+      "FtaYear": 1985,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 10,
+      "FtaName": "AAP.A25TM 20: Venezuela for Trinidad and Tobago",
+      "FtaStatus": "In force",
+      "FtaYear": 1989,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": "AAP.A25TM 20: Venezuela for Trinidad and..."
+    },
+    {
+      "FtaId": 31,
+      "FtaName": "AAP.CE 35: MERCOSUR-Chile",
+      "FtaStatus": "In force",
+      "FtaYear": 1996,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 47,
+      "FtaName": "AAP.CE 53: Brazil-Mexico",
+      "FtaStatus": "In force",
+      "FtaYear": 2003,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 52,
+      "FtaName": "AAP.CE 62: MERCOSUR-Cuba",
+      "FtaStatus": "In force",
+      "FtaYear": 2007,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 84,
+      "FtaName": "Brazil-Guyana",
+      "FtaStatus": "In force",
+      "FtaYear": 2004,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 96,
+      "FtaName": "CECA, India-Malaysia",
+      "FtaStatus": "In force",
+      "FtaYear": 2011,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 139,
+      "FtaName": "EPA, ASEAN-Japan",
+      "FtaStatus": "In force",
+      "FtaYear": 2008,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 154,
+      "FtaName": "EPA, Japan-Mongolia",
+      "FtaStatus": "In force",
+      "FtaYear": 2016,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 162,
+      "FtaName": "Cotonou Agreement",
+      "FtaStatus": "Inactive",
+      "FtaYear": 2008,
+      "IsSigned": false,
+      "InNegotiation": true,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 172,
+      "FtaName": "EU-Syria",
+      "FtaStatus": "In force",
+      "FtaYear": 1977,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 176,
+      "FtaName": "United States for Freely Associated States",
+      "FtaStatus": "In force",
+      "FtaYear": 1986,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": "United States for Freely Associated Stat..."
+    },
+    {
+      "FtaId": 178,
+      "FtaName": "FTA, AAP.CE 33: Group of Three",
+      "FtaStatus": "In force",
+      "FtaYear": 1995,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 184,
+      "FtaName": "FTA, Agadir",
+      "FtaStatus": "In force",
+      "FtaYear": 2007,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 207,
+      "FtaName": "FTA, Australia-Korea",
+      "FtaStatus": "In force",
+      "FtaYear": 2014,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 210,
+      "FtaName": "CER, Australia-New Zealand",
+      "FtaStatus": "In force",
+      "FtaYear": 1983,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 261,
+      "FtaName": "FTA, Canada-Panama",
+      "FtaStatus": "In force",
+      "FtaYear": 2013,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 269,
+      "FtaName": "FTA, CARICOM-Costa Rica",
+      "FtaStatus": "In force",
+      "FtaYear": 2005,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 274,
+      "FtaName": "FTA, Chile-Malaysia",
+      "FtaStatus": "In force",
+      "FtaYear": 2012,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 276,
+      "FtaName": "FTA, Chile-Thailand",
+      "FtaStatus": "In force",
+      "FtaYear": 2015,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 285,
+      "FtaName": "FTA, China-Korea",
+      "FtaStatus": "In force",
+      "FtaYear": 2015,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 307,
+      "FtaName": "FTA, Costa Rica-Mexico",
+      "FtaStatus": "Inactive",
+      "FtaYear": 2014,
+      "IsSigned": false,
+      "InNegotiation": true,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 327,
+      "FtaName": "FTA, EFTA-Chile",
+      "FtaStatus": "In force",
+      "FtaYear": 2004,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 352,
+      "FtaName": "FTA, EFTA-Serbia",
+      "FtaStatus": "In force",
+      "FtaYear": 2010,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 384,
+      "FtaName": "FTA, EU-Macedonia",
+      "FtaStatus": "In force",
+      "FtaYear": 2004,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 395,
+      "FtaName": "FTA, EU-Serbia",
+      "FtaStatus": "In force",
+      "FtaYear": 2010,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 400,
+      "FtaName": "FTA, EU-Viet Nam",
+      "FtaStatus": "In force",
+      "FtaYear": 2020,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 472,
+      "FtaName": "FTA, Macedonia-Turkey",
+      "FtaStatus": "In force",
+      "FtaYear": 2000,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 476,
+      "FtaName": "FTA, Malaysia-Turkey (MTFTA)",
+      "FtaStatus": "In force",
+      "FtaYear": 2015,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 545,
+      "FtaName": "Guinea-Morocco",
+      "FtaStatus": "In force",
+      "FtaYear": 2000,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 553,
+      "FtaName": "CECPA, India-Mauritius",
+      "FtaStatus": "In force",
+      "FtaYear": 2021,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 574,
+      "FtaName": "Japan for GSP countries",
+      "FtaStatus": "In force",
+      "FtaYear": 1971,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 579,
+      "FtaName": "Jordan-Saudi Arabia",
+      "FtaStatus": "In force",
+      "FtaYear": 1962,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 643,
+      "FtaName": "Regional group, COMESA",
+      "FtaStatus": "In force",
+      "FtaYear": 1994,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 649,
+      "FtaName": "Regional group, GCC",
+      "FtaStatus": "In force",
+      "FtaYear": 2003,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 657,
+      "FtaName": "Regional group, SADC",
+      "FtaStatus": "In force",
+      "FtaYear": 2001,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 692,
+      "FtaName": "FTA, ASEAN-Hong Kong",
+      "FtaStatus": "In force",
+      "FtaYear": 2019,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 709,
+      "FtaName": "Ecuador-El Salvador",
+      "FtaStatus": "In force",
+      "FtaYear": 2017,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 726,
+      "FtaName": "FTA, Israel-Korea",
+      "FtaStatus": "In force",
+      "FtaYear": 2022,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 755,
+      "FtaName": "FTA, EFTA-Philippines",
+      "FtaStatus": "In force",
+      "FtaYear": 2018,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 778,
+      "FtaName": "AAP.CE 67: Mexico-Peru",
+      "FtaStatus": "In force",
+      "FtaYear": 2012,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 829,
+      "FtaName": "Ecuador-Guatemala",
+      "FtaStatus": "In force",
+      "FtaYear": 2013,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 833,
+      "FtaName": "AAP.CE 65: Chile-Ecuador",
+      "FtaStatus": "Inactive",
+      "FtaYear": 2022,
+      "IsSigned": false,
+      "InNegotiation": true,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 838,
+      "FtaName": "EU for LDCs",
+      "FtaStatus": "In force",
+      "FtaYear": 1971,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 877,
+      "FtaName": "PACER Plus",
+      "FtaStatus": "In force",
+      "FtaYear": 2020,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 956,
+      "FtaName": "Belarus (EAEU) for LDCs",
+      "FtaStatus": "In force",
+      "FtaYear": 2016,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 958,
+      "FtaName": "Kazakhstan (EAEU) for Developing Countries",
+      "FtaStatus": "In force",
+      "FtaYear": 2016,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": "Kazakhstan (EAEU) for Developing Countri..."
+    },
+    {
+      "FtaId": 1075,
+      "FtaName": "UK for LDCs",
+      "FtaStatus": "Inactive",
+      "FtaYear": 2023,
+      "IsSigned": false,
+      "InNegotiation": true,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1082,
+      "FtaName": "Azerbaijan-Turkey",
+      "FtaStatus": "In force",
+      "FtaYear": 2021,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1084,
+      "FtaName": "EU-Turkey (agriculture)",
+      "FtaStatus": "In force",
+      "FtaYear": 1998,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1115,
+      "FtaName": "FTA, Armenia-Moldova",
+      "FtaStatus": "Inactive",
+      "FtaYear": 2000,
+      "IsSigned": false,
+      "InNegotiation": true,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1126,
+      "FtaName": "FTA, Azerbaijan-Turkmenistan",
+      "FtaStatus": "In force",
+      "FtaYear": 1996,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1128,
+      "FtaName": "FTA, Belarus-Moldova",
+      "FtaStatus": "Inactive",
+      "FtaYear": 1999,
+      "IsSigned": false,
+      "InNegotiation": true,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 790,
+      "FtaName": "FTA, Singapore-Turkey",
+      "FtaStatus": "In force",
+      "FtaYear": 2017,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 811,
+      "FtaName": "Montenegro for LDCs",
+      "FtaStatus": "In force",
+      "FtaYear": 2016,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 812,
+      "FtaName": "Norway for GSP countries-Botswana/Namibia",
+      "FtaStatus": "In force",
+      "FtaYear": 1971,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 821,
+      "FtaName": "Zimbabwe-Malawi Trade Agreement",
+      "FtaStatus": "In force",
+      "FtaYear": 1995,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 822,
+      "FtaName": "Zimbabwe-Botswana Trade Agreement",
+      "FtaStatus": "In force",
+      "FtaYear": 1988,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 823,
+      "FtaName": "Israeli-Palestinian Customs Union",
+      "FtaStatus": "In force",
+      "FtaYear": 1994,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 852,
+      "FtaName": "CPTPP",
+      "FtaStatus": "In force",
+      "FtaYear": 2018,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 854,
+      "FtaName": "EFTA-Costa Rica (CACM)",
+      "FtaStatus": "In force",
+      "FtaYear": 2014,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 855,
+      "FtaName": "EFTA-Panama (CACM)",
+      "FtaStatus": "In force",
+      "FtaYear": 2014,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 856,
+      "FtaName": "Switzerland for LDCs",
+      "FtaStatus": "In force",
+      "FtaYear": 1972,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 872,
+      "FtaName": "US-Mexico-Canada Agreement (USMCA)",
+      "FtaStatus": "In force",
+      "FtaYear": 2020,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 879,
+      "FtaName": "FTA, Turkey-Kosovo",
+      "FtaStatus": "In force",
+      "FtaYear": 2019,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 970,
+      "FtaName": "UK-Israel Trade and Partnership Agreement",
+      "FtaStatus": "In force",
+      "FtaYear": 2021,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 978,
+      "FtaName": "FTA, Cambodia-China",
+      "FtaStatus": "In force",
+      "FtaYear": 2022,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1002,
+      "FtaName": "UK-Kosovo Partnership, Trade and Cooperation Agreement",
+      "FtaStatus": "In force",
+      "FtaYear": 2021,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": "UK-Kosovo Partnership, Trade and Coopera..."
+    },
+    {
+      "FtaId": 1003,
+      "FtaName": "UK-Jordan Association Agreement",
+      "FtaStatus": "In force",
+      "FtaYear": 2021,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1067,
+      "FtaName": "Canada-UK Trade Continuity Agreement",
+      "FtaStatus": "In force",
+      "FtaYear": 2021,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1070,
+      "FtaName": "FTA, UK-Singapore",
+      "FtaStatus": "In force",
+      "FtaYear": 2021,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1097,
+      "FtaName": "FTA, Armenia-Russian Federation",
+      "FtaStatus": "Inactive",
+      "FtaYear": 2012,
+      "IsSigned": false,
+      "InNegotiation": true,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1112,
+      "FtaName": "FTA, Georgia-Turkmenistan",
+      "FtaStatus": "In force",
+      "FtaYear": 2000,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1124,
+      "FtaName": "FTA, Tajikistan-Uzbekistan",
+      "FtaStatus": "Inactive",
+      "FtaYear": 1997,
+      "IsSigned": false,
+      "InNegotiation": true,
+      "FtaShortName": ""
+    },
+    {
+      "FtaId": 1190,
+      "FtaName": "Pakistan-Uzbekistan",
+      "FtaStatus": "In force",
+      "FtaYear": 2023,
+      "IsSigned": false,
+      "InNegotiation": false,
+      "FtaShortName": ""
+    }
+  ]
+}

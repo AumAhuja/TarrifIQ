@@ -1,0 +1,60 @@
+[
+  {
+    "doc_id": "uk_india_ceta_collection",
+    "title": "UK-India CETA Collection Page",
+    "url": "https://www.gov.uk/government/collections/comprehensive-economic-and-trade-agreement-between-the-united-kingdom-and-india",
+    "filename": "collection.html",
+    "kind": "html",
+    "status": "FAILED",
+    "error": "404 Client Error: Not Found for url: https://www.gov.uk/government/collections/comprehensive-economic-and-trade-agreement-between-the-united-kingdom-and-india",
+    "file_path": "C:\\Users\\ahuja\\Downloads\\TarrifIQ\\backend\\data\\agreements\\india_uk_ceta\\collection.html"
+  },
+  {
+    "doc_id": "uk_india_ceta_chapter2",
+    "title": "UK-India CETA Chapter 2 — Trade in Goods",
+    "url": "https://www.gov.uk/government/publications/uk-india-ceta-chapter-2-trade-in-goods",
+    "filename": "chapter2_page.html",
+    "kind": "html",
+    "status": "DOWNLOADED",
+    "file_path": "C:\\Users\\ahuja\\Downloads\\TarrifIQ\\backend\\data\\agreements\\india_uk_ceta\\chapter2_page.html",
+    "size_bytes": 83825,
+    "sha256": "2e97ebc963347e2f84dffe74290e795e2681d1f7aeaf874b79d2e283f86df3e3",
+    "retrieved_at": "2026-12-11T16:04:44.025812+00:00"
+  },
+  {
+    "doc_id": "uk_india_ceta_chapter3",
+    "title": "UK-India CETA Chapter 3 — Rules of Origin",
+    "url": "https://www.gov.uk/government/publications/uk-india-ceta-chapter-3-rules-of-origin",
+    "filename": "chapter3_page.html",
+    "kind": "html",
+    "status": "DOWNLOADED",
+    "file_path": "C:\\Users\\ahuja\\Downloads\\TarrifIQ\\backend\\data\\agreements\\india_uk_ceta\\chapter3_page.html",
+    "size_bytes": 95498,
+    "sha256": "53e82d1760005416ec7a4bc21e125dee98a18ef1f43a3150ebfe3020243ecb5a",
+    "retrieved_at": "2026-12-11T16:04:44.827187+00:00"
+  },
+  {
+    "doc_id": "uk_india_ceta_annex3a",
+    "title": "UK-India CETA Annex 3A — Product-Specific Rules of Origin",
+    "url": "https://assets.publishing.service.gov.uk/media/687e5e378adf4250705c96db/uk_india_ceta_annex3a_product_specific_rules_of_origin.pdf",
+    "filename": "uk_india_ceta_annex3a_product_specific_rules_of_origin.pdf",
+    "kind": "pdf",
+    "status": "DOWNLOADED",
+    "file_path": "C:\\Users\\ahuja\\Downloads\\TarrifIQ\\backend\\data\\agreements\\india_uk_ceta\\uk_india_ceta_annex3a_product_specific_rules_of_origin.pdf",
+    "size_bytes": 420940,
+    "sha256": "118428ed17b861cc0c9dad90dc2fa03bdd4f89f212423e43c8036ddf4fb250f9",
+    "retrieved_at": "2026-12-11T16:04:47.513444+00:00"
+  },
+  {
+    "doc_id": "uk_india_ceta_annex2a",
+    "title": "UK-India CETA Annex 2A — Schedules of Tariff Commitments for Goods",
+    "url": "https://assets.publishing.service.gov.uk/media/687f692d92957f2ec567c6ad/uk_india_ceta_annex2a_schedules_tariff_commitments_for_goods.pdf",
+    "filename": "uk_india_ceta_annex2a_schedules_tariff_commitments_for_goods.pdf",
+    "kind": "pdf",
+    "status": "DOWNLOADED",
+    "file_path": "C:\\Users\\ahuja\\Downloads\\TarrifIQ\\backend\\data\\agreements\\india_uk_ceta\\uk_india_ceta_annex2a_schedules_tariff_commitments_for_goods.pdf",
+    "size_bytes": 387008,
+    "sha256": "3a5df932d49598a01f0ca386dff4b565ee80102a6ff03030f3333e346c326762",
+    "retrieved_at": "2026-12-11T16:04:50.055600+00:00"
+  }
+]

@@ -1,0 +1,76 @@
+sources:
+  - source_id: uk_hmrc_api
+    name: UK HMRC Trade Tariff API (v2)
+    country: GB
+    collection_method: official_api
+    official_url: https://www.trade-tariff.service.gov.uk/api/v2
+    developer_portal: https://hub.trade-tariff.service.gov.uk/
+    refresh_frequency_hours: 12
+    rate_limit_rpm: 30
+    duty_scope: IMPORT_AND_EXPORT
+    notes: Official UK Global Tariff & Northern Ireland commodity REST API (JSON:API).
+
+  - source_id: us_usitc_hts_api
+    name: USITC Harmonized Tariff Schedule REST API
+    country: US
+    collection_method: official_api
+    official_url: https://hts.usitc.gov/reststop
+    documentation_url: https://www.usitc.gov/documents/hts/hts_external_user_guide.pdf
+    refresh_frequency_hours: 24
+    rate_limit_rpm: 20
+    duty_scope: IMPORT_ONLY
+    notes: Official USITC import HTS schedule API. Does not cover US export controls or export duties.
+
+  - source_id: india_icegate_portal
+    name: India ICEGATE Trade Guide on Imports
+    country: IN
+    collection_method: playwright_browser
+    official_url: https://www.icegate.gov.in/Webappl/Trade-Guide-on-Imports
+    additional_urls:
+      - https://www.cbic.gov.in/
+      - https://www.dgft.gov.in/
+    refresh_frequency_hours: 24
+    rate_limit_rpm: 6
+    duty_scope: IMPORT
+    notes: Public interactive customs tariff portal. Falls back to official CBIC/DGFT document import if CAPTCHA or WAF blocks automation.
+
+  - source_id: india_dgft_cbic_docs
+    name: India CBIC Notifications & DGFT Export Policy
+    country: IN
+    collection_method: html_and_pdf_document
+    official_url: https://www.cbic.gov.in/
+    additional_urls:
+      - https://www.dgft.gov.in/
+    refresh_frequency_hours: 48
+    rate_limit_rpm: 10
+    duty_scope: IMPORT_AND_EXPORT_POLICY
+    notes: Official customs tariff notifications and DGFT ITC(HS) export policy schedules.
+
+  - source_id: china_customs_portal
+    name: China National Government Service Tariff Query Portal (GACC/MOF)
+    country: CN
+    collection_method: playwright_browser
+    official_url: https://app.gjzwfw.gov.cn/jmopen/webapp/html5/jckspslPC/index.html
+    additional_urls:
+      - https://www.customs.gov.cn/
+      - https://www.mof.gov.cn/
+      - https://www.mofcom.gov.cn/
+    refresh_frequency_hours: 48
+    rate_limit_rpm: 6
+    duty_scope: IMPORT_AND_EXPORT
+    notes: Official PRC import/export tariff rate query portal and Customs/MOF schedule announcements. Preserves original Chinese text.
+
+  - source_id: uk_india_ceta_docs
+    name: UK-India Comprehensive Economic and Trade Agreement (CETA) Official Texts
+    country: GB-IN
+    collection_method: pdf_and_html_document
+    official_url: https://www.gov.uk/government/collections/comprehensive-economic-and-trade-agreement-between-the-united-kingdom-and-india
+    documents:
+      - https://www.gov.uk/government/publications/uk-india-ceta-chapter-2-trade-in-goods
+      - https://www.gov.uk/government/publications/uk-india-ceta-chapter-3-rules-of-origin
+      - https://assets.publishing.service.gov.uk/media/687e5e378adf4250705c96db/uk_india_ceta_annex3a_product_specific_rules_of_origin.pdf
+      - https://assets.publishing.service.gov.uk/media/687f692d92957f2ec567c6ad/uk_india_ceta_annex2a_schedules_tariff_commitments_for_goods.pdf
+    refresh_frequency_hours: 168
+    rate_limit_rpm: 10
+    duty_scope: FTA_TEXT_AND_ROO
+    notes: Official GOV.UK publication pages and PDF annexes for UK-India CETA.

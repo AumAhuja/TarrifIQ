@@ -1,0 +1,7 @@
+"Value","Footprint","Qty","Manufacturer_Part_Number","Digikey Part Number","Digikey URL","LCSC Part Number","LCSC URL"
+"100nF","Capacitor_SMD:C_0805_2012Metric","1","KGM21NR71H104KT","KGM21NR71H104KT","https://www.digikey.in/short/jzrqqb47","C20221599","https://www.lcsc.com/product-detail/C20221599.html?s_z=n_KGM21NR71H104KT"
+"PESD3V3L1BA","Diode_SMD:PESD3V3L1BA","2","PESD3V3L1BA","PESD3V3L1BA","https://www.digikey.in/short/wtp1n22d","C22466620","https://www.lcsc.com/product-detail/C22466620.html?s_z=n_PESD3V3L1BA"
+"VGSOT03C-HG3-08","Diode_SMD:VGSOT03C-HG3-08","1","VGSOT03C-HG3-08","VGSOT03C-HG3-08","https://www.digikey.in/short/8ttf4tbh","C3714591","https://www.lcsc.com/product-detail/C3714591.html?s_z=n_GSOT03C-HG3-08"
+"TSM-104-01-T-SH","Connector:SAMTEC_TSM-104-01-T-SH","1","TSM-104-01-T-SH","TSM-104-01-T-SH","https://www.digikey.in/short/wf898zw0","C7074523","https://www.lcsc.com/product-detail/C7074523.html?s_z=n_TSM-104-01-T-SH"
+"Conn_01x04_Socket","Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical","1","61300411121 ","61300411121","https://www.digikey.in/short/97fpwbm1","C2691448 ","https://www.lcsc.com/product-detail/C2691448.html?s_z=n_C2691448"
+"SHT30-DIS","Sensor_Humidity:Sensirion_DFN-8-1EP_2.5x2.5mm_P0.5mm_EP1.1x1.7mm","1","SHT30-DIS-B2.5KS","SHT30-DIS-B2.5KS","https://www.digikey.in/short/97m4q9hc","",""
