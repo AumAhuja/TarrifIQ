@@ -1,6 +1,6 @@
 # TarrifIQ — Cross-Border Tariff & FTA Compliance Intelligence System
 
-TradeLens collects official tariff schedules and legal FTA texts across **India (`IN`)**, **China (`CN`)**, **United Kingdom (`GB`)**, and **United States (`US`)** (12 directional routes), normalizes them into a unified historical schema, links products, BOMs, tariffs, and legal clauses in a **Knowledge Graph (Neo4j + local fallback)**, and runs deterministic **Rules of Origin compliance checks**.
+TarrifIQ collects official tariff schedules and legal FTA texts across **India (`IN`)**, **China (`CN`)**, **United Kingdom (`GB`)**, and **United States (`US`)** (12 directional routes), normalizes them into a unified historical schema, links products, BOMs, tariffs, and legal clauses in a **Knowledge Graph (Neo4j + local fallback)**, and runs deterministic **Rules of Origin compliance checks**.
 
 ## Project Structure
 
