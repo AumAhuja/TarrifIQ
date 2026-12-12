@@ -206,56 +206,11 @@ DATASET_CATALOG: List[Dict[str, Any]] = [
         "retrieval_method": "bulk_download",
         "refresh_frequency_hours": 168,
     },
-    # Domain 4: BOM Datasets
-    {
-        "dataset_id": "bom_figshare_disassembly_95",
-        "dataset_name": "Figshare Disassembly-Based BOM Dataset (95 Electronics)",
-        "domain": "BOM",
-        "country": "GLOBAL",
-        "jurisdiction": "GLOBAL",
-        "official_authority": "Babbitt et al. (Scientific Data 2020 / Figshare)",
-        "source_url": "https://doi.org/10.6084/m9.figshare.12513695",
-        "download_url": "https://ndownloader.figshare.com/files/22858376",
-        "format": "XLSX",
-        "licence": "CC0 / Public Research",
-        "auth_requirement": "PUBLIC",
-        "retrieval_method": "bulk_download",
-        "refresh_frequency_hours": 720,
-    },
-    {
-        "dataset_id": "bom_zenodo_transience",
-        "dataset_name": "TRANSIENCE Product-Service Database v1.00 (Zenodo 15517592)",
-        "domain": "BOM",
-        "country": "GLOBAL",
-        "jurisdiction": "GLOBAL",
-        "official_authority": "TRANSIENCE Consortium (Zenodo)",
-        "source_url": "https://zenodo.org/records/15517592",
-        "download_url": "https://zenodo.org/api/records/15517592/files/TRANSIENCE%20Product%20&%20Service%20(P&S)%20Database_v1.00.xlsx/content",
-        "format": "XLSX",
-        "licence": "CC BY 4.0",
-        "auth_requirement": "PUBLIC",
-        "retrieval_method": "bulk_download",
-        "refresh_frequency_hours": 720,
-    },
-    {
-        "dataset_id": "bom_github_pcb_library",
-        "dataset_name": "Open-Source PCB BOM Library (Chiragb16)",
-        "domain": "BOM",
-        "country": "GLOBAL",
-        "jurisdiction": "GLOBAL",
-        "official_authority": "GitHub Chiragb16/PCB-BOM-LIBRARY",
-        "source_url": "https://github.com/Chiragb16/PCB-BOM-LIBRARY",
-        "download_url": "https://github.com/Chiragb16/PCB-BOM-LIBRARY",
-        "format": "CSV/XLSX/ODS",
-        "licence": "Educational & Open Hardware",
-        "auth_requirement": "PUBLIC",
-        "retrieval_method": "git_repo_files",
-        "refresh_frequency_hours": 720,
-    },
+    # Domain 4: Electronic Component Reference Catalog (User-uploaded BOM enrichment; predefined BOMs disabled)
     {
         "dataset_id": "bom_hf_electronic_components",
-        "dataset_name": "Electronic Components Supply Chain (mdnh / HuggingFace)",
-        "domain": "BOM",
+        "dataset_name": "Electronic Components Supply Chain Reference Catalog (mdnh / HuggingFace)",
+        "domain": "COMPONENT_CATALOG",
         "country": "GLOBAL",
         "jurisdiction": "GLOBAL",
         "official_authority": "HuggingFace Dataset mdnh",
@@ -350,6 +305,10 @@ class TradeLensDataAcquisitionManager:
     """Central registry & orchestrator for real dataset downloading, conditional HTTP checks, ingestion & validation."""
 
     def ensure_registry_initialized(self, db: Session) -> List[DatasetRegistry]:
+        valid_ids = {m["dataset_id"] for m in DATASET_CATALOG}
+        db.query(DatasetRegistry).filter(DatasetRegistry.dataset_id.notin_(valid_ids)).delete(
+            synchronize_session=False
+        )
         for meta in DATASET_CATALOG:
             existing = db.query(DatasetRegistry).filter(DatasetRegistry.dataset_id == meta["dataset_id"]).first()
             if not existing:
@@ -489,18 +448,6 @@ class TradeLensDataAcquisitionManager:
             cnt = db.query(Agreement).count()
             ds.validation_status = "VALIDATION_SUCCESS" if cnt > 0 else "VALIDATION_FAILED"
             report["agreements_in_db"] = cnt
-        elif dataset_id == "bom_figshare_disassembly_95":
-            cnt = db.query(BOM).filter(BOM.source_dataset.like("%figshare%")).count()
-            ds.validation_status = "VALIDATION_SUCCESS" if cnt >= 80 else "VALIDATION_FAILED"
-            report["figshare_boms_in_db"] = cnt
-        elif dataset_id == "bom_zenodo_transience":
-            cnt = db.query(BOM).filter(BOM.source_dataset.like("%zenodo:15517592%")).count()
-            ds.validation_status = "VALIDATION_SUCCESS" if cnt > 0 else "VALIDATION_FAILED"
-            report["transience_boms_in_db"] = cnt
-        elif dataset_id == "bom_github_pcb_library":
-            cnt = db.query(BOM).filter(BOM.source_dataset.like("%PCB-BOM-LIBRARY%")).count()
-            ds.validation_status = "VALIDATION_SUCCESS" if cnt > 10 else "VALIDATION_FAILED"
-            report["pcb_boms_in_db"] = cnt
         elif dataset_id == "bom_hf_electronic_components":
             cnt = db.query(CatalogComponent).count()
             ds.validation_status = "VALIDATION_SUCCESS" if cnt >= 700 else "VALIDATION_FAILED"
@@ -676,36 +623,6 @@ class TradeLensDataAcquisitionManager:
                 ds.local_path = fmeta["file"]
                 ds.content_hash = fmeta["sha256"]
                 ds.records_imported = ing["agreements_loaded"]
-                ds.last_successful_at = now
-                ds.error_details = None
-            elif dataset_id == "bom_figshare_disassembly_95":
-                res = BOMDatasetConnector().ingest_figshare_disassembly_boms(db)
-                ds.acquisition_status = "DOWNLOAD_SUCCESS"
-                ds.ingestion_status = "INGESTED"
-                ds.local_path = str(DATA_DIR / "raw" / "bom_datasets" / "Product_Bill_of_Materials_June2020.xlsx")
-                ds.records_extracted = res["total_figshare_boms"]
-                ds.records_imported = res["products_added"]
-                ds.last_successful_at = now
-                ds.error_details = None
-            elif dataset_id == "bom_zenodo_transience":
-                res = BOMDatasetConnector().ingest_transience_database(db)
-                ds.acquisition_status = "DOWNLOAD_SUCCESS"
-                ds.ingestion_status = "INGESTED"
-                ds.local_path = str(DATA_DIR / "raw" / "bom_datasets" / "TRANSIENCE_Product_Service_P_S_Database_v1.00.xlsx")
-                ds.content_hash = hashlib.sha256(Path(ds.local_path).read_bytes()).hexdigest()
-                ds.version = "v1.00"
-                ds.records_extracted = res["total_transience_boms"]
-                ds.records_imported = res["products_added"]
-                ds.last_successful_at = now
-                ds.error_details = None
-            elif dataset_id == "bom_github_pcb_library":
-                res = BOMDatasetConnector().ingest_pcb_bom_library(db)
-                ds.acquisition_status = "DOWNLOAD_SUCCESS"
-                ds.ingestion_status = "INGESTED"
-                ds.local_path = str(DATA_DIR / "raw" / "pcb_bom_library")
-                ds.records_extracted = res["files_scanned"]
-                ds.records_imported = res["added"]
-                ds.duplicates_skipped = res["duplicates_skipped"]
                 ds.last_successful_at = now
                 ds.error_details = None
             elif dataset_id == "bom_hf_electronic_components":

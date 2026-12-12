@@ -468,3 +468,152 @@ def test_11_country_of_origin_name_code_and_declared_status_preserved():
     finally:
         app.dependency_overrides.clear()
         db.close()
+
+
+def test_12_user_uploaded_boms_only_and_in_place_update():
+    client, db = _setup_client()
+    try:
+        # 1. Create a legacy/manual USER_ENTERED BOM — must NOT show up when user_only=true
+        client.post(
+            "/api/bom",
+            json={
+                "product_name": "Manual Legacy Test",
+                "hs_code": "850152",
+                "currency": "USD",
+                "verification_status": "USER_ENTERED",
+                "is_sample": False,
+                "components": [{"component_name": "X", "quantity": 1, "origin_status": "UNKNOWN"}],
+            },
+        )
+
+        # 2. Upload user BOM file v1
+        csv_v1 = "Component Name,Qty,Unit Price,Declared Country of Origin,Origin Status,HS Code\nStator,1,50,India,DECLARED,850300\n"
+        r1 = client.post(
+            "/api/bom/upload",
+            files={"file": ("my_motor.csv", csv_v1.encode(), "text/csv")},
+            data={"hs_code": "850152", "exporting_country": "IN", "importing_country": "GB", "ex_works_price": "200", "currency": "USD"},
+        )
+        assert r1.status_code == 200
+        bom1 = r1.json()
+        assert bom1["verification_status"] == "USER_UPLOADED"
+
+        # user_only=true returns ONLY USER_UPLOADED BOMs (not USER_ENTERED)
+        listed = client.get("/api/bom", params={"user_only": "true"}).json()
+        assert len(listed) == 1
+        assert listed[0]["bom_id"] == bom1["bom_id"]
+
+        # 3. Re-upload updated file with same filename -> updates in place instead of duplicating!
+        csv_v2 = (
+            "Component Name,Qty,Unit Price,Declared Country of Origin,Origin Status,HS Code\n"
+            "Stator,2,55,India,DECLARED,850300\n"
+            "Rotor,1,40,India,DECLARED,850300\n"
+        )
+        r2 = client.post(
+            "/api/bom/upload",
+            files={"file": ("my_motor.csv", csv_v2.encode(), "text/csv")},
+            data={"hs_code": "850152", "exporting_country": "IN", "importing_country": "GB", "ex_works_price": "250", "currency": "USD"},
+        )
+        assert r2.status_code == 200
+        bom2 = r2.json()
+        assert bom2["bom_id"] == bom1["bom_id"]
+        assert len(bom2["components"]) == 2
+        assert any(log.get("entry_method") == "FILE_REUPLOAD_UPDATE" for log in (bom2.get("user_enrichments_json") or []))
+
+        # Still only 1 uploaded BOM in list
+        listed_after = client.get("/api/bom", params={"user_only": "true"}).json()
+        assert len(listed_after) == 1
+
+        # 4. Explicit replace_bom_id updates in place even with a new filename
+        r3 = client.post(
+            "/api/bom/upload",
+            files={"file": ("my_motor_v2.csv", csv_v2.encode(), "text/csv")},
+            data={
+                "hs_code": "850152",
+                "exporting_country": "IN",
+                "importing_country": "GB",
+                "ex_works_price": "300",
+                "currency": "USD",
+                "replace_bom_id": bom1["bom_id"],
+            },
+        )
+        assert r3.status_code == 200
+        bom3 = r3.json()
+        assert bom3["bom_id"] == bom1["bom_id"]
+        assert bom3["original_filename"] == "my_motor_v2.csv"
+    finally:
+        app.dependency_overrides.clear()
+        db.close()
+
+
+def test_13_missing_finished_hs_blocks_ready_until_revalidated():
+    client, db = _setup_client()
+    try:
+        csv_data = (
+            "Component Name,HS Code,Qty,Unit Price,Currency,Declared Country of Origin,Origin Status\n"
+            "Stator Core,722519,2,150,USD,India,DECLARED\n"
+        )
+        # Upload WITHOUT Finished Product HS -> placeholder 000000 MUST mark header_hs_code RED & NEEDS_USER_INPUT
+        r = client.post(
+            "/api/bom/upload",
+            files={"file": ("no_hs.csv", csv_data.encode(), "text/csv")},
+            data={"exporting_country": "IN", "importing_country": "GB", "ex_works_price": "500", "currency": "USD"},
+        )
+        assert r.status_code == 200
+        bom = r.json()
+        assert bom["workflow_state"] == "NEEDS_USER_INPUT"
+        assert bom["validation_report_json"]["header_hs_code"]["color"] == "RED"
+
+        # Supply real Finished Product HS on revalidate -> transitions cleanly to READY_FOR_COMPLIANCE
+        reval = client.post(
+            f"/api/bom/{bom['bom_id']}/revalidate",
+            json={"hs_code": "850152", "exporting_country": "IN", "importing_country": "GB"},
+        )
+        assert reval.status_code == 200
+        data = reval.json()
+        assert data["validation_report"]["header_hs_code"]["color"] == "GREEN"
+        assert data["validation_report"]["workflow_state"] == "READY_FOR_COMPLIANCE"
+    finally:
+        app.dependency_overrides.clear()
+        db.close()
+
+
+def test_14_only_validated_ready_boms_listed_for_fta():
+    client, db = _setup_client()
+    try:
+        # 1. Incomplete BOM (NEEDS_USER_INPUT - missing Finished HS)
+        csv_data = (
+            "Component Name,HS Code,Qty,Unit Price,Currency,Declared Country of Origin,Origin Status\n"
+            "Stator Core,722519,2,150,USD,India,DECLARED\n"
+        )
+        r = client.post(
+            "/api/bom/upload",
+            files={"file": ("unvalidated.csv", csv_data.encode(), "text/csv")},
+            data={"exporting_country": "IN", "importing_country": "GB", "ex_works_price": "500", "currency": "USD"},
+        )
+        assert r.status_code == 200
+        bom = r.json()
+        assert bom["workflow_state"] == "NEEDS_USER_INPUT"
+
+        # validated_only=true MUST NOT return unvalidated BOMs for FTA selection
+        fta_boms_before = client.get("/api/bom", params={"user_only": "true", "validated_only": "true"}).json()
+        assert fta_boms_before == []
+
+        # 2. Validate BOM -> transitions to READY_FOR_COMPLIANCE and appears in FTA validated list
+        reval = client.post(
+            f"/api/bom/{bom['bom_id']}/revalidate",
+            json={"hs_code": "850152", "exporting_country": "IN", "importing_country": "GB"},
+        )
+        assert reval.status_code == 200
+        assert reval.json()["validation_report"]["workflow_state"] == "READY_FOR_COMPLIANCE"
+
+        fta_boms_after = client.get("/api/bom", params={"user_only": "true", "validated_only": "true"}).json()
+        assert len(fta_boms_after) == 1
+        assert fta_boms_after[0]["bom_id"] == bom["bom_id"]
+
+        # 3. Any PUT component edit resets workflow_state out of FTA until revalidated
+        upd = client.put(f"/api/bom/{bom['bom_id']}", json={"ex_works_price": 450})
+        assert upd.status_code == 200
+        assert client.get("/api/bom", params={"user_only": "true", "validated_only": "true"}).json() == []
+    finally:
+        app.dependency_overrides.clear()
+        db.close()

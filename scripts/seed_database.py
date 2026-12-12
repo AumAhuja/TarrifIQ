@@ -85,13 +85,13 @@ def seed_sources(db) -> None:
         },
         {
             "source_id": "bom_open_datasets",
-            "name": "Figshare Disassembly (95 Products) + HF Electronics (791) + GitHub PCB BOMs",
+            "name": "Electronic Components Reference Catalog (HF 791 MPNs)",
             "country": "GLOBAL",
             "collection_method": "research_dataset",
-            "official_url": "https://doi.org/10.6084/m9.figshare.12513695",
-            "duty_scope": "BOM_REPOSITORY",
+            "official_url": "https://huggingface.co/datasets/mdnh/electronic-components-supply-chain",
+            "duty_scope": "COMPONENT_CATALOG",
             "status": "CURRENT",
-            "notes": "Real open-access disassembly & supply chain datasets with CC0 / CC BY 4.0 attribution.",
+            "notes": "CC BY 4.0 component MPN reference catalog for optional user-uploaded BOM enrichment. Predefined BOMs are disabled.",
         },
     ]
     for es in extra_sources:
@@ -316,12 +316,9 @@ def main() -> None:
         print("ITC/APTA rules ingested:", itc_res)
 
         bom_conn = BOMDatasetConnector()
-        bom_conn.reclassify_legacy_demo_boms(db)
+        purged = bom_conn.purge_predefined_boms(db)
         hf_cnt = bom_conn.ingest_hf_component_catalog(db)
-        fig_res = bom_conn.ingest_figshare_disassembly_boms(db)
-        trans_res = bom_conn.ingest_transience_database(db)
-        pcb_res = bom_conn.ingest_pcb_bom_library(db)
-        print(f"BOM Repository: HF={hf_cnt}, Figshare={fig_res}, TRANSIENCE={trans_res}, PCB={pcb_res}")
+        print(f"Component Catalog: HF={hf_cnt}; purged predefined BOMs={purged}")
 
         from app.services.acquisition_manager import TradeLensDataAcquisitionManager
 

@@ -45,10 +45,7 @@ EXECUTION_ORDER = [
     "wto_rta_all_rtas",
     "uk_india_ceta_treaty_bundle",
     "unescap_apta_bundle",
-    # P0 — BOMs
-    "bom_figshare_disassembly_95",
-    "bom_zenodo_transience",
-    "bom_github_pcb_library",
+    # P0 — Component Reference Catalog (User-uploaded BOM enrichment only)
     "bom_hf_electronic_components",
     # P1/P2 — 4-Country Regulatory & International Supplementary
     "reg_us_ecfr_federal_register",
@@ -78,9 +75,9 @@ def main() -> None:
             print(f"    status={res['acquisition_status']} validation={res['validation']}", flush=True)
 
         # Clean up hardcoded placeholders safely now that real data is ingested & validated
-        # 1. Reclassify legacy illustrative demo BOMs to DEMO_NAMESPACE
-        demo_moved = BOMDatasetConnector().reclassify_legacy_demo_boms(db)
-        print(f">>> Reclassified {demo_moved} illustrative demo BOM(s) into DEMO_NAMESPACE.", flush=True)
+        # 1. Remove any predefined / sample / illustrative BOMs (users upload their own BOMs)
+        purged_boms = BOMDatasetConnector().purge_predefined_boms(db)
+        print(f">>> Purged predefined/illustrative BOM(s): {purged_boms}", flush=True)
 
         # 2. Remove legacy hardcoded 6 CETA overrides if full Annex 3A & Annex 2A-b/2A-a parsed cleanly
         parsed_ceta_psrs = db.query(OriginRule).filter(OriginRule.agreement_id == "UK_INDIA_CETA").count()

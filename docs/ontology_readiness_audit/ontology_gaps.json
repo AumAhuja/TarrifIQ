@@ -17,28 +17,28 @@
     "gap_id": "GAP-03",
     "category": "Supplier & Legal Entity Disconnection",
     "severity": "HIGH",
-    "tradelens_state": "SQL suppliers table (92 normalized rows) is unconnected by FK to bom_components; Neo4j graph_builder creates 164 duplicate Supplier nodes keyed per component rather than deduplicating legal organizations.",
+    "tradelens_state": "SQL suppliers table (92 normalized catalog supplier rows) is unconnected by FK to bom_components; Neo4j graph_builder creates 41 Supplier nodes keyed per user-BOM component rather than deduplicating legal organizations.",
     "recommended_fix": "Introduce LegalOrganization entity deduplicated by tax/LEI/name, linked via SupplierRole and ManufacturerRole (IOF SCO role pattern)."
   },
   {
     "gap_id": "GAP-04",
     "category": "ManufacturingProcess Table Empty vs Graph",
     "severity": "MEDIUM",
-    "tradelens_state": "SQL manufacturing_processes has 0 rows while graph_builder fabricates 34 ManufacturingProcess nodes from freetext bom_components.manufacturing_process strings.",
+    "tradelens_state": "SQL manufacturing_processes has 0 rows while graph_builder fabricates 4 ManufacturingProcess nodes from freetext bom_components.manufacturing_process strings.",
     "recommended_fix": "Normalize process vocabularies aligned to IOF ManufacturingProcess and link OriginRule.specific_manufacturing_process directly to structured ProcessType individuals."
   },
   {
     "gap_id": "GAP-05",
     "category": "Composite Rule AST & Legal Clauses",
     "severity": "HIGH",
-    "tradelens_state": "origin_rules stores composite OR/AND rules as flat columns + prose text (exceptions_and_tolerances); 281 of 287 rules are unverified/unparsed; LegalClause graph label is missing despite requirements.",
+    "tradelens_state": "origin_rules stores composite OR/AND rules as flat columns + prose text (exceptions_and_tolerances); 280 of 287 rules are unverified/unparsed; LegalClause graph label is missing despite requirements.",
     "recommended_fix": "Model LegalClause entities (article, annex, page, SHA-256) and composite OriginRule expression trees (AndRule, OrRule, AlternativeCriterion, ExceptionClause)."
   },
   {
     "gap_id": "GAP-06",
-    "category": "Graph Coverage & Dangling Edges",
+    "category": "Graph Coverage & Unconstrained Schema",
     "severity": "CRITICAL",
-    "tradelens_state": "graph_fallback.json holds only 57/287 OriginRules and 617/11,583 TariffRates; 9 ComplianceAssessment-[APPLIES_RULE]->? edges point to nonexistent nodes; Country has 18 nodes instead of 4 canonical + partner codes; Neo4j runs offline and lacks CREATE CONSTRAINT/INDEX.",
+    "tradelens_state": "graph_fallback.json holds only 47/287 OriginRules and 339/11,583 TariffRates; 25 CustomsNotification nodes have 0 edges; Country has 19 nodes instead of 4 canonical + partner codes; Neo4j runs offline and lacks CREATE CONSTRAINT/INDEX.",
     "recommended_fix": "Enforce URI/node_id uniqueness constraints in Neo4j, normalize ISO-3166-1 alpha-2 Country nodes, and sync full SQL entities incrementally."
   },
   {

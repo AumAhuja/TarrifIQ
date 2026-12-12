@@ -37,16 +37,7 @@ def main() -> None:
         b = p.chromium.launch(headless=True)
         ctx = b.new_context(accept_downloads=True)
 
-        # 1. Figshare 11306792 Disassembly BOM Excel workbooks
-        for fname, url in [
-            ("Disassembly_Detail_June2020.xlsx", "https://ndownloader.figshare.com/files/22858376"),
-            ("Product_Bill_of_Materials_June2020.xlsx", "https://ndownloader.figshare.com/files/22858379"),
-        ]:
-            dest = BOM_DIR / fname
-            if not dest.exists() or dest.stat().st_size < 10000:
-                download_via_browser(ctx, url, dest, timeout_ms=60000)
-
-        # 2. WTO RTA complete Excel list
+        # WTO RTA complete Excel list (predefined Figshare BOM downloads removed)
         wto_dest = WTO_DIR / "WTO_AllRTAs.xlsx"
         if not wto_dest.exists() or wto_dest.stat().st_size < 10000:
             download_via_browser(ctx, "https://rtais.wto.org/UI/ExportAllRTAList.aspx", wto_dest, timeout_ms=45000)

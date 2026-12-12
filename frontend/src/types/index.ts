@@ -237,6 +237,7 @@ export interface BOMRequirementProfile {
 export interface BOMValidationReport {
   workflow_state: BOMWorkflowState
   requirement_profile: BOMRequirementProfile
+  header_hs_code?: BOMValidationCell & { value?: any }
   header_valuation: BOMValidationCell & { value?: any }
   uncertain_mappings: Array<{ header: string } & ColumnMappingEntry>
   duplicate_warnings: Array<{ signature: string; rows: number[] }>

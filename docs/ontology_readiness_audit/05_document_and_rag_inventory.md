@@ -4,7 +4,7 @@
 
 ---
 
-## 1. Local File & Document Corpus Inventory (`202` Files in `backend/data/`)
+## 1. Local File & Document Corpus Inventory (`159` Files in `backend/data/`)
 
 | Directory | File Count | Content & Formats | Associated DB Table | Verification & Quality Status |
 |---|---:|---|---|---|
@@ -18,10 +18,9 @@
 | `backend/data/raw/regulations/india/` | `3` | DGFT & BIS regulatory pages/notices (local cached extracts) | `regulatory_requirements` | `LIVE_RETRIEVED` (`7` rows) |
 | `backend/data/raw/regulations/china/` | `2` | SAMR / CCC regulatory metadata extracts | `regulatory_requirements` | Minimal (`1` row in SQL) |
 | `backend/data/raw/international/` | `1` | WTO ePing / iTIP RoO metadata JSON | `regulatory_requirements` / registry | Metadata only (`4` rows) |
-| `backend/data/raw/bom_datasets/` | `4` | Figshare 95-product disassembly workbooks (`10.6084/m9.figshare.12513695`), Zenodo electronics BOM, HF Electronics parquet | `products`, `boms`, `bom_components`, `catalog_components` | Empirical mass/BOM structure verified; costs/origins missing |
-| `backend/data/raw/pcb_bom_library/` | `40` | Open-source KiCad/PCB BOM CSV/XLSX/ODS files from `Chiragb16/PCB-BOM-LIBRARY` | `boms`, `bom_components` | `OPEN_SOURCE_HARDWARE_BOM`; lacks commercial unit prices and origin declarations |
-| `backend/data/manifests/` | `2` | `dataset_registry.json`, `acquisition_run_report.json` | `dataset_registry` | Audit-ready machine-readable acquisition state |
-| `backend/data/processed/` | `1` | Normalized intermediate BOM / dataset cache | — | Auxiliary cache |
+| `backend/data/raw/bom_datasets/` | `1` | HuggingFace Electronic Components JSON (`hf_electronic_components.json`, 791 MPNs) | `catalog_components`, `suppliers` | Reference MPN lookup catalog only (`CC BY 4.0`); predefined Figshare/Zenodo/GitHub PCB BOMs removed |
+| `backend/data/manifests/` | `2` | `dataset_registry.json`, `acquisition_run_report.json` | `dataset_registry` | Audit-ready machine-readable acquisition state (`17` active datasets) |
+| `backend/data/processed/` | `1` | `graph_fallback.json` (Neo4j fallback store) | Knowledge Graph | `840` nodes, `1,081` edges |
 | `backend/data/samples/` | `1` | Sample user upload CSV/XLSX test fixture | — | Test fixture |
 | `backend/data/` (root) | `2` | `tradelens.db` (SQLite active DB), `graph_fallback.json` | Core runtime stores | Live data |
 
@@ -55,7 +54,7 @@
 
 ## 4. Ontology Implications for Document & RAG Readiness
 
-Before PC2 ingests these `202` documents into hybrid RAG (`pgvector` + Neo4j GraphRAG):
+Before PC2 ingests these `159` files/documents into hybrid RAG (`pgvector` + Neo4j GraphRAG):
 1. **Promote `LegalClause` & `DocumentChunk`:** Connect chunk IDs directly to `LegalDocument.doc_id`, `OriginRule.rule_id`, `HSCode.code`, and `TariffCommitment.id` so vector hits map cleanly to deterministic ontology URIs.
 2. **Preserve Citation Granularity:** Retain `doc_id`, `sha256_hash`, `article_reference`, `annex_reference`, `page_number`, and `verification_status` so the LLM never cites unverified `EXTRACTED_REQUIRES_REVIEW` rules as conclusive law.
 3. **Separate Textual vs. Logical Rules:** Keep original treaty verbatim clauses (`prov:value` / `legal_text`) immutable while linking them to structured semantic rules in the `tradelens-roo` module.

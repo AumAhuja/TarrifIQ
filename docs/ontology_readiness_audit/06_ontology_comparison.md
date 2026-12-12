@@ -1,6 +1,6 @@
 # 06 — Ontology Comparison & Reference Model Suitability Evaluation
 
-> **Purpose:** Evaluate five candidate semantic standards against TradeLens PC1's actual data inventory (`27` SQL tables, `13` Neo4j labels, `287` PSR rules, `11,583` tariff records, `275` BOMs, `26,238` HS records, `10,384` export controls, `43` regulatory requirements) rather than superficial naming alignment.
+> **Purpose:** Evaluate five candidate semantic standards against TradeLens PC1's actual data inventory (`27` SQL tables, `13` Neo4j labels, `287` PSR rules, `11,583` tariff records, `9` user BOMs + `791` catalog components, `26,238` HS records, `10,384` export controls, `43` regulatory requirements) rather than superficial naming alignment.
 
 ---
 

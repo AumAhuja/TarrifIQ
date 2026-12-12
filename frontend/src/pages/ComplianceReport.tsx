@@ -15,14 +15,14 @@ import { COUNTRY_NAMES, StatusBadge, formatTimestamp } from '../components/commo
 import type { ComplianceAnalysis } from '../types'
 
 export const ComplianceReport: React.FC = () => {
-  const [searchParams] = useSearchParams()
+  const [searchParams, setSearchParams] = useSearchParams()
   const navigate = useNavigate()
   const initialId = searchParams.get('analysisId')
 
   const requestedBomId = searchParams.get('bomId')
 
   const { data: analyses, reload: reloadAnalyses } = useAsync(() => api.listAnalyses(), [])
-  const { data: boms } = useAsync(() => api.listBoms(undefined, true), [])
+  const { data: boms } = useAsync(() => api.listBoms(undefined, true, true), [])
   const { data: corridors } = useAsync(() => api.listCorridors(), [])
 
   const [selectedId, setSelectedId] = useState<string>(initialId || '')
@@ -32,6 +32,7 @@ export const ComplianceReport: React.FC = () => {
   const [importingCountry, setImportingCountry] = useState('GB')
   const [hsCode, setHsCode] = useState('')
   const [selectedBomId, setSelectedBomId] = useState(requestedBomId || '')
+  const [userClearedBom, setUserClearedBom] = useState(false)
   const [rvcMethod, setRvcMethod] = useState('')
   const [assessmentDate, setAssessmentDate] = useState(() => new Date().toISOString().slice(0, 10))
   const [running, setRunning] = useState(false)
@@ -44,19 +45,32 @@ export const ComplianceReport: React.FC = () => {
   )
 
   useEffect(() => {
-    if (requestedBomId && boms && boms.length > 0) {
+    if (!boms || boms.length === 0) return
+    if (requestedBomId) {
       const target = boms.find((b) => b.bom_id === requestedBomId)
       if (target) {
         setSelectedBomId(target.bom_id)
-        if (!hsCode) setHsCode(target.hs_code)
+        if (target.hs_code && target.hs_code !== '000000') setHsCode(target.hs_code)
+      }
+      return
+    }
+    if (!userClearedBom && !selectedBomId) {
+      const latest = boms[0]
+      setSelectedBomId(latest.bom_id)
+      if (!hsCode && latest.hs_code && latest.hs_code !== '000000') {
+        setHsCode(latest.hs_code)
       }
     }
-  }, [boms, requestedBomId])
+  }, [boms, requestedBomId, userClearedBom, selectedBomId])
 
   useEffect(() => {
     if (initialId) {
       setSelectedId(initialId)
-    } else if (analyses && analyses.length > 0 && !selectedId) {
+    }
+  }, [initialId])
+
+  useEffect(() => {
+    if (!initialId && analyses && analyses.length > 0 && !selectedId) {
       const complete = analyses.find((a) => a.outcome !== 'INSUFFICIENT_DATA')
       setSelectedId((complete || analyses[0]).analysis_id)
     }
@@ -65,7 +79,8 @@ export const ComplianceReport: React.FC = () => {
   const selectedBomObj = boms?.find((b) => b.bom_id === selectedBomId)
   const selectedBomMissingInputs =
     selectedBomObj &&
-    (!(selectedBomObj.ex_works_price || selectedBomObj.fob_value || selectedBomObj.final_product_value) ||
+    (selectedBomObj.hs_code === '000000' ||
+      !(selectedBomObj.ex_works_price || selectedBomObj.fob_value || selectedBomObj.final_product_value) ||
       selectedBomObj.components.some(
         (c) => c.component_cost === null || c.component_cost === undefined || c.origin_status === 'UNKNOWN'
       ))
@@ -74,19 +89,39 @@ export const ComplianceReport: React.FC = () => {
     if (!selectedId) return
     api
       .getAnalysis(selectedId)
-      .then((res) => setActive(res))
+      .then((res) => {
+        setActive(res)
+        if (res.hs_code && res.hs_code !== '000000' && !hsCode) setHsCode(res.hs_code)
+        if (res.exporting_country) setExportingCountry(res.exporting_country)
+        if (res.importing_country) setImportingCountry(res.importing_country)
+        if (res.bom_id && !userClearedBom && !requestedBomId) setSelectedBomId(res.bom_id)
+      })
       .catch(() => {})
   }, [selectedId])
 
   const handleBomSelect = (val: string) => {
+    setUserClearedBom(val === '')
     setSelectedBomId(val)
     const found = boms?.find((b) => b.bom_id === val)
-    if (found) {
+    if (found && found.hs_code && found.hs_code !== '000000') {
       setHsCode(found.hs_code)
+    }
+    if (val && analyses) {
+      const matchingAnalysis = analyses.find((a) => a.bom_id === val)
+      if (matchingAnalysis) {
+        if (initialId) setSearchParams({}, { replace: true })
+        setSelectedId(matchingAnalysis.analysis_id)
+      }
     }
   }
 
   const handleAnalyze = async () => {
+    const effectiveHs =
+      hsCode.trim() || (selectedBomObj?.hs_code && selectedBomObj.hs_code !== '000000' ? selectedBomObj.hs_code : '')
+    if (!effectiveHs) {
+      setErrMsg('Please enter a valid Product / HS Code (e.g. 850760) before evaluating FTA compliance.')
+      return
+    }
     setRunning(true)
     setErrMsg(null)
     try {
@@ -94,11 +129,14 @@ export const ComplianceReport: React.FC = () => {
         bom_id: selectedBomId || undefined,
         importing_country: importingCountry,
         exporting_country: exportingCountry,
-        hs_code: hsCode,
+        hs_code: effectiveHs,
         agreement_id: agreements && agreements.length > 0 ? agreements[0].agreement_id : undefined,
         rvc_method_override: rvcMethod || undefined,
         assessment_date: assessmentDate || undefined,
       })
+      if (initialId || requestedBomId) {
+        setSearchParams({ analysisId: res.analysis_id }, { replace: true })
+      }
       await reloadAnalyses()
       setSelectedId(res.analysis_id)
       setActive(res)
@@ -222,25 +260,23 @@ export const ComplianceReport: React.FC = () => {
           </div>
           <div className="md:col-span-2">
             <label className="block text-[11px] uppercase tracking-wider text-slate-400 mb-1">
-              BOM Selector ({boms?.length || 0} products)
+              Validated BOMs for FTA ({boms?.length || 0})
             </label>
             <select
               value={selectedBomId}
               onChange={(e) => handleBomSelect(e.target.value)}
               className="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-slate-100"
             >
-              <option value="">No BOM (Rule Lookup Only)</option>
-              {(boms || []).map((b) => {
-                const isCosted =
-                  Boolean(b.ex_works_price || b.fob_value || b.final_product_value) &&
-                  b.components.length > 0 &&
-                  b.components.every((c) => c.component_cost !== null && c.component_cost !== undefined && c.origin_status !== 'UNKNOWN')
-                return (
-                  <option key={b.bom_id} value={b.bom_id}>
-                    [{isCosted ? 'Costed' : 'Mass-Only · Missing Inputs'}] {b.product_name} (HS {b.hs_code})
-                  </option>
-                )
-              })}
+              <option value="">
+                {boms && boms.length === 0
+                  ? 'No validated BOMs yet — validate in BOM Analyzer first (or Rule Lookup Only)'
+                  : 'No BOM (Rule Lookup Only)'}
+              </option>
+              {(boms || []).map((b) => (
+                <option key={b.bom_id} value={b.bom_id}>
+                  [Validated · {b.workflow_state}] {b.product_name} (HS {b.hs_code})
+                </option>
+              ))}
             </select>
           </div>
           <div>
@@ -268,16 +304,19 @@ export const ComplianceReport: React.FC = () => {
           </div>
         </div>
 
-        {selectedBomObj && selectedBomMissingInputs && (
+        {((requestedBomId && boms && !boms.some((b) => b.bom_id === requestedBomId)) ||
+          (selectedBomObj && selectedBomMissingInputs)) && (
           <div className="rounded-lg bg-amber-500/10 border border-amber-500/30 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-200">
             <span>
-              Selected BOM <strong>{selectedBomObj.product_name}</strong> is an uncosted research/draft BOM missing commercial costs or verified origins.
+              {requestedBomId && boms && !boms.some((b) => b.bom_id === requestedBomId)
+                ? 'Requested BOM has not passed validation in BOM Analyzer (NEEDS_USER_INPUT / VALIDATION_FAILED) and is hidden from FTA evaluation until all required fields are GREEN.'
+                : `Selected BOM ${selectedBomObj?.product_name} is missing Finished Product HS, valuation, or verified origins.`}
             </span>
             <button
-              onClick={() => navigate(`/bom?bomId=${selectedBomObj.bom_id}`)}
+              onClick={() => navigate(`/bom?bomId=${requestedBomId || selectedBomObj?.bom_id || ''}`)}
               className="px-2.5 py-1 rounded bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/40 text-amber-100 font-semibold"
             >
-              Complete in BOM Analyzer &rarr;
+              Complete &amp; Validate in BOM Analyzer &rarr;
             </button>
           </div>
         )}
@@ -306,12 +345,15 @@ export const ComplianceReport: React.FC = () => {
           <div className="flex items-center gap-3">
             <select
               value={selectedId}
-              onChange={(e) => setSelectedId(e.target.value)}
+              onChange={(e) => {
+                if (initialId) setSearchParams({}, { replace: true })
+                setSelectedId(e.target.value)
+              }}
               className="rounded bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-slate-200 max-w-xs"
             >
               {(analyses || []).map((a) => (
                 <option key={a.analysis_id} value={a.analysis_id}>
-                  {a.exporting_country}→{a.importing_country} · HS {a.hs_code} · {a.outcome}
+                  {a.product_name} · {a.exporting_country}→{a.importing_country} · HS {a.hs_code} · {a.outcome}
                 </option>
               ))}
             </select>

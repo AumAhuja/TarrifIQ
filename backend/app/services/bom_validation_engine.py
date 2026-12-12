@@ -565,6 +565,40 @@ def validate_bom_against_context(
     invalid_cnt = 0
     optional_missing = 0
 
+    # Header Finished Product HS check (never allow placeholder 000000 to verify cleanly!)
+    raw_final_hs = (hs_code or getattr(bom, "hs_code", None) or "").strip()
+    parsed_final_hs = try_normalize_hs_code(raw_final_hs) if raw_final_hs and raw_final_hs != "000000" else None
+    if parsed_final_hs:
+        header_hs_cell = {
+            "field": "hs_code",
+            "requirement": "REQUIRED",
+            "color": "GREEN",
+            "status": "VALID",
+            "value": parsed_final_hs.digits,
+            "explanation": f"Valid Finished Product HS {parsed_final_hs.digits}.",
+        }
+        valid_req += 1
+    elif not raw_final_hs or raw_final_hs == "000000":
+        header_hs_cell = {
+            "field": "hs_code",
+            "requirement": "REQUIRED",
+            "color": "RED",
+            "status": "MISSING_REQUIRED",
+            "value": None,
+            "explanation": "Enter the Finished Product HS code (6–10 digits, e.g. 850760) in Section 1 and click Revalidate BOM.",
+        }
+        missing_req += 1
+    else:
+        header_hs_cell = {
+            "field": "hs_code",
+            "requirement": "REQUIRED",
+            "color": "RED",
+            "status": "INVALID",
+            "value": raw_final_hs,
+            "explanation": f"Finished Product HS '{raw_final_hs}' is invalid (expected 4–10 digits, chapters 01–99).",
+        }
+        invalid_cnt += 1
+
     # Header final valuation check
     denom_val = (
         bom.ex_works_price
@@ -922,6 +956,7 @@ def validate_bom_against_context(
     return {
         "workflow_state": workflow_state,
         "requirement_profile": req_profile,
+        "header_hs_code": header_hs_cell,
         "header_valuation": header_val_cell,
         "uncertain_mappings": uncertain_mappings,
         "duplicate_warnings": duplicate_warnings,

@@ -2,39 +2,39 @@
   "neo4j_connected_live": false,
   "neo4j_target_image": "neo4j:5.25-community (Docker)",
   "active_runtime_backend": "embedded_fallback",
-  "fallback_file": "backend/data/graph_fallback.json",
+  "fallback_file": "backend/data/processed/graph_fallback.json",
   "constraints_and_indexes_in_code": [],
   "schema_source": "backend/app/knowledge_graph/graph_builder.py",
   "summary": {
-    "total_nodes": 4092,
-    "total_edges": 5522,
+    "total_nodes": 840,
+    "total_edges": 1081,
     "sql_vs_graph_coverage": {
       "origin_rules_sql": 287,
-      "origin_rules_graph": 57,
+      "origin_rules_graph": 47,
       "tariff_records_sql": 11583,
-      "tariff_rates_graph": 617,
+      "tariff_rates_graph": 339,
       "suppliers_sql": 92,
-      "suppliers_graph": 164,
+      "suppliers_graph": 41,
       "manufacturing_processes_sql": 0,
-      "manufacturing_processes_graph": 34,
-      "dangling_applies_rule_edges": 9,
-      "duplicate_country_nodes_total": 18
+      "manufacturing_processes_graph": 4,
+      "dangling_applies_rule_edges": 0,
+      "duplicate_country_nodes_total": 19
     }
   },
   "node_counts_by_label": {
-    "Country": 18,
+    "Country": 19,
     "TradeAgreement": 2,
     "LegalDocument": 35,
-    "RulesOfOrigin": 57,
-    "HSCode": 572,
-    "TariffRate": 617,
+    "RulesOfOrigin": 47,
+    "HSCode": 250,
+    "TariffRate": 339,
     "CustomsNotification": 25,
-    "Product": 282,
-    "BOM": 275,
-    "Component": 1970,
-    "Supplier": 164,
-    "ManufacturingProcess": 34,
-    "ComplianceAssessment": 41
+    "Product": 16,
+    "BOM": 9,
+    "Component": 45,
+    "Supplier": 41,
+    "ManufacturingProcess": 4,
+    "ComplianceAssessment": 8
   },
   "node_properties_by_label": {
     "Country": [
@@ -89,7 +89,6 @@
       "title"
     ],
     "Product": [
-      "category",
       "hs_code",
       "is_sample",
       "name",
@@ -107,7 +106,6 @@
       "cost",
       "currency",
       "hs_code",
-      "mass_g",
       "name",
       "node_id",
       "origin_status"
@@ -131,17 +129,17 @@
   "edge_counts_by_type": {
     "EXPORTS_TO": 12,
     "PARTY_TO": 4,
-    "CONTAINS": 2027,
-    "APPLIES_TO": 1291,
-    "SUPPORTS": 57,
+    "CONTAINS": 92,
+    "APPLIES_TO": 725,
+    "SUPPORTS": 47,
     "GOVERNED_BY": 46,
-    "CLASSIFIED_UNDER": 1486,
-    "HAS_BOM": 275,
-    "SUPPLIED_BY": 164,
-    "ORIGINATES_IN": 55,
-    "UNDERGOES": 34,
-    "EVALUATES": 39,
-    "APPLIES_RULE": 32
+    "CLASSIFIED_UNDER": 57,
+    "HAS_BOM": 9,
+    "SUPPLIED_BY": 41,
+    "ORIGINATES_IN": 36,
+    "UNDERGOES": 4,
+    "EVALUATES": 6,
+    "APPLIES_RULE": 2
   },
   "edge_properties_by_type": {
     "EXPORTS_TO": [
@@ -173,31 +171,31 @@
       "source": "TradeAgreement",
       "type": "CONTAINS",
       "target": "RulesOfOrigin",
-      "count": 57
+      "count": 47
     },
     {
       "source": "RulesOfOrigin",
       "type": "APPLIES_TO",
       "target": "HSCode",
-      "count": 57
+      "count": 47
     },
     {
       "source": "LegalDocument",
       "type": "SUPPORTS",
       "target": "RulesOfOrigin",
-      "count": 57
+      "count": 47
     },
     {
       "source": "TariffRate",
       "type": "APPLIES_TO",
       "target": "HSCode",
-      "count": 617
+      "count": 339
     },
     {
       "source": "TariffRate",
       "type": "APPLIES_TO",
       "target": "Country",
-      "count": 617
+      "count": 339
     },
     {
       "source": "TariffRate",
@@ -209,61 +207,55 @@
       "source": "Product",
       "type": "CLASSIFIED_UNDER",
       "target": "HSCode",
-      "count": 282
+      "count": 16
     },
     {
       "source": "Product",
       "type": "HAS_BOM",
       "target": "BOM",
-      "count": 275
+      "count": 9
     },
     {
       "source": "BOM",
       "type": "CONTAINS",
       "target": "Component",
-      "count": 1970
+      "count": 45
     },
     {
       "source": "Component",
       "type": "CLASSIFIED_UNDER",
       "target": "HSCode",
-      "count": 1204
+      "count": 41
     },
     {
       "source": "Component",
       "type": "SUPPLIED_BY",
       "target": "Supplier",
-      "count": 164
+      "count": 41
     },
     {
       "source": "Component",
       "type": "ORIGINATES_IN",
       "target": "Country",
-      "count": 55
+      "count": 36
     },
     {
       "source": "Component",
       "type": "UNDERGOES",
       "target": "ManufacturingProcess",
-      "count": 34
+      "count": 4
     },
     {
       "source": "ComplianceAssessment",
       "type": "EVALUATES",
       "target": "Product",
-      "count": 39
+      "count": 6
     },
     {
       "source": "ComplianceAssessment",
       "type": "APPLIES_RULE",
       "target": "RulesOfOrigin",
-      "count": 23
-    },
-    {
-      "source": "ComplianceAssessment",
-      "type": "APPLIES_RULE",
-      "target": "?",
-      "count": 9
+      "count": 2
     }
   ]
 }

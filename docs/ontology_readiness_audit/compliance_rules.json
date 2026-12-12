@@ -3207,23 +3207,11 @@
   "compliance_analyses_outcomes_db": [
     {
       "outcome": "ELIGIBLE",
-      "cnt": 13
-    },
-    {
-      "outcome": "INSUFFICIENT_DATA",
-      "cnt": 13
-    },
-    {
-      "outcome": "NOT_ELIGIBLE",
-      "cnt": 3
+      "cnt": 2
     },
     {
       "outcome": "NO_APPLICABLE_FTA",
-      "cnt": 8
-    },
-    {
-      "outcome": "REQUIRES_HUMAN_REVIEW",
-      "cnt": 4
+      "cnt": 6
     }
   ],
   "emitted_outcomes_in_code": [

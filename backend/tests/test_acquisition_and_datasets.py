@@ -138,10 +138,10 @@ def test_dataset_registry_and_new_endpoints():
 
         mgr = TradeLensDataAcquisitionManager()
         rows = mgr.ensure_registry_initialized(db)
-        assert len(rows) >= 18
+        assert len(rows) == 17
 
         client = TestClient(app)
-        assert len(client.get("/api/sources/datasets").json()) >= 18
+        assert len(client.get("/api/sources/datasets").json()) == 17
         assert client.get("/api/hs/correlations?source_code=850760").json()[0]["mapping_type"] == "ONE_TO_MANY"
         assert client.get("/api/export-controls?country_code=US").json()[0]["code"] == "3A001"
         assert client.get("/api/regulatory?jurisdiction=XI").json()[0]["regulation_id"] == "UK_XI_CE_MARK"

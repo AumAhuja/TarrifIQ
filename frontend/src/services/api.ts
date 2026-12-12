@@ -103,10 +103,11 @@ export const api = {
     return request<OriginRule[]>(`/agreements/${agreementId}/rules?${qs.toString()}`)
   },
 
-  listBoms: (search?: string, userOnly = false) => {
+  listBoms: (search?: string, userOnly = false, validatedOnly = false) => {
     const qs = new URLSearchParams()
     if (search) qs.set('search', search)
     if (userOnly) qs.set('user_only', 'true')
+    if (validatedOnly) qs.set('validated_only', 'true')
     return request<BOM[]>(`/bom?${qs.toString()}`)
   },
 

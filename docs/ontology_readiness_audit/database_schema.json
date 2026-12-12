@@ -239,7 +239,7 @@
       ]
     },
     "assessment_evidence": {
-      "row_count": 60,
+      "row_count": 4,
       "columns": [
         {
           "cid": 0,
@@ -329,7 +329,7 @@
       ]
     },
     "bom_components": {
-      "row_count": 1970,
+      "row_count": 45,
       "columns": [
         {
           "cid": 0,
@@ -706,7 +706,7 @@
       ]
     },
     "boms": {
-      "row_count": 275,
+      "row_count": 9,
       "columns": [
         {
           "cid": 0,
@@ -1119,7 +1119,7 @@
       ]
     },
     "compliance_analyses": {
-      "row_count": 41,
+      "row_count": 8,
       "columns": [
         {
           "cid": 0,
@@ -1825,7 +1825,7 @@
       ]
     },
     "dataset_registry": {
-      "row_count": 20,
+      "row_count": 17,
       "columns": [
         {
           "cid": 0,
@@ -3110,7 +3110,7 @@
       ]
     },
     "products": {
-      "row_count": 275,
+      "row_count": 11,
       "columns": [
         {
           "cid": 0,
@@ -4385,20 +4385,20 @@
     },
     {
       "origin_status": "NON_ORIGINATING",
-      "cnt": 13
+      "cnt": 1
     },
     {
       "origin_status": "ORIGINATING",
-      "cnt": 22
+      "cnt": 4
     },
     {
       "origin_status": "UNKNOWN",
-      "cnt": 1916
+      "cnt": 9
     }
   ],
   "bom_component_cost_summary": {
-    "total": 1982,
-    "missing_cost": 1913
+    "total": 45,
+    "missing_cost": 7
   },
   "legal_documents": [
     {

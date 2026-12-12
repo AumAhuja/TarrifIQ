@@ -6,7 +6,7 @@
 
 - **ORM Source:** `backend/app/database/models.py` (27 SQLAlchemy models)
 - **Active Engine:** SQLite (`27` tables verified in `tradelens.db`)
-- **Total Records Stored:** `64,536` rows across all tables
+- **Total Records Stored:** `61,973` rows across all tables (predefined research BOMs purged)
 - **Foreign Keys Defined:** Only `6` explicit foreign keys across `27` tables (`agreement_parties -> agreements`, `assessment_evidence -> compliance_analyses`, `bom_components -> boms`, `boms -> products`, `compliance_analyses -> boms`, `hs_classifications -> hs_versions`, `origin_certificates -> boms`, `origin_rules -> agreements`, `source_retrieval_logs -> data_sources`, `tariff_commitments -> agreements` — 10 total FK edges across 9 tables; **18 tables have zero foreign keys**).
 - **Empty Tables (`0` rows):** `manufacturing_processes`, `origin_certificates`, `source_retrieval_logs`, `tariff_change_logs`.
 
@@ -112,18 +112,18 @@
 
 ### Group D — Products, BOMs, Components & Supply Chain
 
-#### 14. `products` (`275` rows)
+#### 14. `products` (`11` rows)
 - **Columns:** `product_id` (PK), `product_name`, `product_description`, `hs_code`, `hs_version`, `category`, `source_dataset`, `verification_status`, `created_at`.
 
-#### 15. `boms` (`275` rows)
+#### 15. `boms` (`9` rows — strictly user-uploaded / user-created)
 - **Columns (26):** `bom_id` (PK), `product_id` (FK -> `products.product_id`), `product_name`, `product_description`, `hs_code`, `hs_version`, `final_product_value`, `ex_works_price`, `fob_value`, `customs_value`, `currency`, `source_dataset`, `verification_status`, `is_sample`, `notes`, `created_at`, `updated_at`, `data_quality_tag`, `workflow_state`, `original_filename`, `original_headers_json`, `column_mapping_json`, `raw_upload_rows_json`, `extra_columns_json`, `validation_report_json`, `user_enrichments_json`.
 - **Note:** Heavy serialization of uploaded user workbooks and validation reports into `TEXT`-encoded JSON columns (`raw_upload_rows_json`, `user_enrichments_json`, etc.) for dynamic user-uploaded BOM workflows.
 
-#### 16. `bom_components` (`1,970` rows)
+#### 16. `bom_components` (`45` rows)
 - **Columns (43):** `id` (PK), `component_id`, `bom_id` (FK -> `boms.bom_id`), `parent_component_id`, `component_name`, `hs_code`, `mpn`, `manufacturer`, `supplier_name`, `supplier_country`, `country_of_origin`, `manufacturing_location`, `manufacturing_process`, `component_cost`, `currency`, `quantity`, `unit`, `component_mass`, `mass_unit`, `origin_status`, `evidence_reference`, `verification_status`, `datasheet_url`, `material`, `unit_price`, `cost_basis`, `price_source`, `price_retrieval_date`, `price_verification_status`, `original_hs_code`, `original_hs_version`, `suggested_hs_code`, `hs_confidence`, `hs_classification_source`, `hs_verification_status`, `hs_human_confirmed`, `hs_version`, `origin_evidence_type`, `origin_verification_status`, `original_values_json`, `extra_attributes_json`, `enrichment_provenance_json`, `origin_country_code`.
 - **Critical Data Quality & Schema Issues:**
-  - `1,916 / 1,982` component rows analyzed (including catalog/BOM union query or `1,970` live rows; check showed `missing_cost: 1913`, `origin UNKNOWN: 1916`) lack unit price and origin because academic Figshare/Zenodo disassembly BOMs do not report supplier or commercial cost.
-  - No FK to `suppliers` (`suppliers` has `92` normalized rows, while `bom_components.supplier_name` is plain free text).
+  - `7 / 45` user BOM component rows lack unit price/cost and `9 / 45` still carry `UNKNOWN` origin (`31 DECLARED_TEST`, `4 ORIGINATING`, `1 NON_ORIGINATING`), enforced strictly by `bom_validation_engine.py`.
+  - No FK to `suppliers` (`suppliers` has `92` HF catalog supplier rows, while `bom_components.supplier_name` is plain free text).
   - No FK to `manufacturing_processes` (`0` rows).
   - Conflates `country_of_origin` (`VARCHAR(8)` text/code), `origin_country_code`, and `origin_status` (`UNKNOWN`, `ORIGINATING`, `NON_ORIGINATING`, `DECLARED_TEST`) without scoping origin qualification to a specific agreement (`UK_INDIA_CETA` vs `APTA_PSA`).
 
@@ -140,11 +140,11 @@
 
 ### Group E — Compliance Decisions, Evidence, Provenance & Sources
 
-#### 20. `compliance_analyses` (`41` rows)
+#### 20. `compliance_analyses` (`8` rows)
 - **Columns (22):** `analysis_id` (PK), `bom_id` (FK -> `boms.bom_id`), `importing_country`, `exporting_country`, `hs_code`, `product_name`, `agreement_id`, `assessment_date`, `outcome`, `rule_applied_id`, `rule_summary`, `rvc_result` (`JSON`), `tariff_shift_result` (`JSON`), `process_check_result` (`JSON`), `inputs_used` (`JSON`), `missing_information` (`JSON`), `tariff_comparison` (`JSON`), `currency_normalization` (`JSON`), `citations` (`JSON`), `explanation`, `legal_disclaimer`, `created_at`.
-- **Issue:** `agreement_id` and `rule_applied_id` have no SQL FKs; outcomes observed: `ELIGIBLE` (`13`), `INSUFFICIENT_DATA` (`13`), `NO_APPLICABLE_FTA` (`8`), `REQUIRES_HUMAN_REVIEW` (`4`), `NOT_ELIGIBLE` (`3`).
+- **Issue:** `agreement_id` and `rule_applied_id` have no SQL FKs; remaining outcomes observed after removing predefined research BOMs: `NO_APPLICABLE_FTA` (`6`), `ELIGIBLE` (`2`).
 
-#### 21. `assessment_evidence` (`60` rows)
+#### 21. `assessment_evidence` (`4` rows)
 - **Columns:** `id` (PK), `analysis_id` (FK -> `compliance_analyses.analysis_id`), `evidence_type`, `source_table`, `source_record_id`, `summary`, `citation_url`, `page_number`. Polymorphic (`source_table` + `source_record_id`), lacking formal relational integrity.
 
 #### 22. `origin_certificates` (`0` rows)
@@ -163,7 +163,7 @@
 #### 26. `source_retrieval_logs` (`0` rows)
 - **Columns:** `id` (PK), `source_id` (FK -> `data_sources`), `attempted_at`, `completed_at`, `status`, `extraction_method`, `records_fetched`, `changes_detected`, `document_hash`, `error_message`. **Never written by active acquisition scripts.**
 
-#### 27. `dataset_registry` (`20` rows)
+#### 27. `dataset_registry` (`17` rows)
 - **Columns (32):** Full provenance/manifest table mirroring `backend/data/manifests/dataset_registry.json` (`dataset_id` PK, `acquisition_status`, `ingestion_status`, `validation_status`, `content_hash`, `licence`, `records_extracted`, `records_imported`, `local_path`, `validation_report_json`, etc.).
 
 ---

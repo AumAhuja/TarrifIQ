@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
 from pydantic import BaseModel, Field
-from sqlalchemy import case, desc, or_
+from sqlalchemy import case, desc, func, or_
 from sqlalchemy.orm import Session
 
 from app.database.models import BOM, BOMComponent, CatalogComponent, Product
@@ -97,17 +97,27 @@ router = APIRouter(prefix="/bom", tags=["BOM"])
 def api_list_boms(
     search: Optional[str] = Query(None),
     user_only: bool = Query(False),
+    validated_only: bool = Query(False),
     db: Session = Depends(get_db),
 ):
     q = db.query(BOM)
-    if user_only:
+    if user_only or validated_only:
         q = q.filter(
             BOM.is_sample == False,  # noqa: E712
-            BOM.verification_status.in_(["USER_UPLOADED", "USER_ENTERED"]),
+            BOM.verification_status == "USER_UPLOADED",
+        )
+    if validated_only:
+        q = q.filter(
+            BOM.workflow_state.in_(["READY_FOR_COMPLIANCE", "EVALUATED"]),
+            BOM.hs_code.isnot(None),
+            BOM.hs_code != "",
+            BOM.hs_code != "000000",
         )
     if search:
         pat = f"%{search.strip()}%"
         q = q.filter(or_(BOM.product_name.ilike(pat), BOM.hs_code.ilike(pat), BOM.source_dataset.ilike(pat)))
+    if user_only or validated_only:
+        return q.order_by(desc(BOM.updated_at), desc(BOM.created_at)).limit(300).all()
     costed_rank = case((BOM.ex_works_price.isnot(None) & (BOM.ex_works_price > 0), 0), else_=1)
     demo_rank = case((BOM.verification_status == "ILLUSTRATIVE_DEMO", 0), else_=1)
     return q.order_by(costed_rank, demo_rank, desc(BOM.created_at)).limit(300).all()
@@ -245,6 +255,21 @@ def api_update_bom(bom_id: str, payload: BOMUpdateIn, db: Session = Depends(get_
         for comp in payload.components:
             cdict = _normalize_component_dict(comp.model_dump())
             db.add(BOMComponent(bom_id=bom_id, **cdict))
+
+    # Any raw PUT mutation requires revalidation before FTA compliance eligibility
+    if any(
+        v is not None
+        for v in (
+            payload.hs_code,
+            payload.final_product_value,
+            payload.ex_works_price,
+            payload.fob_value,
+            payload.customs_value,
+            payload.currency,
+            payload.components,
+        )
+    ):
+        bom.workflow_state = "NEEDS_USER_INPUT"
 
     db.commit()
     db.refresh(bom)
@@ -557,6 +582,8 @@ async def api_upload_bom(
     ex_works_price: Optional[float] = Form(None),
     fob_value: Optional[float] = Form(None),
     currency: str = Form("USD"),
+    replace_bom_id: Optional[str] = Form(None),
+    update_existing: bool = Form(True),
     db: Session = Depends(get_db),
 ):
     raw_bytes = await file.read()
@@ -578,29 +605,96 @@ async def api_upload_bom(
     normalized_comps = [_normalize_component_dict(c) for c in comp_dicts]
 
     resolved_name = (product_name or "").strip() or Path(filename).stem
-    bom = create_bom(
-        db,
-        {
-            "product_name": resolved_name[:250],
-            "hs_code": hs_digits or "000000",
-            "final_product_value": final_product_value,
-            "ex_works_price": ex_works_price,
-            "fob_value": fob_value,
-            "currency": currency.upper(),
-            "source_dataset": f"User Upload ({filename})",
-            "verification_status": "USER_UPLOADED",
-            "data_quality_tag": "USER_UPLOADED",
-            "is_sample": False,
-            "notes": f"Uploaded from {filename}",
-            "workflow_state": "ANALYZING",
-            "original_filename": filename,
-            "original_headers_json": headers,
-            "column_mapping_json": col_mapping,
-            "raw_upload_rows_json": raw_rows,
-            "extra_columns_json": extra_cols,
-            "components": normalized_comps,
-        },
-    )
+
+    # Update existing uploaded BOM in place when replacing active BOM or re-uploading same filename
+    existing_bom: Optional[BOM] = None
+    if replace_bom_id:
+        existing_bom = (
+            db.query(BOM)
+            .filter(BOM.bom_id == replace_bom_id, BOM.verification_status == "USER_UPLOADED")
+            .first()
+        )
+    elif update_existing:
+        existing_bom = (
+            db.query(BOM)
+            .filter(
+                BOM.verification_status == "USER_UPLOADED",
+                BOM.is_sample == False,  # noqa: E712
+                func.lower(BOM.original_filename) == filename.lower(),
+            )
+            .order_by(desc(BOM.updated_at), desc(BOM.created_at))
+            .first()
+        )
+
+    if existing_bom:
+        now_iso = datetime.now(timezone.utc).isoformat()
+        existing_bom.product_name = (product_name or "").strip() or existing_bom.product_name or resolved_name[:250]
+        if hs_digits:
+            existing_bom.hs_code = hs_digits
+        if final_product_value is not None:
+            existing_bom.final_product_value = final_product_value
+        if ex_works_price is not None:
+            existing_bom.ex_works_price = ex_works_price
+        if fob_value is not None:
+            existing_bom.fob_value = fob_value
+        existing_bom.currency = currency.upper()
+        existing_bom.source_dataset = f"User Upload ({filename})"
+        existing_bom.notes = f"Updated from user upload {filename} at {now_iso}"
+        existing_bom.workflow_state = "ANALYZING"
+        existing_bom.original_filename = filename
+        existing_bom.original_headers_json = headers
+        existing_bom.column_mapping_json = col_mapping
+        existing_bom.raw_upload_rows_json = raw_rows
+        existing_bom.extra_columns_json = extra_cols
+
+        db.query(BOMComponent).filter(BOMComponent.bom_id == existing_bom.bom_id).delete()
+        for cdict in normalized_comps:
+            db.add(BOMComponent(bom_id=existing_bom.bom_id, **cdict))
+
+        audit_log = list(existing_bom.user_enrichments_json or [])
+        audit_log.append(
+            {
+                "field": "file_upload",
+                "source": "USER_UPLOADED",
+                "entry_method": "FILE_REUPLOAD_UPDATE",
+                "timestamp": now_iso,
+                "verification_status": "USER_UPLOADED",
+                "updated_value": filename,
+            }
+        )
+        existing_bom.user_enrichments_json = audit_log[-250:]
+        if existing_bom.product_id:
+            prod = db.query(Product).filter(Product.product_id == existing_bom.product_id).first()
+            if prod:
+                prod.product_name = existing_bom.product_name
+                prod.hs_code = existing_bom.hs_code
+        db.flush()
+        db.refresh(existing_bom)
+        bom = existing_bom
+    else:
+        bom = create_bom(
+            db,
+            {
+                "product_name": resolved_name[:250],
+                "hs_code": hs_digits or "000000",
+                "final_product_value": final_product_value,
+                "ex_works_price": ex_works_price,
+                "fob_value": fob_value,
+                "currency": currency.upper(),
+                "source_dataset": f"User Upload ({filename})",
+                "verification_status": "USER_UPLOADED",
+                "data_quality_tag": "USER_UPLOADED",
+                "is_sample": False,
+                "notes": f"Uploaded from {filename}",
+                "workflow_state": "ANALYZING",
+                "original_filename": filename,
+                "original_headers_json": headers,
+                "column_mapping_json": col_mapping,
+                "raw_upload_rows_json": raw_rows,
+                "extra_columns_json": extra_cols,
+                "components": normalized_comps,
+            },
+        )
 
     report = validate_bom_against_context(
         db,
