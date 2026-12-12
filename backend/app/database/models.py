@@ -421,6 +421,14 @@ class BOM(Base):
     data_quality_tag = Column(String(48), nullable=False, default="PUBLIC_RESEARCH_DATA")
     is_sample = Column(Boolean, nullable=False, default=False)
     notes = Column(Text, nullable=True)
+    workflow_state = Column(String(32), nullable=False, default="NEEDS_USER_INPUT")
+    original_filename = Column(String(256), nullable=True)
+    original_headers_json = Column(JSON, nullable=True)
+    column_mapping_json = Column(JSON, nullable=True)
+    raw_upload_rows_json = Column(JSON, nullable=True)
+    extra_columns_json = Column(JSON, nullable=True)
+    validation_report_json = Column(JSON, nullable=True)
+    user_enrichments_json = Column(JSON, nullable=True)
     created_at = Column(DateTime(timezone=True), nullable=False, default=utc_now)
     updated_at = Column(DateTime(timezone=True), nullable=False, default=utc_now, onupdate=utc_now)
 
@@ -443,11 +451,18 @@ class BOMComponent(Base):
     manufacturer = Column(String(256), nullable=True)
     supplier_name = Column(String(256), nullable=True)
     supplier_country = Column(String(8), nullable=True)
-    country_of_origin = Column(String(8), nullable=True)
+    country_of_origin = Column(String(64), nullable=True)
+    origin_country_code = Column(String(16), nullable=True)
     manufacturing_location = Column(String(128), nullable=True)
     manufacturing_process = Column(Text, nullable=True)
 
-    component_cost = Column(Float, nullable=True)  # Nullable when dataset has mass only!
+    component_cost = Column(Float, nullable=True)  # Line-item total cost (Nullable when missing)
+    unit_price = Column(Float, nullable=True)  # Unit cost before quantity multiplication
+    cost_basis = Column(String(32), nullable=False, default="UNKNOWN")  # UNIT_X_QTY | LINE_ITEM_TOTAL | UNKNOWN
+    price_source = Column(String(64), nullable=True)  # SUPPLIER_CATALOG | SUPPLIER_QUOTATION | PURCHASE_INVOICE | PUBLIC_PRICE_DATA | USER_ENTERED | ILLUSTRATIVE_DEMO
+    price_retrieval_date = Column(String(32), nullable=True)
+    price_verification_status = Column(String(48), nullable=False, default="UNVERIFIED")
+
     currency = Column(String(8), nullable=False, default="INR")
     quantity = Column(Float, nullable=False, default=1.0)
     unit = Column(String(32), nullable=True, default="unit")
@@ -455,10 +470,24 @@ class BOMComponent(Base):
     mass_unit = Column(String(16), nullable=True, default="g")
     material = Column(String(128), nullable=True)
 
-    origin_status = Column(String(24), nullable=False, default="UNKNOWN")  # ORIGINATING | NON_ORIGINATING | UNKNOWN
+    original_hs_code = Column(String(16), nullable=True)
+    original_hs_version = Column(String(32), nullable=True, default="HS_2022")
+    suggested_hs_code = Column(String(16), nullable=True)
+    hs_confidence = Column(Float, nullable=True)
+    hs_classification_source = Column(String(64), nullable=True)
+    hs_verification_status = Column(String(48), nullable=False, default="UNCLASSIFIED")  # HUMAN_CONFIRMED | VERIFIED | SUGGESTED_UNVERIFIED | UNCLASSIFIED
+    hs_human_confirmed = Column(Boolean, nullable=False, default=False)
+    hs_version = Column(String(32), nullable=False, default="HS_2022")
+
+    origin_status = Column(String(32), nullable=False, default="UNKNOWN")  # ORIGINATING | NON_ORIGINATING | DECLARED | DECLARED_TEST | UNKNOWN
+    origin_evidence_type = Column(String(48), nullable=True)  # CERTIFICATE_OF_ORIGIN | SUPPLIER_DECLARATION | MANUFACTURING_RECORD | VERIFIED_SUPPLIER_RECORD | ILLUSTRATIVE_DEMO
+    origin_verification_status = Column(String(48), nullable=False, default="UNKNOWN")  # VERIFIED | SUPPLIER_DECLARED | ILLUSTRATIVE_UNVERIFIED | UNKNOWN
     evidence_reference = Column(Text, nullable=True)  # evidence_source
     verification_status = Column(String(48), nullable=False, default="UNVERIFIED")
     datasheet_url = Column(Text, nullable=True)
+    original_values_json = Column(JSON, nullable=True)
+    extra_attributes_json = Column(JSON, nullable=True)
+    enrichment_provenance_json = Column(JSON, nullable=True)
 
     bom = relationship("BOM", back_populates="components")
 

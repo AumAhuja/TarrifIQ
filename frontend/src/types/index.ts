@@ -142,23 +142,132 @@ export interface BOMComponent {
   bom_id?: string
   component_name: string
   hs_code?: string | null
+  original_hs_code?: string | null
+  original_hs_version?: string | null
+  suggested_hs_code?: string | null
+  hs_confidence?: number | null
+  hs_classification_source?: string | null
+  hs_verification_status?: string
+  hs_human_confirmed?: boolean
+  hs_version?: string
   mpn?: string | null
   manufacturer?: string | null
   supplier_name?: string | null
   supplier_country?: string | null
   country_of_origin?: string | null
+  origin_country_code?: string | null
   manufacturing_location?: string | null
   manufacturing_process?: string | null
   component_cost?: number | null
+  unit_price?: number | null
+  cost_basis?: 'UNIT_X_QTY' | 'LINE_ITEM_TOTAL' | 'UNKNOWN' | string
+  price_source?: string | null
+  price_retrieval_date?: string | null
+  price_verification_status?: string
+  effective_total_cost?: number | null
   currency: string
   quantity: number
   unit?: string | null
   component_mass?: number | null
   mass_unit?: string | null
+  material?: string | null
   origin_status: 'ORIGINATING' | 'NON_ORIGINATING' | 'UNKNOWN' | string
+  origin_evidence_type?: string | null
+  origin_verification_status?: string
   evidence_reference?: string | null
   verification_status?: string
+  enrichment_status?: 'VERIFIED' | 'COMPLETE' | 'PARTIALLY_COMPLETE' | 'INSUFFICIENT_DATA' | string
   datasheet_url?: string | null
+  original_values_json?: Record<string, any> | null
+  extra_attributes_json?: Record<string, any> | null
+  enrichment_provenance_json?: Record<string, any> | null
+}
+
+export type BOMWorkflowState =
+  | 'PENDING_UPLOAD'
+  | 'ANALYZING'
+  | 'NEEDS_USER_INPUT'
+  | 'VALIDATION_FAILED'
+  | 'READY_FOR_COMPLIANCE'
+  | 'EVALUATED'
+  | string
+
+export interface ColumnMappingEntry {
+  target_field: string
+  suggested_field?: string
+  confidence: number
+  needs_confirmation: boolean
+  confirmed: boolean
+  method: string
+}
+
+export interface BOMValidationCell {
+  field: string
+  requirement: 'REQUIRED' | 'CONDITIONAL' | 'OPTIONAL' | string
+  color: 'GREEN' | 'RED' | 'YELLOW' | string
+  status: 'VALID' | 'MISSING_REQUIRED' | 'INVALID' | 'OPTIONAL_MISSING' | string
+  original_value?: string | null
+  normalized_value?: any
+  explanation: string
+}
+
+export interface BOMRequirementProfile {
+  exporting_country: string
+  importing_country: string
+  hs_code: string
+  has_applicable_fta: boolean
+  agreement_id?: string | null
+  agreement_name?: string | null
+  agreement_status?: string | null
+  rule_id?: string | null
+  rule_type?: string | null
+  rule_logic?: string | null
+  rule_summary?: string | null
+  rvc_threshold?: number | null
+  rvc_method?: string | null
+  tariff_shift_level?: string | null
+  specific_manufacturing_process?: string | null
+  valuation_field: string
+  needs_rvc: boolean
+  needs_shift: boolean
+  needs_process: boolean
+  fields: Record<string, { requirement: 'REQUIRED' | 'CONDITIONAL' | 'OPTIONAL' | string; reason: string }>
+}
+
+export interface BOMValidationReport {
+  workflow_state: BOMWorkflowState
+  requirement_profile: BOMRequirementProfile
+  header_valuation: BOMValidationCell & { value?: any }
+  uncertain_mappings: Array<{ header: string } & ColumnMappingEntry>
+  duplicate_warnings: Array<{ signature: string; rows: number[] }>
+  summary: {
+    total_components: number
+    valid_required_fields: number
+    missing_required_fields: number
+    invalid_fields: number
+    optional_missing_fields: number
+    completion_pct: number
+  }
+  components: Array<{
+    component_id: string
+    row_index: number
+    component_name: string
+    row_status: 'GREEN' | 'RED' | 'YELLOW' | string
+    extra_attributes: Record<string, any>
+    provenance: Record<string, any>
+    cells: Record<string, BOMValidationCell>
+  }>
+}
+
+export interface BOMValidationSummary {
+  missing_unit_price: number
+  missing_total_cost: number
+  missing_origin: number
+  missing_supplier: number
+  missing_hs_classification: number
+  unconfirmed_hs_classification: number
+  missing_manufacturing_process: number
+  missing_final_valuation: boolean
 }
 
 export interface BOM {
@@ -175,10 +284,21 @@ export interface BOM {
   currency: string
   source_dataset?: string | null
   verification_status?: string
+  data_quality_tag?: string
   is_sample: boolean
   notes?: string | null
+  workflow_state?: BOMWorkflowState
+  original_filename?: string | null
+  original_headers_json?: string[] | null
+  column_mapping_json?: Record<string, ColumnMappingEntry> | null
+  raw_upload_rows_json?: Array<Record<string, any>> | null
+  extra_columns_json?: string[] | null
+  validation_report_json?: BOMValidationReport | null
+  user_enrichments_json?: Array<Record<string, any>> | null
   created_at: string
   updated_at?: string | null
+  enrichment_status?: 'VERIFIED' | 'COMPLETE' | 'PARTIALLY_COMPLETE' | 'INSUFFICIENT_DATA' | string
+  validation_summary?: BOMValidationSummary
   components: BOMComponent[]
 }
 

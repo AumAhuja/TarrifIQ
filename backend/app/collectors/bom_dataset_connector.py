@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 
 from app.config.settings import DATA_DIR
 from app.database.models import BOM, BOMComponent, CatalogComponent, Product, Supplier
+from app.services.bom_enrichment_service import suggest_component_hs
 
 BOM_RAW_DIR = DATA_DIR / "raw" / "bom_datasets"
 PCB_RAW_DIR = DATA_DIR / "raw" / "pcb_bom_library"
@@ -100,11 +101,20 @@ MATERIAL_HS_HINTS = {
 
 
 def _guess_component_hs(text: str) -> Optional[str]:
-    low = text.lower()
-    for kw, hs in MATERIAL_HS_HINTS.items():
-        if kw in low:
-            return hs
-    return None
+    return suggest_component_hs(text).get("suggested_hs_code")
+
+
+def _hs_hint_fields(text: str) -> Dict[str, Any]:
+    hint = suggest_component_hs(text)
+    return {
+        "hs_code": hint["suggested_hs_code"],
+        "suggested_hs_code": hint["suggested_hs_code"],
+        "hs_confidence": hint["hs_confidence"],
+        "hs_classification_source": hint["hs_classification_source"],
+        "hs_verification_status": hint["hs_verification_status"],
+        "hs_human_confirmed": False,
+        "hs_version": "HS_2022",
+    }
 
 
 def _parse_ods_rows(ods_path: Path) -> List[List[str]]:
@@ -293,8 +303,11 @@ class BOMDatasetConnector:
                     components.append(
                         {
                             "component_name": comp_name[:250],
-                            "hs_code": _guess_component_hs(comp_name),
+                            **_hs_hint_fields(comp_name),
                             "component_cost": None,
+                            "unit_price": None,
+                            "cost_basis": "UNKNOWN",
+                            "price_verification_status": "UNVERIFIED",
                             "currency": "USD",
                             "quantity": 1.0,
                             "unit": "assembly",
@@ -302,6 +315,7 @@ class BOMDatasetConnector:
                             "mass_unit": "g",
                             "material": mat_val or None,
                             "origin_status": "UNKNOWN",
+                            "origin_verification_status": "UNKNOWN",
                             "evidence_reference": f"Figshare DOI 10.6084/m9.figshare.12513695 ({sheet_name.strip()} detail)",
                             "verification_status": "OFFICIAL_RESEARCH_DATASET",
                         }
@@ -394,8 +408,11 @@ class BOMDatasetConnector:
                                 comps.append(
                                     {
                                         "component_name": f"{mc} Fraction",
-                                        "hs_code": _guess_component_hs(mc),
+                                        **_hs_hint_fields(mc),
                                         "component_cost": None,
+                                        "unit_price": None,
+                                        "cost_basis": "UNKNOWN",
+                                        "price_verification_status": "UNVERIFIED",
                                         "currency": "USD",
                                         "quantity": 1.0,
                                         "unit": "fraction",
@@ -403,6 +420,7 @@ class BOMDatasetConnector:
                                         "mass_unit": "g",
                                         "material": mc,
                                         "origin_status": "UNKNOWN",
+                                        "origin_verification_status": "UNKNOWN",
                                         "evidence_reference": f"Figshare DOI 10.6084/m9.figshare.12513695 ({sheet_name.strip()} BOM)",
                                         "verification_status": "OFFICIAL_RESEARCH_DATASET",
                                     }
@@ -500,8 +518,11 @@ class BOMDatasetConnector:
                     comps.append(
                         {
                             "component_name": cname[:250],
-                            "hs_code": _guess_component_hs(cname),
+                            **_hs_hint_fields(cname),
                             "component_cost": None,
+                            "unit_price": None,
+                            "cost_basis": "UNKNOWN",
+                            "price_verification_status": "UNVERIFIED",
                             "currency": "USD",
                             "quantity": 1.0,
                             "unit": "material_inventory",
@@ -509,6 +530,7 @@ class BOMDatasetConnector:
                             "mass_unit": "kg",
                             "material": mat[:120],
                             "origin_status": "UNKNOWN",
+                            "origin_verification_status": "UNKNOWN",
                             "evidence_reference": f"Zenodo 15517592 TRANSIENCE v1.00 ({sheet})",
                             "verification_status": "OFFICIAL_RESEARCH_DATASET",
                         }
@@ -607,13 +629,17 @@ class BOMDatasetConnector:
                     {
                         "component_name": (f"{val} ({mpn})" if mpn and mpn != val else val)[:250],
                         "mpn": mpn[:120] if mpn else None,
-                        "hs_code": _guess_component_hs(val) or ("854239" if any(k in val.upper() for k in ("ESP", "STM", "IC", "MCU", "RTC")) else "853224"),
+                        **_hs_hint_fields(f"{val} {mpn}"),
                         "supplier_name": sup,
                         "component_cost": None,
+                        "unit_price": None,
+                        "cost_basis": "UNKNOWN",
+                        "price_verification_status": "UNVERIFIED",
                         "currency": "USD",
                         "quantity": qty,
                         "unit": "pcs",
                         "origin_status": "UNKNOWN",
+                        "origin_verification_status": "UNKNOWN",
                         "evidence_reference": f"github.com/Chiragb16/PCB-BOM-LIBRARY ({fpath.name})",
                         "verification_status": "OPEN_SOURCE_HARDWARE_BOM",
                     }

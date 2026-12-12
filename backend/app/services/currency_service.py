@@ -8,9 +8,9 @@ from sqlalchemy.orm import Session
 
 from app.database.models import CurrencyRate
 
-SUPPORTED_CURRENCIES = {"INR", "USD", "GBP", "CNY"}
+SUPPORTED_CURRENCIES = {"INR", "USD", "GBP", "CNY", "EUR"}
 FX_ENDPOINTS = [
-    ("ECB / Frankfurter FX Reference API", "https://api.frankfurter.dev/v1/latest?base=USD&symbols=INR,GBP,CNY"),
+    ("ECB / Frankfurter FX Reference API", "https://api.frankfurter.dev/v1/latest?base=USD&symbols=INR,GBP,CNY,EUR"),
     ("Open ExchangeRate-API", "https://open.er-api.com/v6/latest/USD"),
 ]
 
@@ -29,7 +29,7 @@ def refresh_fx_rates(db: Session) -> Dict:
             if not rates:
                 continue
             saved = []
-            for quote in ["INR", "GBP", "CNY"]:
+            for quote in ["INR", "GBP", "CNY", "EUR"]:
                 if quote in rates:
                     val = float(rates[quote])
                     db.add(
@@ -66,15 +66,16 @@ def get_latest_usd_rates(db: Session) -> Tuple[Dict[str, float], Optional[str], 
     rates: Dict[str, float] = {"USD": 1.0}
     rate_date: Optional[str] = None
     source_name: Optional[str] = None
-    for curr in ["INR", "GBP", "CNY"]:
-        row = (
-            db.query(CurrencyRate)
-            .filter(CurrencyRate.base_currency == "USD", CurrencyRate.quote_currency == curr)
-            .order_by(desc(CurrencyRate.retrieved_at))
-            .first()
-        )
-        if row:
-            rates[curr] = row.rate
+    rows = (
+        db.query(CurrencyRate)
+        .filter(CurrencyRate.base_currency == "USD")
+        .order_by(desc(CurrencyRate.retrieved_at))
+        .all()
+    )
+    for row in rows:
+        qc = (row.quote_currency or "").upper()
+        if qc and qc not in rates:
+            rates[qc] = row.rate
             rate_date = rate_date or row.rate_date
             source_name = source_name or row.source_name
     return rates, rate_date, source_name

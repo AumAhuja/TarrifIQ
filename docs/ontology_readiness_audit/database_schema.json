@@ -1,0 +1,4821 @@
+{
+  "active_runtime_engine": "sqlite",
+  "active_database_path": "backend/data/tradelens.db",
+  "docker_target_engine": "PostgreSQL 16 (postgres:16-alpine via docker-compose.yml, currently inactive on host)",
+  "orm_source": "backend/app/database/models.py",
+  "migration_tool": "None (Base.metadata.create_all + additive ALTER TABLE in backend/app/database/session.py)",
+  "table_count": 27,
+  "tables": {
+    "agreement_parties": {
+      "row_count": 4,
+      "columns": [
+        {
+          "cid": 0,
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "agreement_id",
+          "type": "VARCHAR(64)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 2,
+          "name": "country_code",
+          "type": "VARCHAR(8)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "role",
+          "type": "VARCHAR(32)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "joined_date",
+          "type": "VARCHAR(32)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        }
+      ],
+      "foreign_keys": [
+        {
+          "id": 0,
+          "seq": 0,
+          "table": "agreements",
+          "from": "agreement_id",
+          "to": "agreement_id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        }
+      ],
+      "indexes": [
+        {
+          "seq": 0,
+          "name": "ix_agreement_parties_agreement_id",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 1,
+          "name": "ix_agreement_parties_country_code",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        }
+      ]
+    },
+    "agreements": {
+      "row_count": 2,
+      "columns": [
+        {
+          "cid": 0,
+          "name": "agreement_id",
+          "type": "VARCHAR(64)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "name",
+          "type": "VARCHAR(256)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 2,
+          "name": "short_name",
+          "type": "VARCHAR(64)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "agreement_type",
+          "type": "VARCHAR(64)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "parties",
+          "type": "JSON",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "status",
+          "type": "VARCHAR(48)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 6,
+          "name": "entry_into_force_date",
+          "type": "VARCHAR(32)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 7,
+          "name": "signed_date",
+          "type": "VARCHAR(32)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 8,
+          "name": "coverage",
+          "type": "VARCHAR(128)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 9,
+          "name": "source_url",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 10,
+          "name": "source_document",
+          "type": "VARCHAR(512)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 11,
+          "name": "retrieved_at",
+          "type": "DATETIME",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 12,
+          "name": "verification_status",
+          "type": "VARCHAR(48)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 13,
+          "name": "summary",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 14,
+          "name": "cumulation_notes",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 15,
+          "name": "tolerance_de_minimis_pct",
+          "type": "FLOAT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 16,
+          "name": "default_rvc_formula",
+          "type": "VARCHAR(64)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 17,
+          "name": "default_rvc_threshold",
+          "type": "FLOAT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        }
+      ],
+      "foreign_keys": [],
+      "indexes": [
+        {
+          "seq": 0,
+          "name": "sqlite_autoindex_agreements_1",
+          "unique": 1,
+          "origin": "pk",
+          "partial": 0
+        }
+      ]
+    },
+    "assessment_evidence": {
+      "row_count": 60,
+      "columns": [
+        {
+          "cid": 0,
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "analysis_id",
+          "type": "VARCHAR(64)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 2,
+          "name": "evidence_type",
+          "type": "VARCHAR(64)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "source_table",
+          "type": "VARCHAR(64)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "source_record_id",
+          "type": "VARCHAR(64)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "summary",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 6,
+          "name": "citation_url",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 7,
+          "name": "page_number",
+          "type": "INTEGER",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        }
+      ],
+      "foreign_keys": [
+        {
+          "id": 0,
+          "seq": 0,
+          "table": "compliance_analyses",
+          "from": "analysis_id",
+          "to": "analysis_id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        }
+      ],
+      "indexes": [
+        {
+          "seq": 0,
+          "name": "ix_assessment_evidence_analysis_id",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        }
+      ]
+    },
+    "bom_components": {
+      "row_count": 1970,
+      "columns": [
+        {
+          "cid": 0,
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "component_id",
+          "type": "VARCHAR(64)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 2,
+          "name": "bom_id",
+          "type": "VARCHAR(64)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "parent_component_id",
+          "type": "VARCHAR(64)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "component_name",
+          "type": "VARCHAR(256)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "hs_code",
+          "type": "VARCHAR(16)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 6,
+          "name": "mpn",
+          "type": "VARCHAR(128)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 7,
+          "name": "manufacturer",
+          "type": "VARCHAR(256)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 8,
+          "name": "supplier_name",
+          "type": "VARCHAR(256)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 9,
+          "name": "supplier_country",
+          "type": "VARCHAR(8)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 10,
+          "name": "country_of_origin",
+          "type": "VARCHAR(8)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 11,
+          "name": "manufacturing_location",
+          "type": "VARCHAR(128)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 12,
+          "name": "manufacturing_process",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 13,
+          "name": "component_cost",
+          "type": "FLOAT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 14,
+          "name": "currency",
+          "type": "VARCHAR(8)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 15,
+          "name": "quantity",
+          "type": "FLOAT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 16,
+          "name": "unit",
+          "type": "VARCHAR(32)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 17,
+          "name": "component_mass",
+          "type": "FLOAT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 18,
+          "name": "mass_unit",
+          "type": "VARCHAR(16)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 19,
+          "name": "origin_status",
+          "type": "VARCHAR(24)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 20,
+          "name": "evidence_reference",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 21,
+          "name": "verification_status",
+          "type": "VARCHAR(48)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 22,
+          "name": "datasheet_url",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 23,
+          "name": "material",
+          "type": "VARCHAR(128)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 24,
+          "name": "unit_price",
+          "type": "FLOAT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 25,
+          "name": "cost_basis",
+          "type": "VARCHAR(32)",
+          "notnull": 1,
+          "dflt_value": "'UNKNOWN'",
+          "pk": 0
+        },
+        {
+          "cid": 26,
+          "name": "price_source",
+          "type": "VARCHAR(64)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 27,
+          "name": "price_retrieval_date",
+          "type": "VARCHAR(32)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 28,
+          "name": "price_verification_status",
+          "type": "VARCHAR(48)",
+          "notnull": 1,
+          "dflt_value": "'UNVERIFIED'",
+          "pk": 0
+        },
+        {
+          "cid": 29,
+          "name": "original_hs_code",
+          "type": "VARCHAR(16)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 30,
+          "name": "original_hs_version",
+          "type": "VARCHAR(32)",
+          "notnull": 0,
+          "dflt_value": "'HS_2022'",
+          "pk": 0
+        },
+        {
+          "cid": 31,
+          "name": "suggested_hs_code",
+          "type": "VARCHAR(16)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 32,
+          "name": "hs_confidence",
+          "type": "FLOAT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 33,
+          "name": "hs_classification_source",
+          "type": "VARCHAR(64)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 34,
+          "name": "hs_verification_status",
+          "type": "VARCHAR(48)",
+          "notnull": 1,
+          "dflt_value": "'UNCLASSIFIED'",
+          "pk": 0
+        },
+        {
+          "cid": 35,
+          "name": "hs_human_confirmed",
+          "type": "BOOLEAN",
+          "notnull": 1,
+          "dflt_value": "0",
+          "pk": 0
+        },
+        {
+          "cid": 36,
+          "name": "hs_version",
+          "type": "VARCHAR(32)",
+          "notnull": 1,
+          "dflt_value": "'HS_2022'",
+          "pk": 0
+        },
+        {
+          "cid": 37,
+          "name": "origin_evidence_type",
+          "type": "VARCHAR(48)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 38,
+          "name": "origin_verification_status",
+          "type": "VARCHAR(48)",
+          "notnull": 1,
+          "dflt_value": "'UNKNOWN'",
+          "pk": 0
+        },
+        {
+          "cid": 39,
+          "name": "original_values_json",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 40,
+          "name": "extra_attributes_json",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 41,
+          "name": "enrichment_provenance_json",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 42,
+          "name": "origin_country_code",
+          "type": "VARCHAR(16)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        }
+      ],
+      "foreign_keys": [
+        {
+          "id": 0,
+          "seq": 0,
+          "table": "boms",
+          "from": "bom_id",
+          "to": "bom_id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        }
+      ],
+      "indexes": [
+        {
+          "seq": 0,
+          "name": "ix_bom_components_component_id",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 1,
+          "name": "ix_bom_components_bom_id",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        }
+      ]
+    },
+    "boms": {
+      "row_count": 275,
+      "columns": [
+        {
+          "cid": 0,
+          "name": "bom_id",
+          "type": "VARCHAR(64)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "product_id",
+          "type": "VARCHAR(64)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 2,
+          "name": "product_name",
+          "type": "VARCHAR(256)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "product_description",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "hs_code",
+          "type": "VARCHAR(16)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "hs_version",
+          "type": "VARCHAR(32)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 6,
+          "name": "final_product_value",
+          "type": "FLOAT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 7,
+          "name": "ex_works_price",
+          "type": "FLOAT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 8,
+          "name": "fob_value",
+          "type": "FLOAT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 9,
+          "name": "customs_value",
+          "type": "FLOAT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 10,
+          "name": "currency",
+          "type": "VARCHAR(8)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 11,
+          "name": "source_dataset",
+          "type": "VARCHAR(128)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 12,
+          "name": "verification_status",
+          "type": "VARCHAR(48)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 13,
+          "name": "is_sample",
+          "type": "BOOLEAN",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 14,
+          "name": "notes",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 15,
+          "name": "created_at",
+          "type": "DATETIME",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 16,
+          "name": "updated_at",
+          "type": "DATETIME",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 17,
+          "name": "data_quality_tag",
+          "type": "VARCHAR(48)",
+          "notnull": 1,
+          "dflt_value": "'PUBLIC_RESEARCH_DATA'",
+          "pk": 0
+        },
+        {
+          "cid": 18,
+          "name": "workflow_state",
+          "type": "VARCHAR(32)",
+          "notnull": 1,
+          "dflt_value": "'NEEDS_USER_INPUT'",
+          "pk": 0
+        },
+        {
+          "cid": 19,
+          "name": "original_filename",
+          "type": "VARCHAR(256)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 20,
+          "name": "original_headers_json",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 21,
+          "name": "column_mapping_json",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 22,
+          "name": "raw_upload_rows_json",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 23,
+          "name": "extra_columns_json",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 24,
+          "name": "validation_report_json",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 25,
+          "name": "user_enrichments_json",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        }
+      ],
+      "foreign_keys": [
+        {
+          "id": 0,
+          "seq": 0,
+          "table": "products",
+          "from": "product_id",
+          "to": "product_id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        }
+      ],
+      "indexes": [
+        {
+          "seq": 0,
+          "name": "ix_boms_product_id",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 1,
+          "name": "ix_boms_hs_code",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 2,
+          "name": "sqlite_autoindex_boms_1",
+          "unique": 1,
+          "origin": "pk",
+          "partial": 0
+        }
+      ]
+    },
+    "catalog_components": {
+      "row_count": 791,
+      "columns": [
+        {
+          "cid": 0,
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "mpn",
+          "type": "VARCHAR(128)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 2,
+          "name": "component_name",
+          "type": "VARCHAR(256)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "manufacturer",
+          "type": "VARCHAR(256)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "manufacturer_country",
+          "type": "VARCHAR(64)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "category",
+          "type": "VARCHAR(128)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 6,
+          "name": "description",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 7,
+          "name": "suppliers_json",
+          "type": "JSON",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 8,
+          "name": "unit_price",
+          "type": "FLOAT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 9,
+          "name": "currency",
+          "type": "VARCHAR(8)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 10,
+          "name": "stock",
+          "type": "INTEGER",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 11,
+          "name": "datasheet_url",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 12,
+          "name": "confidence_score",
+          "type": "FLOAT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 13,
+          "name": "risk_score",
+          "type": "FLOAT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 14,
+          "name": "source_dataset",
+          "type": "VARCHAR(128)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 15,
+          "name": "attribution",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 16,
+          "name": "suggested_hs_code",
+          "type": "VARCHAR(16)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        }
+      ],
+      "foreign_keys": [],
+      "indexes": [
+        {
+          "seq": 0,
+          "name": "ix_catalog_components_mpn",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 1,
+          "name": "ix_catalog_components_category",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 2,
+          "name": "ix_catalog_components_component_name",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        }
+      ]
+    },
+    "compliance_analyses": {
+      "row_count": 41,
+      "columns": [
+        {
+          "cid": 0,
+          "name": "analysis_id",
+          "type": "VARCHAR(64)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "bom_id",
+          "type": "VARCHAR(64)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 2,
+          "name": "importing_country",
+          "type": "VARCHAR(8)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "exporting_country",
+          "type": "VARCHAR(8)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "hs_code",
+          "type": "VARCHAR(16)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "product_name",
+          "type": "VARCHAR(256)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 6,
+          "name": "agreement_id",
+          "type": "VARCHAR(64)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 7,
+          "name": "assessment_date",
+          "type": "VARCHAR(32)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 8,
+          "name": "outcome",
+          "type": "VARCHAR(48)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 9,
+          "name": "rule_applied_id",
+          "type": "VARCHAR(64)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 10,
+          "name": "rule_summary",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 11,
+          "name": "rvc_result",
+          "type": "JSON",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 12,
+          "name": "tariff_shift_result",
+          "type": "JSON",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 13,
+          "name": "process_check_result",
+          "type": "JSON",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 14,
+          "name": "inputs_used",
+          "type": "JSON",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 15,
+          "name": "missing_information",
+          "type": "JSON",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 16,
+          "name": "tariff_comparison",
+          "type": "JSON",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 17,
+          "name": "currency_normalization",
+          "type": "JSON",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 18,
+          "name": "citations",
+          "type": "JSON",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 19,
+          "name": "explanation",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 20,
+          "name": "legal_disclaimer",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 21,
+          "name": "created_at",
+          "type": "DATETIME",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        }
+      ],
+      "foreign_keys": [
+        {
+          "id": 0,
+          "seq": 0,
+          "table": "boms",
+          "from": "bom_id",
+          "to": "bom_id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        }
+      ],
+      "indexes": [
+        {
+          "seq": 0,
+          "name": "ix_compliance_analyses_agreement_id",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 1,
+          "name": "ix_compliance_analyses_importing_country",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 2,
+          "name": "ix_compliance_analyses_exporting_country",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 3,
+          "name": "ix_compliance_analyses_outcome",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 4,
+          "name": "ix_compliance_analyses_bom_id",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 5,
+          "name": "ix_compliance_analyses_hs_code",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 6,
+          "name": "ix_compliance_analyses_created_at",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 7,
+          "name": "sqlite_autoindex_compliance_analyses_1",
+          "unique": 1,
+          "origin": "pk",
+          "partial": 0
+        }
+      ]
+    },
+    "countries": {
+      "row_count": 4,
+      "columns": [
+        {
+          "cid": 0,
+          "name": "iso2",
+          "type": "VARCHAR(8)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "iso3",
+          "type": "VARCHAR(8)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 2,
+          "name": "name",
+          "type": "VARCHAR(128)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "customs_authority",
+          "type": "VARCHAR(256)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "primary_source_url",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "default_currency",
+          "type": "VARCHAR(8)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        }
+      ],
+      "foreign_keys": [],
+      "indexes": [
+        {
+          "seq": 0,
+          "name": "sqlite_autoindex_countries_1",
+          "unique": 1,
+          "origin": "pk",
+          "partial": 0
+        }
+      ]
+    },
+    "currency_rates": {
+      "row_count": 4,
+      "columns": [
+        {
+          "cid": 0,
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "base_currency",
+          "type": "VARCHAR(8)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 2,
+          "name": "quote_currency",
+          "type": "VARCHAR(8)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "rate",
+          "type": "FLOAT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "rate_date",
+          "type": "VARCHAR(32)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "source_name",
+          "type": "VARCHAR(256)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 6,
+          "name": "source_url",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 7,
+          "name": "retrieved_at",
+          "type": "DATETIME",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        }
+      ],
+      "foreign_keys": [],
+      "indexes": [
+        {
+          "seq": 0,
+          "name": "ix_currency_rates_base_currency",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 1,
+          "name": "ix_currency_rates_quote_currency",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        }
+      ]
+    },
+    "customs_notifications": {
+      "row_count": 25,
+      "columns": [
+        {
+          "cid": 0,
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "country_code",
+          "type": "VARCHAR(8)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 2,
+          "name": "notification_number",
+          "type": "VARCHAR(128)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "hs_code",
+          "type": "VARCHAR(16)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "title",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "original_language_title",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 6,
+          "name": "duty_impact",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 7,
+          "name": "effective_from",
+          "type": "VARCHAR(32)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 8,
+          "name": "effective_to",
+          "type": "VARCHAR(32)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 9,
+          "name": "source_url",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 10,
+          "name": "retrieved_at",
+          "type": "DATETIME",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 11,
+          "name": "verification_status",
+          "type": "VARCHAR(48)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        }
+      ],
+      "foreign_keys": [],
+      "indexes": [
+        {
+          "seq": 0,
+          "name": "ix_customs_notifications_country_code",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 1,
+          "name": "ix_customs_notifications_hs_code",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 2,
+          "name": "ix_customs_notifications_notification_number",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        }
+      ]
+    },
+    "data_sources": {
+      "row_count": 9,
+      "columns": [
+        {
+          "cid": 0,
+          "name": "source_id",
+          "type": "VARCHAR(64)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "name",
+          "type": "VARCHAR(256)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 2,
+          "name": "country",
+          "type": "VARCHAR(16)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "collection_method",
+          "type": "VARCHAR(64)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "official_url",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "additional_urls",
+          "type": "JSON",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 6,
+          "name": "duty_scope",
+          "type": "VARCHAR(48)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 7,
+          "name": "refresh_frequency_hours",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 8,
+          "name": "rate_limit_rpm",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 9,
+          "name": "last_attempted_at",
+          "type": "DATETIME",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 10,
+          "name": "last_successful_at",
+          "type": "DATETIME",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 11,
+          "name": "status",
+          "type": "VARCHAR(48)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 12,
+          "name": "records_extracted",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 13,
+          "name": "changes_detected",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 14,
+          "name": "last_document_hash",
+          "type": "VARCHAR(64)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 15,
+          "name": "last_version",
+          "type": "VARCHAR(128)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 16,
+          "name": "error_details",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 17,
+          "name": "notes",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 18,
+          "name": "enabled",
+          "type": "BOOLEAN",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        }
+      ],
+      "foreign_keys": [],
+      "indexes": [
+        {
+          "seq": 0,
+          "name": "ix_data_sources_status",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 1,
+          "name": "ix_data_sources_country",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 2,
+          "name": "sqlite_autoindex_data_sources_1",
+          "unique": 1,
+          "origin": "pk",
+          "partial": 0
+        }
+      ]
+    },
+    "dataset_registry": {
+      "row_count": 20,
+      "columns": [
+        {
+          "cid": 0,
+          "name": "dataset_id",
+          "type": "VARCHAR(64)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "dataset_name",
+          "type": "VARCHAR(256)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 2,
+          "name": "domain",
+          "type": "VARCHAR(48)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "country",
+          "type": "VARCHAR(16)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "jurisdiction",
+          "type": "VARCHAR(16)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "official_authority",
+          "type": "VARCHAR(256)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 6,
+          "name": "source_url",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 7,
+          "name": "download_url",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 8,
+          "name": "format",
+          "type": "VARCHAR(32)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 9,
+          "name": "licence",
+          "type": "VARCHAR(256)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 10,
+          "name": "auth_requirement",
+          "type": "VARCHAR(64)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 11,
+          "name": "retrieval_method",
+          "type": "VARCHAR(64)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 12,
+          "name": "version",
+          "type": "VARCHAR(128)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 13,
+          "name": "publication_date",
+          "type": "VARCHAR(32)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 14,
+          "name": "effective_date",
+          "type": "VARCHAR(32)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 15,
+          "name": "retrieved_at",
+          "type": "DATETIME",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 16,
+          "name": "last_successful_at",
+          "type": "DATETIME",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 17,
+          "name": "content_hash",
+          "type": "VARCHAR(64)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 18,
+          "name": "etag",
+          "type": "VARCHAR(128)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 19,
+          "name": "last_modified",
+          "type": "VARCHAR(128)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 20,
+          "name": "acquisition_status",
+          "type": "VARCHAR(48)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 21,
+          "name": "ingestion_status",
+          "type": "VARCHAR(48)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 22,
+          "name": "validation_status",
+          "type": "VARCHAR(48)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 23,
+          "name": "records_extracted",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 24,
+          "name": "records_imported",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 25,
+          "name": "records_rejected",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 26,
+          "name": "duplicates_skipped",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 27,
+          "name": "local_path",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 28,
+          "name": "error_details",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 29,
+          "name": "refresh_frequency_hours",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 30,
+          "name": "next_refresh_at",
+          "type": "DATETIME",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 31,
+          "name": "validation_report_json",
+          "type": "JSON",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        }
+      ],
+      "foreign_keys": [],
+      "indexes": [
+        {
+          "seq": 0,
+          "name": "ix_dataset_registry_acquisition_status",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 1,
+          "name": "ix_dataset_registry_country",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 2,
+          "name": "ix_dataset_registry_domain",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 3,
+          "name": "sqlite_autoindex_dataset_registry_1",
+          "unique": 1,
+          "origin": "pk",
+          "partial": 0
+        }
+      ]
+    },
+    "export_control_items": {
+      "row_count": 10384,
+      "columns": [
+        {
+          "cid": 0,
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "country_code",
+          "type": "VARCHAR(8)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 2,
+          "name": "control_type",
+          "type": "VARCHAR(32)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "code",
+          "type": "VARCHAR(32)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "parent_code",
+          "type": "VARCHAR(32)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "title",
+          "type": "VARCHAR(512)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 6,
+          "name": "description",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 7,
+          "name": "control_reasons",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 8,
+          "name": "technical_parameters",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 9,
+          "name": "license_requirements",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 10,
+          "name": "effective_from",
+          "type": "VARCHAR(32)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 11,
+          "name": "source_url",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 12,
+          "name": "source_document",
+          "type": "VARCHAR(512)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 13,
+          "name": "verification_status",
+          "type": "VARCHAR(48)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 14,
+          "name": "retrieved_at",
+          "type": "DATETIME",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        }
+      ],
+      "foreign_keys": [],
+      "indexes": [
+        {
+          "seq": 0,
+          "name": "ix_export_control_items_control_type",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 1,
+          "name": "ix_export_control_items_country_code",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 2,
+          "name": "ix_export_control_items_code",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        }
+      ]
+    },
+    "hs_classifications": {
+      "row_count": 26238,
+      "columns": [
+        {
+          "cid": 0,
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "hs_code",
+          "type": "VARCHAR(16)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 2,
+          "name": "hs_version",
+          "type": "VARCHAR(32)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "level",
+          "type": "VARCHAR(24)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "parent_code",
+          "type": "VARCHAR(16)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "country_code",
+          "type": "VARCHAR(8)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 6,
+          "name": "description",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 7,
+          "name": "chapter_notes",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 8,
+          "name": "source_url",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 9,
+          "name": "section",
+          "type": "VARCHAR(16)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 10,
+          "name": "data_quality_tag",
+          "type": "VARCHAR(48)",
+          "notnull": 1,
+          "dflt_value": "'VERIFIED_REAL_DATA'",
+          "pk": 0
+        }
+      ],
+      "foreign_keys": [
+        {
+          "id": 0,
+          "seq": 0,
+          "table": "hs_versions",
+          "from": "hs_version",
+          "to": "version_code",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        }
+      ],
+      "indexes": [
+        {
+          "seq": 0,
+          "name": "ix_hs_classifications_hs_code",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        }
+      ]
+    },
+    "hs_correlations": {
+      "row_count": 171,
+      "columns": [
+        {
+          "cid": 0,
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "source_version",
+          "type": "VARCHAR(32)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 2,
+          "name": "target_version",
+          "type": "VARCHAR(32)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "source_code",
+          "type": "VARCHAR(16)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "target_code",
+          "type": "VARCHAR(16)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "mapping_type",
+          "type": "VARCHAR(24)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 6,
+          "name": "is_partial",
+          "type": "BOOLEAN",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 7,
+          "name": "notes",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 8,
+          "name": "source_url",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 9,
+          "name": "verification_status",
+          "type": "VARCHAR(48)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 10,
+          "name": "retrieved_at",
+          "type": "DATETIME",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        }
+      ],
+      "foreign_keys": [],
+      "indexes": [
+        {
+          "seq": 0,
+          "name": "ix_hs_correlations_target_code",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 1,
+          "name": "ix_hs_correlations_source_code",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        }
+      ]
+    },
+    "hs_versions": {
+      "row_count": 2,
+      "columns": [
+        {
+          "cid": 0,
+          "name": "version_code",
+          "type": "VARCHAR(32)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "label",
+          "type": "VARCHAR(128)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 2,
+          "name": "effective_from",
+          "type": "VARCHAR(32)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "effective_to",
+          "type": "VARCHAR(32)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "status",
+          "type": "VARCHAR(32)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "source_url",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 6,
+          "name": "notes",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        }
+      ],
+      "foreign_keys": [],
+      "indexes": [
+        {
+          "seq": 0,
+          "name": "sqlite_autoindex_hs_versions_1",
+          "unique": 1,
+          "origin": "pk",
+          "partial": 0
+        }
+      ]
+    },
+    "legal_documents": {
+      "row_count": 32,
+      "columns": [
+        {
+          "cid": 0,
+          "name": "doc_id",
+          "type": "VARCHAR(64)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "title",
+          "type": "VARCHAR(512)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 2,
+          "name": "doc_type",
+          "type": "VARCHAR(64)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "country_or_agreement",
+          "type": "VARCHAR(64)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "source_url",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "local_path",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 6,
+          "name": "published_at",
+          "type": "VARCHAR(32)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 7,
+          "name": "retrieved_at",
+          "type": "DATETIME",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 8,
+          "name": "sha256_hash",
+          "type": "VARCHAR(64)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 9,
+          "name": "page_count",
+          "type": "INTEGER",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 10,
+          "name": "verification_status",
+          "type": "VARCHAR(48)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        }
+      ],
+      "foreign_keys": [],
+      "indexes": [
+        {
+          "seq": 0,
+          "name": "ix_legal_documents_country_or_agreement",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 1,
+          "name": "sqlite_autoindex_legal_documents_1",
+          "unique": 1,
+          "origin": "pk",
+          "partial": 0
+        }
+      ]
+    },
+    "manufacturing_processes": {
+      "row_count": 0,
+      "columns": [
+        {
+          "cid": 0,
+          "name": "process_id",
+          "type": "VARCHAR(64)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "process_name",
+          "type": "VARCHAR(256)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 2,
+          "name": "description",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "location_country",
+          "type": "VARCHAR(8)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "is_simple_assembly",
+          "type": "BOOLEAN",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        }
+      ],
+      "foreign_keys": [],
+      "indexes": [
+        {
+          "seq": 0,
+          "name": "sqlite_autoindex_manufacturing_processes_1",
+          "unique": 1,
+          "origin": "pk",
+          "partial": 0
+        }
+      ]
+    },
+    "origin_certificates": {
+      "row_count": 0,
+      "columns": [
+        {
+          "cid": 0,
+          "name": "cert_id",
+          "type": "VARCHAR(64)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "document_name",
+          "type": "VARCHAR(256)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 2,
+          "name": "certificate_type",
+          "type": "VARCHAR(64)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "issuing_organization",
+          "type": "VARCHAR(256)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "country",
+          "type": "VARCHAR(8)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "issue_date",
+          "type": "VARCHAR(32)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 6,
+          "name": "valid_from",
+          "type": "VARCHAR(32)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 7,
+          "name": "valid_to",
+          "type": "VARCHAR(32)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 8,
+          "name": "bom_id",
+          "type": "VARCHAR(64)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 9,
+          "name": "component_id",
+          "type": "VARCHAR(64)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 10,
+          "name": "component_name",
+          "type": "VARCHAR(256)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 11,
+          "name": "verification_status",
+          "type": "VARCHAR(48)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 12,
+          "name": "source_or_file_ref",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 13,
+          "name": "notes",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 14,
+          "name": "created_at",
+          "type": "DATETIME",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        }
+      ],
+      "foreign_keys": [
+        {
+          "id": 0,
+          "seq": 0,
+          "table": "boms",
+          "from": "bom_id",
+          "to": "bom_id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        }
+      ],
+      "indexes": [
+        {
+          "seq": 0,
+          "name": "ix_origin_certificates_bom_id",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 1,
+          "name": "ix_origin_certificates_component_id",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 2,
+          "name": "sqlite_autoindex_origin_certificates_1",
+          "unique": 1,
+          "origin": "pk",
+          "partial": 0
+        }
+      ]
+    },
+    "origin_rules": {
+      "row_count": 287,
+      "columns": [
+        {
+          "cid": 0,
+          "name": "rule_id",
+          "type": "VARCHAR(64)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "agreement_id",
+          "type": "VARCHAR(64)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 2,
+          "name": "hs_code_prefix",
+          "type": "VARCHAR(16)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "hs_scope_description",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "rule_type",
+          "type": "VARCHAR(48)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "rule_logic",
+          "type": "VARCHAR(16)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 6,
+          "name": "rvc_threshold",
+          "type": "FLOAT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 7,
+          "name": "rvc_method",
+          "type": "VARCHAR(64)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 8,
+          "name": "tariff_shift_level",
+          "type": "VARCHAR(16)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 9,
+          "name": "specific_manufacturing_process",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 10,
+          "name": "exceptions_and_tolerances",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 11,
+          "name": "cumulation_provisions",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 12,
+          "name": "certification_requirements",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 13,
+          "name": "legal_text",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 14,
+          "name": "source_document",
+          "type": "VARCHAR(512)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 15,
+          "name": "source_url",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 16,
+          "name": "article_reference",
+          "type": "VARCHAR(128)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 17,
+          "name": "annex_reference",
+          "type": "VARCHAR(128)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 18,
+          "name": "page_number",
+          "type": "INTEGER",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 19,
+          "name": "clause_reference",
+          "type": "VARCHAR(128)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 20,
+          "name": "confidence_score",
+          "type": "FLOAT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 21,
+          "name": "verification_status",
+          "type": "VARCHAR(48)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 22,
+          "name": "created_at",
+          "type": "DATETIME",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        }
+      ],
+      "foreign_keys": [
+        {
+          "id": 0,
+          "seq": 0,
+          "table": "agreements",
+          "from": "agreement_id",
+          "to": "agreement_id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        }
+      ],
+      "indexes": [
+        {
+          "seq": 0,
+          "name": "ix_origin_rules_hs_code_prefix",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 1,
+          "name": "ix_origin_rules_agreement_id",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 2,
+          "name": "sqlite_autoindex_origin_rules_1",
+          "unique": 1,
+          "origin": "pk",
+          "partial": 0
+        }
+      ]
+    },
+    "products": {
+      "row_count": 275,
+      "columns": [
+        {
+          "cid": 0,
+          "name": "product_id",
+          "type": "VARCHAR(64)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "product_name",
+          "type": "VARCHAR(256)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 2,
+          "name": "product_description",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "hs_code",
+          "type": "VARCHAR(16)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "hs_version",
+          "type": "VARCHAR(32)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "category",
+          "type": "VARCHAR(128)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 6,
+          "name": "source_dataset",
+          "type": "VARCHAR(128)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 7,
+          "name": "verification_status",
+          "type": "VARCHAR(48)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 8,
+          "name": "created_at",
+          "type": "DATETIME",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        }
+      ],
+      "foreign_keys": [],
+      "indexes": [
+        {
+          "seq": 0,
+          "name": "ix_products_hs_code",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 1,
+          "name": "sqlite_autoindex_products_1",
+          "unique": 1,
+          "origin": "pk",
+          "partial": 0
+        }
+      ]
+    },
+    "regulatory_requirements": {
+      "row_count": 43,
+      "columns": [
+        {
+          "cid": 0,
+          "name": "req_id",
+          "type": "VARCHAR(64)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "country",
+          "type": "VARCHAR(8)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 2,
+          "name": "jurisdiction",
+          "type": "VARCHAR(16)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "authority",
+          "type": "VARCHAR(256)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "regulation_id",
+          "type": "VARCHAR(128)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "title",
+          "type": "VARCHAR(512)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 6,
+          "name": "product_category",
+          "type": "VARCHAR(128)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 7,
+          "name": "hs_references",
+          "type": "JSON",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 8,
+          "name": "technical_requirements",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 9,
+          "name": "certification_requirements",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 10,
+          "name": "applicable_standards",
+          "type": "JSON",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 11,
+          "name": "legal_status",
+          "type": "VARCHAR(32)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 12,
+          "name": "effective_date",
+          "type": "VARCHAR(32)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 13,
+          "name": "expiry_or_supersession_date",
+          "type": "VARCHAR(32)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 14,
+          "name": "source_url",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 15,
+          "name": "local_path",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 16,
+          "name": "content_hash",
+          "type": "VARCHAR(64)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 17,
+          "name": "verification_status",
+          "type": "VARCHAR(48)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 18,
+          "name": "retrieved_at",
+          "type": "DATETIME",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        }
+      ],
+      "foreign_keys": [],
+      "indexes": [
+        {
+          "seq": 0,
+          "name": "ix_regulatory_requirements_product_category",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 1,
+          "name": "ix_regulatory_requirements_country",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 2,
+          "name": "ix_regulatory_requirements_regulation_id",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 3,
+          "name": "ix_regulatory_requirements_jurisdiction",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 4,
+          "name": "sqlite_autoindex_regulatory_requirements_1",
+          "unique": 1,
+          "origin": "pk",
+          "partial": 0
+        }
+      ]
+    },
+    "source_retrieval_logs": {
+      "row_count": 0,
+      "columns": [
+        {
+          "cid": 0,
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "source_id",
+          "type": "VARCHAR(64)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 2,
+          "name": "attempted_at",
+          "type": "DATETIME",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "completed_at",
+          "type": "DATETIME",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "status",
+          "type": "VARCHAR(48)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "extraction_method",
+          "type": "VARCHAR(48)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 6,
+          "name": "records_fetched",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 7,
+          "name": "changes_detected",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 8,
+          "name": "document_hash",
+          "type": "VARCHAR(64)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 9,
+          "name": "error_message",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        }
+      ],
+      "foreign_keys": [
+        {
+          "id": 0,
+          "seq": 0,
+          "table": "data_sources",
+          "from": "source_id",
+          "to": "source_id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        }
+      ],
+      "indexes": [
+        {
+          "seq": 0,
+          "name": "ix_source_retrieval_logs_source_id",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        }
+      ]
+    },
+    "suppliers": {
+      "row_count": 92,
+      "columns": [
+        {
+          "cid": 0,
+          "name": "supplier_id",
+          "type": "VARCHAR(64)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "supplier_name",
+          "type": "VARCHAR(256)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 2,
+          "name": "supplier_country",
+          "type": "VARCHAR(8)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "source_dataset",
+          "type": "VARCHAR(128)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "verification_status",
+          "type": "VARCHAR(48)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "metadata_json",
+          "type": "JSON",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        }
+      ],
+      "foreign_keys": [],
+      "indexes": [
+        {
+          "seq": 0,
+          "name": "ix_suppliers_supplier_name",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 1,
+          "name": "sqlite_autoindex_suppliers_1",
+          "unique": 1,
+          "origin": "pk",
+          "partial": 0
+        }
+      ]
+    },
+    "tariff_change_logs": {
+      "row_count": 0,
+      "columns": [
+        {
+          "cid": 0,
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "record_id",
+          "type": "VARCHAR(64)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 2,
+          "name": "hs_code",
+          "type": "VARCHAR(16)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "importing_country",
+          "type": "VARCHAR(8)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "exporting_country",
+          "type": "VARCHAR(8)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "duty_type",
+          "type": "VARCHAR(48)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 6,
+          "name": "field_changed",
+          "type": "VARCHAR(64)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 7,
+          "name": "old_value",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 8,
+          "name": "new_value",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 9,
+          "name": "effective_date",
+          "type": "VARCHAR(32)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 10,
+          "name": "source_name",
+          "type": "VARCHAR(256)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 11,
+          "name": "source_url",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 12,
+          "name": "detected_at",
+          "type": "DATETIME",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        }
+      ],
+      "foreign_keys": [],
+      "indexes": [
+        {
+          "seq": 0,
+          "name": "ix_tariff_change_logs_record_id",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 1,
+          "name": "ix_tariff_change_logs_detected_at",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 2,
+          "name": "ix_tariff_change_logs_hs_code",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        }
+      ]
+    },
+    "tariff_commitments": {
+      "row_count": 12205,
+      "columns": [
+        {
+          "cid": 0,
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "agreement_id",
+          "type": "VARCHAR(64)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 2,
+          "name": "importing_country",
+          "type": "VARCHAR(8)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "exporting_country",
+          "type": "VARCHAR(8)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "hs_code",
+          "type": "VARCHAR(16)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "product_description",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 6,
+          "name": "base_rate",
+          "type": "FLOAT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 7,
+          "name": "base_rate_text",
+          "type": "VARCHAR(64)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 8,
+          "name": "staging_category",
+          "type": "VARCHAR(64)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 9,
+          "name": "margin_of_preference_pct",
+          "type": "FLOAT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 10,
+          "name": "preferential_rate",
+          "type": "FLOAT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 11,
+          "name": "preferential_rate_text",
+          "type": "VARCHAR(128)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 12,
+          "name": "effective_from",
+          "type": "VARCHAR(32)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 13,
+          "name": "source_document",
+          "type": "VARCHAR(512)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 14,
+          "name": "page_number",
+          "type": "INTEGER",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 15,
+          "name": "verification_status",
+          "type": "VARCHAR(48)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        }
+      ],
+      "foreign_keys": [
+        {
+          "id": 0,
+          "seq": 0,
+          "table": "agreements",
+          "from": "agreement_id",
+          "to": "agreement_id",
+          "on_update": "NO ACTION",
+          "on_delete": "NO ACTION",
+          "match": "NONE"
+        }
+      ],
+      "indexes": [
+        {
+          "seq": 0,
+          "name": "ix_tariff_commitments_importing_country",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 1,
+          "name": "ix_tariff_commitments_hs_code",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 2,
+          "name": "ix_tariff_commitments_agreement_id",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 3,
+          "name": "ix_tariff_commitments_exporting_country",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        }
+      ]
+    },
+    "tariff_records": {
+      "row_count": 11583,
+      "columns": [
+        {
+          "cid": 0,
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "record_id",
+          "type": "VARCHAR(64)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 2,
+          "name": "importing_country",
+          "type": "VARCHAR(8)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "exporting_country",
+          "type": "VARCHAR(8)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "country_of_origin",
+          "type": "VARCHAR(8)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "hs_code",
+          "type": "VARCHAR(16)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 6,
+          "name": "hs_nomenclature_version",
+          "type": "VARCHAR(32)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 7,
+          "name": "product_description",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 8,
+          "name": "raw_product_description",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 9,
+          "name": "duty_type",
+          "type": "VARCHAR(48)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 10,
+          "name": "duty_scope",
+          "type": "VARCHAR(24)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 11,
+          "name": "tariff_basis",
+          "type": "VARCHAR(24)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 12,
+          "name": "mfn_rate",
+          "type": "FLOAT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 13,
+          "name": "mfn_rate_text",
+          "type": "VARCHAR(128)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 14,
+          "name": "preferential_rate",
+          "type": "FLOAT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 15,
+          "name": "preferential_rate_text",
+          "type": "VARCHAR(128)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 16,
+          "name": "other_preferential_rate",
+          "type": "FLOAT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 17,
+          "name": "other_preferential_text",
+          "type": "VARCHAR(128)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 18,
+          "name": "vat_or_gst_rate",
+          "type": "FLOAT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 19,
+          "name": "vat_or_gst_text",
+          "type": "VARCHAR(64)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 20,
+          "name": "currency_or_unit_if_applicable",
+          "type": "VARCHAR(64)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 21,
+          "name": "additional_duties_or_measures",
+          "type": "JSON",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 22,
+          "name": "agreement_id",
+          "type": "VARCHAR(64)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 23,
+          "name": "published_at",
+          "type": "VARCHAR(32)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 24,
+          "name": "effective_from",
+          "type": "VARCHAR(32)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 25,
+          "name": "effective_to",
+          "type": "VARCHAR(32)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 26,
+          "name": "retrieved_at",
+          "type": "DATETIME",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 27,
+          "name": "source_id",
+          "type": "VARCHAR(64)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 28,
+          "name": "source_organization",
+          "type": "VARCHAR(256)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 29,
+          "name": "source_name",
+          "type": "VARCHAR(256)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 30,
+          "name": "source_url",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 31,
+          "name": "source_document",
+          "type": "VARCHAR(512)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 32,
+          "name": "source_version",
+          "type": "VARCHAR(128)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 33,
+          "name": "retrieval_method",
+          "type": "VARCHAR(48)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 34,
+          "name": "verification_status",
+          "type": "VARCHAR(48)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 35,
+          "name": "content_hash",
+          "type": "VARCHAR(64)",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 36,
+          "name": "is_current",
+          "type": "BOOLEAN",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 37,
+          "name": "notes",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 38,
+          "name": "jurisdiction",
+          "type": "VARCHAR(16)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 39,
+          "name": "trade_program",
+          "type": "VARCHAR(128)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 40,
+          "name": "exemption_code",
+          "type": "VARCHAR(128)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 41,
+          "name": "additional_code",
+          "type": "VARCHAR(64)",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 42,
+          "name": "data_quality_tag",
+          "type": "VARCHAR(48)",
+          "notnull": 1,
+          "dflt_value": "'VERIFIED_REAL_DATA'",
+          "pk": 0
+        }
+      ],
+      "foreign_keys": [],
+      "indexes": [
+        {
+          "seq": 0,
+          "name": "ix_tariff_records_duty_type",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 1,
+          "name": "ix_tariff_records_source_id",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 2,
+          "name": "ix_tariff_route_hs",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 3,
+          "name": "ix_tariff_records_hs_code",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 4,
+          "name": "ix_tariff_records_importing_country",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 5,
+          "name": "ix_tariff_records_verification_status",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 6,
+          "name": "ix_tariff_records_record_id",
+          "unique": 1,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 7,
+          "name": "ix_tariff_records_country_of_origin",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 8,
+          "name": "ix_tariff_records_retrieved_at",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 9,
+          "name": "ix_tariff_records_content_hash",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 10,
+          "name": "ix_tariff_records_exporting_country",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 11,
+          "name": "ix_tariff_records_agreement_id",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 12,
+          "name": "ix_tariff_records_is_current",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        }
+      ]
+    }
+  },
+  "hs_versions": [
+    {
+      "version_code": "HS_2022",
+      "label": "WCO Harmonized System 2022 Edition",
+      "effective_from": "2022-01-01",
+      "effective_to": "2027-12-31",
+      "status": "ACTIVE",
+      "source_url": "https://www.wcoomd.org/en/topics/nomenclature/instrument-and-tools/hs-nomenclature-2022-edition.aspx",
+      "notes": "Current international 6-digit HS standard used by IN, CN, GB, US and UK-India CETA Annex 3A."
+    },
+    {
+      "version_code": "HS_2028",
+      "label": "WCO Harmonized System 2028 Edition (Scheduled)",
+      "effective_from": "2028-01-01",
+      "effective_to": null,
+      "status": "SCHEDULED",
+      "source_url": "https://www.wcoomd.org/en/topics/nomenclature/instrument-and-tools/",
+      "notes": "Scheduled next WCO HS cycle entering into force 1 January 2028; national correlation tables will map HS 2022 -> HS 2028."
+    }
+  ],
+  "hs_correlations_summary": [
+    {
+      "source_version": "HS_2022",
+      "target_version": "HS_2028",
+      "mapping_type": "ONE_TO_ONE",
+      "cnt": 4
+    },
+    {
+      "source_version": "HS_2028",
+      "target_version": "HS_2022",
+      "mapping_type": "MANY_TO_ONE",
+      "cnt": 10
+    },
+    {
+      "source_version": "HS_2028",
+      "target_version": "HS_2022",
+      "mapping_type": "ONE_TO_MANY",
+      "cnt": 18
+    },
+    {
+      "source_version": "HS_2028",
+      "target_version": "HS_2022",
+      "mapping_type": "ONE_TO_ONE",
+      "cnt": 133
+    },
+    {
+      "source_version": "HS_2028",
+      "target_version": "HS_2022",
+      "mapping_type": "PARTIAL",
+      "cnt": 6
+    }
+  ],
+  "bom_component_origin_breakdown": [
+    {
+      "origin_status": "DECLARED_TEST",
+      "cnt": 31
+    },
+    {
+      "origin_status": "NON_ORIGINATING",
+      "cnt": 13
+    },
+    {
+      "origin_status": "ORIGINATING",
+      "cnt": 22
+    },
+    {
+      "origin_status": "UNKNOWN",
+      "cnt": 1916
+    }
+  ],
+  "bom_component_cost_summary": {
+    "total": 1982,
+    "missing_cost": 1913
+  },
+  "legal_documents": [
+    {
+      "doc_id": "wto_all_rtas_xlsx",
+      "title": "WTO Regional Trade Agreements Database (AllRTAs.xlsx)",
+      "doc_type": "TARIFF_SCHEDULE",
+      "country_or_agreement": "WTO_MULTILATERAL",
+      "source_url": "https://rtais.wto.org/UI/ExportAllRTAList.aspx",
+      "local_path": "C:\\Users\\ahuja\\Downloads\\TarrifIQ\\backend\\data\\raw\\wto\\WTO_AllRTAs.xlsx",
+      "published_at": null,
+      "retrieved_at": "2026-12-11 17:08:26.608509",
+      "sha256_hash": null,
+      "page_count": null,
+      "verification_status": "OFFICIAL_DOCUMENT"
+    },
+    {
+      "doc_id": "ceta_annex3a",
+      "title": "UK-India CETA Annex 3A \u2014 Product Specific Rules of Origin",
+      "doc_type": "ANNEX_PSR",
+      "country_or_agreement": "UK_INDIA_CETA",
+      "source_url": "https://assets.publishing.service.gov.uk/media/687e5e378adf4250705c96db/uk_india_ceta_annex3a_product_specific_rules_of_origin.pdf",
+      "local_path": "C:\\Users\\ahuja\\Downloads\\TarrifIQ\\backend\\data\\agreements\\india_uk_ceta\\uk_india_ceta_annex3a_product_specific_rules_of_origin.pdf",
+      "published_at": "2025-07-24",
+      "retrieved_at": "2026-12-11 17:08:26.972630",
+      "sha256_hash": null,
+      "page_count": 33,
+      "verification_status": "OFFICIAL_DOCUMENT"
+    },
+    {
+      "doc_id": "uk_india_ceta_collection",
+      "title": "UK-India CETA Official Collection Page",
+      "doc_type": "FTA_TEXT",
+      "country_or_agreement": "UK_INDIA_CETA",
+      "source_url": "https://www.gov.uk/government/collections/comprehensive-economic-and-trade-agreement-between-the-united-kingdom-of-great-britain-and-northern-ireland-and-india",
+      "local_path": "C:\\Users\\ahuja\\Downloads\\TarrifIQ\\backend\\data\\agreements\\india_uk_ceta\\collection.html",
+      "published_at": null,
+      "retrieved_at": "2026-12-12 03:59:43.427818",
+      "sha256_hash": "6ea66ad25c515f9d3273603ca0ad620d065e7e03813af3a9e3c377858c607f0b",
+      "page_count": null,
+      "verification_status": "OFFICIAL_DOCUMENT"
+    },
+    {
+      "doc_id": "uk_india_ceta_preamble",
+      "title": "UK-India CETA Title Page, Table of Contents and Preamble",
+      "doc_type": "FTA_TEXT",
+      "country_or_agreement": "UK_INDIA_CETA",
+      "source_url": "https://www.gov.uk/api/content/government/publications/uk-india-ceta-title-page-table-of-contents-and-preamble",
+      "local_path": "C:\\Users\\ahuja\\Downloads\\TarrifIQ\\backend\\data\\agreements\\india_uk_ceta\\preamble_content.json",
+      "published_at": null,
+      "retrieved_at": "2026-12-12 03:59:43.427818",
+      "sha256_hash": "424c241a502f714ea6a740a167785fb00616a8fd4a3ce7b4abcbe4724859c167",
+      "page_count": null,
+      "verification_status": "OFFICIAL_DOCUMENT"
+    },
+    {
+      "doc_id": "uk_india_ceta_chapter2",
+      "title": "UK-India CETA Chapter 2 \u2014 Trade in Goods (Page)",
+      "doc_type": "FTA_TEXT",
+      "country_or_agreement": "UK_INDIA_CETA",
+      "source_url": "https://www.gov.uk/government/publications/uk-india-ceta-chapter-2-trade-in-goods",
+      "local_path": "C:\\Users\\ahuja\\Downloads\\TarrifIQ\\backend\\data\\agreements\\india_uk_ceta\\chapter2_page.html",
+      "published_at": null,
+      "retrieved_at": "2026-12-12 03:59:43.427818",
+      "sha256_hash": "302b8973c694d46dda961beaf0e9e0e5464ba0cb1085006ab9a9501f30901c9b",
+      "page_count": null,
+      "verification_status": "OFFICIAL_DOCUMENT"
+    },
+    {
+      "doc_id": "uk_india_ceta_chapter2_pdf",
+      "title": "UK-India CETA Chapter 2 \u2014 Trade in Goods (PDF)",
+      "doc_type": "FTA_TEXT",
+      "country_or_agreement": "UK_INDIA_CETA",
+      "source_url": "https://assets.publishing.service.gov.uk/media/687e518d9914d1f63267c605/uk_india_ceta_chapter_2_trade_in_goods.pdf",
+      "local_path": "C:\\Users\\ahuja\\Downloads\\TarrifIQ\\backend\\data\\agreements\\india_uk_ceta\\uk_india_ceta_chapter_2_trade_in_goods.pdf",
+      "published_at": null,
+      "retrieved_at": "2026-12-12 03:59:43.427818",
+      "sha256_hash": "3054fd9f1c3da4d69847b600bbb34c434349deefa06aed77c39f2e32927c5298",
+      "page_count": null,
+      "verification_status": "OFFICIAL_DOCUMENT"
+    },
+    {
+      "doc_id": "uk_india_ceta_chapter3",
+      "title": "UK-India CETA Chapter 3 \u2014 Rules of Origin (Page)",
+      "doc_type": "FTA_TEXT",
+      "country_or_agreement": "UK_INDIA_CETA",
+      "source_url": "https://www.gov.uk/government/publications/uk-india-ceta-chapter-3-rules-of-origin",
+      "local_path": "C:\\Users\\ahuja\\Downloads\\TarrifIQ\\backend\\data\\agreements\\india_uk_ceta\\chapter3_page.html",
+      "published_at": null,
+      "retrieved_at": "2026-12-12 03:59:43.427818",
+      "sha256_hash": "7e91213b33186e564a8cf9ddec8751ccd717bbe7dbd7b45e525731d353e484f0",
+      "page_count": null,
+      "verification_status": "OFFICIAL_DOCUMENT"
+    },
+    {
+      "doc_id": "uk_india_ceta_chapter3_pdf",
+      "title": "UK-India CETA Chapter 3 \u2014 Rules of Origin (PDF)",
+      "doc_type": "FTA_TEXT",
+      "country_or_agreement": "UK_INDIA_CETA",
+      "source_url": "https://assets.publishing.service.gov.uk/media/687e58acae8555bab409a070/uk_india_ceta_chapter_3_rules_of_origin.pdf",
+      "local_path": "C:\\Users\\ahuja\\Downloads\\TarrifIQ\\backend\\data\\agreements\\india_uk_ceta\\uk_india_ceta_chapter_3_rules_of_origin.pdf",
+      "published_at": null,
+      "retrieved_at": "2026-12-12 03:59:43.427818",
+      "sha256_hash": "32a8f51ce7947d64e94f1d419bb3a804873d2b02d4dc8a0f437e6d5e0c6086e0",
+      "page_count": null,
+      "verification_status": "OFFICIAL_DOCUMENT"
+    },
+    {
+      "doc_id": "uk_india_ceta_annex3a",
+      "title": "UK-India CETA Annex 3A \u2014 Product-Specific Rules of Origin",
+      "doc_type": "ANNEX_PSR",
+      "country_or_agreement": "UK_INDIA_CETA",
+      "source_url": "https://assets.publishing.service.gov.uk/media/687e5e378adf4250705c96db/uk_india_ceta_annex3a_product_specific_rules_of_origin.pdf",
+      "local_path": "C:\\Users\\ahuja\\Downloads\\TarrifIQ\\backend\\data\\agreements\\india_uk_ceta\\uk_india_ceta_annex3a_product_specific_rules_of_origin.pdf",
+      "published_at": null,
+      "retrieved_at": "2026-12-12 03:59:43.427818",
+      "sha256_hash": "118428ed17b861cc0c9dad90dc2fa03bdd4f89f212423e43c8036ddf4fb250f9",
+      "page_count": null,
+      "verification_status": "OFFICIAL_DOCUMENT"
+    },
+    {
+      "doc_id": "uk_india_ceta_annex3b",
+      "title": "UK-India CETA Annex 3B \u2014 Origin Declaration Template",
+      "doc_type": "FTA_TEXT",
+      "country_or_agreement": "UK_INDIA_CETA",
+      "source_url": "https://assets.publishing.service.gov.uk/media/687e5e56791bb4d8c309a068/uk_india_ceta_annex3b_origin_declaration_template.pdf",
+      "local_path": "C:\\Users\\ahuja\\Downloads\\TarrifIQ\\backend\\data\\agreements\\india_uk_ceta\\uk_india_ceta_annex3b_origin_declaration_template.pdf",
+      "published_at": null,
+      "retrieved_at": "2026-12-12 03:59:43.427818",
+      "sha256_hash": "7167deed4941a5284517420ad95648287a402bd448220b1ec4b373afdd88e0d6",
+      "page_count": null,
+      "verification_status": "OFFICIAL_DOCUMENT"
+    },
+    {
+      "doc_id": "uk_india_ceta_annex3c",
+      "title": "UK-India CETA Annex 3C \u2014 Certificate of Origin Template",
+      "doc_type": "FTA_TEXT",
+      "country_or_agreement": "UK_INDIA_CETA",
+      "source_url": "https://assets.publishing.service.gov.uk/media/687e5e758adf4250705c96dc/uk_india_ceta_annex3C_certificate_of_origin_template.pdf",
+      "local_path": "C:\\Users\\ahuja\\Downloads\\TarrifIQ\\backend\\data\\agreements\\india_uk_ceta\\uk_india_ceta_annex3C_certificate_of_origin_template.pdf",
+      "published_at": null,
+      "retrieved_at": "2026-12-12 03:59:43.427818",
+      "sha256_hash": "dbbbd079839ad98b082a406b63993dff688a23b0744c8bbdd12c87f41c07c288",
+      "page_count": null,
+      "verification_status": "OFFICIAL_DOCUMENT"
+    },
+    {
+      "doc_id": "uk_india_ceta_annex3d",
+      "title": "UK-India CETA Annex 3D \u2014 Framework for Authentication Process",
+      "doc_type": "FTA_TEXT",
+      "country_or_agreement": "UK_INDIA_CETA",
+      "source_url": "https://assets.publishing.service.gov.uk/media/687e5ea6791bb4d8c309a069/uk_india_ceta_annex3d_framework_for_authentication_process_of_origin_declaration.pdf",
+      "local_path": "C:\\Users\\ahuja\\Downloads\\TarrifIQ\\backend\\data\\agreements\\india_uk_ceta\\uk_india_ceta_annex3d_framework_for_authentication_process_of_origin_declaration.pdf",
+      "published_at": null,
+      "retrieved_at": "2026-12-12 03:59:43.427818",
+      "sha256_hash": "4b30bdfa8f554f03a84b04f20daa2340de51144cb7eb7b1b84476e86d3262f47",
+      "page_count": null,
+      "verification_status": "OFFICIAL_DOCUMENT"
+    },
+    {
+      "doc_id": "uk_india_ceta_annex3e",
+      "title": "UK-India CETA Annex 3E \u2014 Data Protection & Processing",
+      "doc_type": "FTA_TEXT",
+      "country_or_agreement": "UK_INDIA_CETA",
+      "source_url": "https://assets.publishing.service.gov.uk/media/687e5ec488c74f0fd15c96e0/uk_india_ceta_annex3e_data_protection_and_processing_of_personal_information.pdf",
+      "local_path": "C:\\Users\\ahuja\\Downloads\\TarrifIQ\\backend\\data\\agreements\\india_uk_ceta\\uk_india_ceta_annex3e_data_protection_and_processing_of_personal_information.pdf",
+      "published_at": null,
+      "retrieved_at": "2026-12-12 03:59:43.427818",
+      "sha256_hash": "7f51431b0997962fccc3cd4086858f4ac1c32d3bfe57b82c12b32238b5d8635c",
+      "page_count": null,
+      "verification_status": "OFFICIAL_DOCUMENT"
+    },
+    {
+      "doc_id": "uk_india_ceta_modalities",
+      "title": "UK-India CETA \u2014 Modalities of Authentication Process",
+      "doc_type": "FTA_TEXT",
+      "country_or_agreement": "UK_INDIA_CETA",
+      "source_url": "https://assets.publishing.service.gov.uk/media/6a561263822fbe6b8245c8ba/modalities-of-the-authentication-process-for-origin-declarations.pdf",
+      "local_path": "C:\\Users\\ahuja\\Downloads\\TarrifIQ\\backend\\data\\agreements\\india_uk_ceta\\modalities-of-the-authentication-process-for-origin-declarations.pdf",
+      "published_at": null,
+      "retrieved_at": "2026-12-12 03:59:43.427818",
+      "sha256_hash": "25412b362590fa2f7f90749bed97b56db06ebc3b254c3de295ee74307e649a81",
+      "page_count": null,
+      "verification_status": "OFFICIAL_DOCUMENT"
+    },
+    {
+      "doc_id": "uk_india_ceta_annex2a",
+      "title": "UK-India CETA Annex 2A \u2014 Schedules of Tariff Commitments for Goods",
+      "doc_type": "TARIFF_SCHEDULE",
+      "country_or_agreement": "UK_INDIA_CETA",
+      "source_url": "https://assets.publishing.service.gov.uk/media/687f692d92957f2ec567c6ad/uk_india_ceta_annex2a_schedules_tariff_commitments_for_goods.pdf",
+      "local_path": "C:\\Users\\ahuja\\Downloads\\TarrifIQ\\backend\\data\\agreements\\india_uk_ceta\\uk_india_ceta_annex2a_schedules_tariff_commitments_for_goods.pdf",
+      "published_at": null,
+      "retrieved_at": "2026-12-12 03:59:43.427818",
+      "sha256_hash": "3a5df932d49598a01f0ca386dff4b565ee80102a6ff03030f3333e346c326762",
+      "page_count": null,
+      "verification_status": "OFFICIAL_DOCUMENT"
+    },
+    {
+      "doc_id": "uk_india_ceta_annex2a_a_india",
+      "title": "UK-India CETA Appendix 2A-a \u2014 Schedule of Tariff Commitments of India",
+      "doc_type": "TARIFF_SCHEDULE",
+      "country_or_agreement": "UK_INDIA_CETA",
+      "source_url": "https://assets.publishing.service.gov.uk/media/687f696b8adf4250705c9773/uk_india_ceta_annex2a_a_schedules_tariff_commitments_of_india.pdf",
+      "local_path": "C:\\Users\\ahuja\\Downloads\\TarrifIQ\\backend\\data\\agreements\\india_uk_ceta\\uk_india_ceta_annex2a_a_india.pdf",
+      "published_at": null,
+      "retrieved_at": "2026-12-12 03:59:43.427818",
+      "sha256_hash": "9afb676ced87634f148b2330cd7eda1d72651a817c73f5ca990595c15577d1d3",
+      "page_count": null,
+      "verification_status": "OFFICIAL_DOCUMENT"
+    },
+    {
+      "doc_id": "uk_india_ceta_annex2a_b_uk",
+      "title": "UK-India CETA Appendix 2A-b \u2014 Schedule of Tariff Commitments of the United Kingdom",
+      "doc_type": "TARIFF_SCHEDULE",
+      "country_or_agreement": "UK_INDIA_CETA",
+      "source_url": "https://assets.publishing.service.gov.uk/media/687f69a177a3acd9f4d0e1cc/uk_india_ceta_annex2a_b_schedules_tariff_commitments_of_united_kingdom.pdf",
+      "local_path": "C:\\Users\\ahuja\\Downloads\\TarrifIQ\\backend\\data\\agreements\\india_uk_ceta\\uk_india_ceta_annex2a_b_uk.pdf",
+      "published_at": null,
+      "retrieved_at": "2026-12-12 03:59:43.427818",
+      "sha256_hash": "a58bc70379825b5f08aa577bf518d7a954c2de238c719ce72e55e71e1202c61d",
+      "page_count": null,
+      "verification_status": "OFFICIAL_DOCUMENT"
+    },
+    {
+      "doc_id": "uk_india_ceta_chapter6_sps",
+      "title": "UK-India CETA Chapter 6 \u2014 Sanitary and Phytosanitary Measures",
+      "doc_type": "FTA_TEXT",
+      "country_or_agreement": "UK_INDIA_CETA",
+      "source_url": "https://www.gov.uk/api/content/government/publications/uk-india-ceta-chapter-6-sanitary-and-phytosanitary-measures",
+      "local_path": "C:\\Users\\ahuja\\Downloads\\TarrifIQ\\backend\\data\\agreements\\india_uk_ceta\\chapter6_sps_content.json",
+      "published_at": null,
+      "retrieved_at": "2026-12-12 03:59:43.427818",
+      "sha256_hash": "6fb1e5adde43769f95d1285402ed7824491078f2abca33345f27d44fd0be21c6",
+      "page_count": null,
+      "verification_status": "OFFICIAL_DOCUMENT"
+    },
+    {
+      "doc_id": "uk_india_ceta_chapter7_tbt",
+      "title": "UK-India CETA Chapter 7 \u2014 Technical Barriers to Trade",
+      "doc_type": "FTA_TEXT",
+      "country_or_agreement": "UK_INDIA_CETA",
+      "source_url": "https://www.gov.uk/api/content/government/publications/uk-india-ceta-chapter-7-technical-barriers-to-trade",
+      "local_path": "C:\\Users\\ahuja\\Downloads\\TarrifIQ\\backend\\data\\agreements\\india_uk_ceta\\chapter7_tbt_content.json",
+      "published_at": null,
+      "retrieved_at": "2026-12-12 03:59:43.427818",
+      "sha256_hash": "9029a7aea2d23398d88cef66708f2b40e424754538c6317019e0a7e7e4d8f0bb",
+      "page_count": null,
+      "verification_status": "OFFICIAL_DOCUMENT"
+    },
+    {
+      "doc_id": "apta_second_amendment",
+      "title": "Second Amendment to the Asia-Pacific Trade Agreement (2017)",
+      "doc_type": "FTA_TEXT",
+      "country_or_agreement": "APTA_PSA",
+      "source_url": "https://www.unescap.org/sites/default/files/3-1-Second-Amendment-to-the-APTA_Certified-copy.pdf",
+      "local_path": "C:\\Users\\ahuja\\Downloads\\TarrifIQ\\backend\\data\\agreements\\apta\\3-1-Second-Amendment-to-the-APTA_Certified-copy.pdf",
+      "published_at": null,
+      "retrieved_at": "2026-12-12 04:00:24.631114",
+      "sha256_hash": "724d9d3f8b851cdf711595f303f3360c5ecb78ce108a1b20b7a9a227a7cd054c",
+      "page_count": 322,
+      "verification_status": "OFFICIAL_DOCUMENT"
+    },
+    {
+      "doc_id": "apta_revised_roo",
+      "title": "Revised Rules of Origin for the Second Amendment of APTA (Annex II)",
+      "doc_type": "ANNEX_PSR",
+      "country_or_agreement": "APTA_PSA",
+      "source_url": "https://www.unescap.org/sites/default/files/3-2-Revised-RoO-for-the-Second-Amendment-to-the-APTA.pdf",
+      "local_path": "C:\\Users\\ahuja\\Downloads\\TarrifIQ\\backend\\data\\agreements\\apta\\3-2-Revised-RoO-for-the-Second-Amendment-to-the-APTA.pdf",
+      "published_at": null,
+      "retrieved_at": "2026-12-12 04:00:24.631114",
+      "sha256_hash": "de494cbb1538da03144aaa25935d30db31b9e50245b0791d692f17bc2c16513e",
+      "page_count": 10,
+      "verification_status": "OFFICIAL_DOCUMENT"
+    },
+    {
+      "doc_id": "apta_sectoral_roo",
+      "title": "APTA Sectoral Rules of Origin",
+      "doc_type": "ANNEX_PSR",
+      "country_or_agreement": "APTA_PSA",
+      "source_url": "https://www.unescap.org/sites/default/files/3-3-Sectoral-RoO-of-APTA.pdf",
+      "local_path": "C:\\Users\\ahuja\\Downloads\\TarrifIQ\\backend\\data\\agreements\\apta\\3-3-Sectoral-RoO-of-APTA.pdf",
+      "published_at": null,
+      "retrieved_at": "2026-12-12 04:00:24.631114",
+      "sha256_hash": "6d44c3d0b8b8811ee3ebb83948a9c226cfe682a559a4723deb0f54c3346f89f3",
+      "page_count": 2,
+      "verification_status": "OFFICIAL_DOCUMENT"
+    },
+    {
+      "doc_id": "apta_sectoral_roo_hs2017",
+      "title": "APTA Sectoral Rules of Origin Transposed to WCO HS 2017",
+      "doc_type": "ANNEX_PSR",
+      "country_or_agreement": "APTA_PSA",
+      "source_url": "https://www.unescap.org/sites/default/files/3-4-Sectoral-RoO-Transposed-to-WCO-HS-2017.pdf",
+      "local_path": "C:\\Users\\ahuja\\Downloads\\TarrifIQ\\backend\\data\\agreements\\apta\\3-4-Sectoral-RoO-Transposed-to-WCO-HS-2017.pdf",
+      "published_at": null,
+      "retrieved_at": "2026-12-12 04:00:24.631114",
+      "sha256_hash": "d1b88649a4c71cf8af8ff61315b7bba40a3c5514d771758eafd7dc284e321f40",
+      "page_count": 2,
+      "verification_status": "OFFICIAL_DOCUMENT"
+    },
+    {
+      "doc_id": "apta_round2_concessions",
+      "title": "APTA Second Round National Lists of Concessions (Merged)",
+      "doc_type": "TARIFF_SCHEDULE",
+      "country_or_agreement": "APTA_PSA",
+      "source_url": "https://www.unescap.org/sites/default/files/APTA-2nd-round-concession-list_merged.pdf",
+      "local_path": "C:\\Users\\ahuja\\Downloads\\TarrifIQ\\backend\\data\\agreements\\apta\\APTA-2nd-round-concession-list_merged.pdf",
+      "published_at": null,
+      "retrieved_at": "2026-12-12 04:00:24.631114",
+      "sha256_hash": "25ba7518275bbf18497f35c2797c7b88f44388bf2720033b470830fbe002d0ea",
+      "page_count": 38,
+      "verification_status": "OFFICIAL_DOCUMENT"
+    },
+    {
+      "doc_id": "apta_s4_Bangladesh-General-Concessions",
+      "title": "General Concessions",
+      "doc_type": "TARIFF_SCHEDULE",
+      "country_or_agreement": "APTA_PSA",
+      "source_url": "https://www.unescap.org/sites/default/files/Bangladesh-General-Concessions.pdf",
+      "local_path": "C:\\Users\\ahuja\\Downloads\\TarrifIQ\\backend\\data\\agreements\\apta\\Bangladesh-General-Concessions.pdf",
+      "published_at": null,
+      "retrieved_at": "2026-12-12 04:00:24.631114",
+      "sha256_hash": "3ef5c8b547d8752441217734a9f34b5295565798e5ac3570cf243fd6136f24fc",
+      "page_count": 11,
+      "verification_status": "OFFICIAL_DOCUMENT"
+    },
+    {
+      "doc_id": "apta_s4_Bangladesh-List-of-Special-Con",
+      "title": "Special concessions",
+      "doc_type": "TARIFF_SCHEDULE",
+      "country_or_agreement": "APTA_PSA",
+      "source_url": "https://www.unescap.org/sites/default/files/Bangladesh-List-of-Special-Concessions-to-LDCs.pdf",
+      "local_path": "C:\\Users\\ahuja\\Downloads\\TarrifIQ\\backend\\data\\agreements\\apta\\Bangladesh-List-of-Special-Concessions-to-LDCs.pdf",
+      "published_at": null,
+      "retrieved_at": "2026-12-12 04:00:24.631114",
+      "sha256_hash": "4916fc98fe07b03921754c349d55070c4ec5cc64e774d8790c7e727f5c99c72e",
+      "page_count": 1,
+      "verification_status": "OFFICIAL_DOCUMENT"
+    },
+    {
+      "doc_id": "apta_s4_China_General-Concessions.pdf",
+      "title": "General concessions",
+      "doc_type": "TARIFF_SCHEDULE",
+      "country_or_agreement": "APTA_PSA",
+      "source_url": "https://www.unescap.org/sites/default/files/China_General-Concessions.pdf",
+      "local_path": "C:\\Users\\ahuja\\Downloads\\TarrifIQ\\backend\\data\\agreements\\apta\\China_General-Concessions.pdf",
+      "published_at": null,
+      "retrieved_at": "2026-12-12 04:00:24.631114",
+      "sha256_hash": "81337dbf3dec4fa9dc8311313469ac34f9fce5b9621dd5676b66658cfa2c0927",
+      "page_count": 52,
+      "verification_status": "OFFICIAL_DOCUMENT"
+    },
+    {
+      "doc_id": "apta_s4_China-List-of-Special-Concessi",
+      "title": "Special concessions",
+      "doc_type": "TARIFF_SCHEDULE",
+      "country_or_agreement": "APTA_PSA",
+      "source_url": "https://www.unescap.org/sites/default/files/China-List-of-Special-Concessions-to-LDCs.pdf",
+      "local_path": "C:\\Users\\ahuja\\Downloads\\TarrifIQ\\backend\\data\\agreements\\apta\\China-List-of-Special-Concessions-to-LDCs.pdf",
+      "published_at": null,
+      "retrieved_at": "2026-12-12 04:00:24.631114",
+      "sha256_hash": "5aedf7e8f7ddc80c7bdd709519d5f244a8082841eaf3d47d02e3a036baa6254b",
+      "page_count": 5,
+      "verification_status": "OFFICIAL_DOCUMENT"
+    },
+    {
+      "doc_id": "apta_s4_India-General-Concessions.pdf",
+      "title": "General concessions",
+      "doc_type": "TARIFF_SCHEDULE",
+      "country_or_agreement": "APTA_PSA",
+      "source_url": "https://www.unescap.org/sites/default/files/India-General-Concessions.pdf",
+      "local_path": "C:\\Users\\ahuja\\Downloads\\TarrifIQ\\backend\\data\\agreements\\apta\\India-General-Concessions.pdf",
+      "published_at": null,
+      "retrieved_at": "2026-12-12 04:00:24.631114",
+      "sha256_hash": "e976eed04e7818283e944d00e9187ba4daaed4a965b920b395b46cad927abf7b",
+      "page_count": 66,
+      "verification_status": "OFFICIAL_DOCUMENT"
+    },
+    {
+      "doc_id": "apta_s4_India-List-of-Special-Concessi",
+      "title": "Special concessions",
+      "doc_type": "TARIFF_SCHEDULE",
+      "country_or_agreement": "APTA_PSA",
+      "source_url": "https://www.unescap.org/sites/default/files/India-List-of-Special-Concessions-to-LDCs.pdf",
+      "local_path": "C:\\Users\\ahuja\\Downloads\\TarrifIQ\\backend\\data\\agreements\\apta\\India-List-of-Special-Concessions-to-LDCs.pdf",
+      "published_at": null,
+      "retrieved_at": "2026-12-12 04:00:24.631114",
+      "sha256_hash": "977cfae2b5d2d63ef3f89ff3d3cf6e077331426a6af7b4c33381358d2883fc2f",
+      "page_count": 2,
+      "verification_status": "OFFICIAL_DOCUMENT"
+    },
+    {
+      "doc_id": "apta_s4_Lao-PDR-General-Concessions.pd",
+      "title": "General concessions",
+      "doc_type": "TARIFF_SCHEDULE",
+      "country_or_agreement": "APTA_PSA",
+      "source_url": "https://www.unescap.org/sites/default/files/Lao-PDR-General-Concessions.pdf",
+      "local_path": "C:\\Users\\ahuja\\Downloads\\TarrifIQ\\backend\\data\\agreements\\apta\\Lao-PDR-General-Concessions.pdf",
+      "published_at": null,
+      "retrieved_at": "2026-12-12 04:00:24.631114",
+      "sha256_hash": "f7ac36e6e1c41374d4405e9a06a9a03eeccd4607fbcc1b8826abc74c3e38f5b2",
+      "page_count": 21,
+      "verification_status": "OFFICIAL_DOCUMENT"
+    },
+    {
+      "doc_id": "apta_s4_Republic-of-Korea-General-Conc",
+      "title": "General concessions",
+      "doc_type": "TARIFF_SCHEDULE",
+      "country_or_agreement": "APTA_PSA",
+      "source_url": "https://www.unescap.org/sites/default/files/Republic-of-Korea-General-Concessions.pdf",
+      "local_path": "C:\\Users\\ahuja\\Downloads\\TarrifIQ\\backend\\data\\agreements\\apta\\Republic-of-Korea-General-Concessions.pdf",
+      "published_at": null,
+      "retrieved_at": "2026-12-12 04:00:24.631114",
+      "sha256_hash": "254edf3987c3871c26e7d3f4560b5e7cd6ad676de4b0520fcbd3748c1a285729",
+      "page_count": 53,
+      "verification_status": "OFFICIAL_DOCUMENT"
+    }
+  ]
+}

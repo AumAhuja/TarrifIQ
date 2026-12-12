@@ -2,7 +2,7 @@
 
 from datetime import datetime
 from typing import Any, Dict, List, Optional
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, computed_field
 
 
 class CountryInfo(BaseModel):
@@ -170,19 +170,38 @@ class BOMComponentIn(BaseModel):
     supplier_name: Optional[str] = None
     supplier_country: Optional[str] = None
     country_of_origin: Optional[str] = None
+    origin_country_code: Optional[str] = None
     manufacturing_location: Optional[str] = None
     manufacturing_process: Optional[str] = None
     component_cost: Optional[float] = Field(None, ge=0)
+    unit_price: Optional[float] = Field(None, ge=0)
+    cost_basis: str = "UNKNOWN"
+    price_source: Optional[str] = None
+    price_retrieval_date: Optional[str] = None
+    price_verification_status: str = "UNVERIFIED"
     currency: str = "INR"
     quantity: float = Field(1.0, gt=0)
     unit: Optional[str] = "unit"
     component_mass: Optional[float] = Field(None, ge=0)
     mass_unit: Optional[str] = "g"
     material: Optional[str] = None
+    original_hs_code: Optional[str] = None
+    original_hs_version: Optional[str] = "HS_2022"
+    suggested_hs_code: Optional[str] = None
+    hs_confidence: Optional[float] = None
+    hs_classification_source: Optional[str] = None
+    hs_verification_status: str = "UNCLASSIFIED"
+    hs_human_confirmed: bool = False
+    hs_version: str = "HS_2022"
     origin_status: str = "UNKNOWN"
+    origin_evidence_type: Optional[str] = None
+    origin_verification_status: str = "UNKNOWN"
     evidence_reference: Optional[str] = None
     verification_status: str = "UNVERIFIED"
     datasheet_url: Optional[str] = None
+    original_values_json: Optional[Dict[str, Any]] = None
+    extra_attributes_json: Optional[Dict[str, Any]] = None
+    enrichment_provenance_json: Optional[Dict[str, Any]] = None
 
 
 class BOMCreateIn(BaseModel):
@@ -221,6 +240,45 @@ class BOMComponentOut(BOMComponentIn):
     id: int
     component_id: str
     bom_id: str
+    component_cost: Optional[float] = None
+    unit_price: Optional[float] = None
+    quantity: float = 1.0
+
+    @computed_field
+    @property
+    def effective_total_cost(self) -> Optional[float]:
+        basis = (self.cost_basis or "").upper()
+        if basis == "UNIT_X_QTY" and self.unit_price is not None:
+            return round(float(self.unit_price) * float(self.quantity or 1.0), 4)
+        if self.component_cost is not None:
+            return round(float(self.component_cost), 4)
+        if self.unit_price is not None:
+            return round(float(self.unit_price) * float(self.quantity or 1.0), 4)
+        return None
+
+    @computed_field
+    @property
+    def enrichment_status(self) -> str:
+        has_cost = self.effective_total_cost is not None
+        has_origin = (self.origin_status or "UNKNOWN").upper() in {"ORIGINATING", "NON_ORIGINATING"} and bool(
+            self.country_of_origin
+        )
+        has_supplier = bool(self.supplier_name or self.supplier_country)
+        has_hs = bool(self.hs_code)
+        has_process = bool(self.manufacturing_process)
+        is_price_verified = (self.price_verification_status or "").upper() in {"VERIFIED_INVOICE", "SUPPLIER_QUOTATION"}
+        is_origin_verified = (self.origin_verification_status or "").upper() in {"VERIFIED", "SUPPLIER_DECLARED"}
+        is_hs_confirmed = bool(self.hs_human_confirmed) or (self.hs_verification_status or "").upper() in {
+            "HUMAN_CONFIRMED",
+            "VERIFIED",
+        }
+        if has_cost and has_origin and has_supplier and has_hs and has_process and is_price_verified and is_origin_verified and is_hs_confirmed:
+            return "VERIFIED"
+        if has_cost and has_origin and has_supplier and has_hs and has_process:
+            return "COMPLETE"
+        if has_cost or has_origin or has_supplier or has_hs or has_process:
+            return "PARTIALLY_COMPLETE"
+        return "INSUFFICIENT_DATA"
 
     model_config = {"from_attributes": True}
 
@@ -242,9 +300,60 @@ class BOMOut(BaseModel):
     data_quality_tag: str = "PUBLIC_RESEARCH_DATA"
     is_sample: bool
     notes: Optional[str] = None
+    workflow_state: str = "NEEDS_USER_INPUT"
+    original_filename: Optional[str] = None
+    original_headers_json: Optional[List[str]] = None
+    column_mapping_json: Optional[Dict[str, Any]] = None
+    raw_upload_rows_json: Optional[List[Dict[str, Any]]] = None
+    extra_columns_json: Optional[List[str]] = None
+    validation_report_json: Optional[Dict[str, Any]] = None
+    user_enrichments_json: Optional[List[Dict[str, Any]]] = None
     created_at: datetime
     updated_at: Optional[datetime] = None
     components: List[BOMComponentOut] = Field(default_factory=list)
+
+    @computed_field
+    @property
+    def enrichment_status(self) -> str:
+        if not self.components:
+            return "INSUFFICIENT_DATA"
+        statuses = [c.enrichment_status for c in self.components]
+        has_val = bool(self.ex_works_price or self.fob_value or self.final_product_value or self.customs_value)
+        if has_val and all(s == "VERIFIED" for s in statuses):
+            return "VERIFIED"
+        if has_val and all(s in {"COMPLETE", "VERIFIED"} for s in statuses):
+            return "COMPLETE"
+        if all(s == "INSUFFICIENT_DATA" for s in statuses):
+            return "INSUFFICIENT_DATA"
+        return "PARTIALLY_COMPLETE"
+
+    @computed_field
+    @property
+    def validation_summary(self) -> Dict[str, Any]:
+        missing_unit_price = sum(1 for c in self.components if c.unit_price is None)
+        missing_total_cost = sum(1 for c in self.components if c.effective_total_cost is None)
+        missing_origin = sum(
+            1
+            for c in self.components
+            if (c.origin_status or "UNKNOWN").upper() == "UNKNOWN" or not c.country_of_origin
+        )
+        missing_supplier = sum(1 for c in self.components if not c.supplier_name and not c.supplier_country)
+        missing_hs = sum(1 for c in self.components if not c.hs_code)
+        unconfirmed_hs = sum(1 for c in self.components if c.hs_code and not c.hs_human_confirmed)
+        missing_process = sum(1 for c in self.components if not c.manufacturing_process)
+        missing_final_val = not bool(
+            self.ex_works_price or self.fob_value or self.final_product_value or self.customs_value
+        )
+        return {
+            "missing_unit_price": missing_unit_price,
+            "missing_total_cost": missing_total_cost,
+            "missing_origin": missing_origin,
+            "missing_supplier": missing_supplier,
+            "missing_hs_classification": missing_hs,
+            "unconfirmed_hs_classification": unconfirmed_hs,
+            "missing_manufacturing_process": missing_process,
+            "missing_final_valuation": missing_final_val,
+        }
 
     model_config = {"from_attributes": True}
 

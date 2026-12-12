@@ -19,8 +19,10 @@ export const ComplianceReport: React.FC = () => {
   const navigate = useNavigate()
   const initialId = searchParams.get('analysisId')
 
+  const requestedBomId = searchParams.get('bomId')
+
   const { data: analyses, reload: reloadAnalyses } = useAsync(() => api.listAnalyses(), [])
-  const { data: boms } = useAsync(() => api.listBoms(), [])
+  const { data: boms } = useAsync(() => api.listBoms(undefined, true), [])
   const { data: corridors } = useAsync(() => api.listCorridors(), [])
 
   const [selectedId, setSelectedId] = useState<string>(initialId || '')
@@ -28,8 +30,8 @@ export const ComplianceReport: React.FC = () => {
 
   const [exportingCountry, setExportingCountry] = useState('IN')
   const [importingCountry, setImportingCountry] = useState('GB')
-  const [hsCode, setHsCode] = useState('850760')
-  const [selectedBomId, setSelectedBomId] = useState('')
+  const [hsCode, setHsCode] = useState('')
+  const [selectedBomId, setSelectedBomId] = useState(requestedBomId || '')
   const [rvcMethod, setRvcMethod] = useState('')
   const [assessmentDate, setAssessmentDate] = useState(() => new Date().toISOString().slice(0, 10))
   const [running, setRunning] = useState(false)
@@ -42,15 +44,14 @@ export const ComplianceReport: React.FC = () => {
   )
 
   useEffect(() => {
-    if (boms && boms.length > 0 && !selectedBomId) {
-      const costedEv =
-        boms.find((b) => b.hs_code === '850760' && b.components.some((c) => c.component_cost !== null && c.component_cost !== undefined)) ||
-        boms.find((b) => b.components.some((c) => c.component_cost !== null && c.component_cost !== undefined)) ||
-        boms.find((b) => b.hs_code === '850760') ||
-        boms[0]
-      setSelectedBomId(costedEv.bom_id)
+    if (requestedBomId && boms && boms.length > 0) {
+      const target = boms.find((b) => b.bom_id === requestedBomId)
+      if (target) {
+        setSelectedBomId(target.bom_id)
+        if (!hsCode) setHsCode(target.hs_code)
+      }
     }
-  }, [boms, selectedBomId])
+  }, [boms, requestedBomId])
 
   useEffect(() => {
     if (initialId) {

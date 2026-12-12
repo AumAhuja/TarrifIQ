@@ -39,8 +39,34 @@ const STYLE_MAP: Record<string, string> = {
   SOURCE_ERROR: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
   FAILED: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
 
+  // BOM enrichment & validation workflow states
+  PENDING_UPLOAD: 'bg-slate-600/25 text-slate-300 border-slate-500/40',
+  ANALYZING: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30',
+  NEEDS_USER_INPUT: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+  VALIDATION_FAILED: 'bg-rose-500/20 text-rose-200 border-rose-500/40',
+  READY_FOR_COMPLIANCE: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35',
+  EVALUATED: 'bg-teal-500/15 text-teal-300 border-teal-500/30',
+
+  // Cell validation statuses
+  GREEN: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35',
+  VALID: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35',
+  RED: 'bg-rose-500/15 text-rose-300 border-rose-500/35',
+  MISSING_REQUIRED: 'bg-rose-500/15 text-rose-300 border-rose-500/35',
+  INVALID: 'bg-rose-500/20 text-rose-200 border-rose-500/45',
+  YELLOW: 'bg-amber-500/15 text-amber-300 border-amber-500/35',
+  OPTIONAL_MISSING: 'bg-amber-500/15 text-amber-300 border-amber-500/35',
+  VERIFIED: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35',
+  COMPLETE: 'bg-teal-500/15 text-teal-300 border-teal-500/30',
+  PARTIALLY_COMPLETE: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+  USER_PROVIDED: 'bg-blue-500/15 text-blue-300 border-blue-500/30',
+  SUPPLIER_VERIFIED: 'bg-teal-500/15 text-teal-300 border-teal-500/30',
+  OFFICIAL_SOURCE: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30',
+  AI_EXTRACTED: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+
   // BOM origin statuses
   ORIGINATING: 'bg-teal-500/15 text-teal-300 border-teal-500/30',
+  DECLARED: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30',
+  DECLARED_TEST: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
   NON_ORIGINATING: 'bg-slate-600/25 text-slate-300 border-slate-500/40',
   UNKNOWN: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
   PASS: 'bg-teal-500/15 text-teal-300 border-teal-500/30',

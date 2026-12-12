@@ -108,7 +108,43 @@ ALIASES: Dict[str, str] = {
     "ARE": "AE",
     "UAE": "AE",
     "UNITED ARAB EMIRATES": "AE",
+    "FR": "FR",
+    "FRA": "FR",
+    "FRANCE": "FR",
+    "CA": "CA",
+    "CAN": "CA",
+    "CANADA": "CA",
+    "MX": "MX",
+    "MEX": "MX",
+    "MEXICO": "MX",
+    "IT": "IT",
+    "ITA": "IT",
+    "ITALY": "IT",
+    "ES": "ES",
+    "ESP": "ES",
+    "SPAIN": "ES",
+    "NL": "NL",
+    "NLD": "NL",
+    "NETHERLANDS": "NL",
+    "MY": "MY",
+    "MYS": "MY",
+    "MALAYSIA": "MY",
+    "TH": "TH",
+    "THA": "TH",
+    "THAILAND": "TH",
+    "ID": "ID",
+    "IDN": "ID",
+    "INDONESIA": "ID",
+    "PH": "PH",
+    "PHL": "PH",
+    "PHILIPPINES": "PH",
+    "CH": "CH",
+    "CHE": "CH",
+    "SWITZERLAND": "CH",
 }
+
+
+_COUNTRY_PLACEHOLDERS = {"", "UNKNOWN", "N/A", "NA", "NONE", "NULL", "TBD", "MISSING", "-", "--", "?"}
 
 
 def normalize_country_code(value: Optional[str]) -> Optional[str]:
@@ -116,6 +152,8 @@ def normalize_country_code(value: Optional[str]) -> Optional[str]:
     if not value:
         return None
     cleaned = value.strip().upper()
+    if cleaned in _COUNTRY_PLACEHOLDERS:
+        return None
     if cleaned in ALIASES:
         return ALIASES[cleaned]
     if len(cleaned) == 2 and cleaned.isalpha():

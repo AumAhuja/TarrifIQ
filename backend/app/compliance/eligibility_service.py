@@ -15,6 +15,7 @@ from app.database.repositories import (
 )
 from app.normalization.country_mapper import get_country_name, normalize_country_code
 from app.normalization.hs_normalizer import normalize_hs_code
+from app.services.bom_validation_engine import validate_bom_against_context
 from app.services.currency_service import convert_amount, get_latest_usd_rates
 
 
@@ -82,36 +83,67 @@ def run_compliance_analysis(
         currency_norm_info["rate_date"] = fx_date
         currency_norm_info["source"] = fx_source
         for c in bom_obj.components:
-            comp_cost = c.component_cost
+            qty = float(c.quantity or 1.0)
+            unit_p = c.unit_price
+            basis = (getattr(c, "cost_basis", None) or "UNKNOWN").upper()
+            if basis == "UNIT_X_QTY" and unit_p is not None:
+                comp_cost = round(float(unit_p) * qty, 4)
+            elif c.component_cost is not None:
+                comp_cost = float(c.component_cost)
+                basis = "LINE_ITEM_TOTAL"
+            elif unit_p is not None:
+                comp_cost = round(float(unit_p) * qty, 4)
+                basis = "UNIT_X_QTY"
+            else:
+                comp_cost = None
+
             comp_curr = (c.currency or target_currency).upper()
-            if comp_cost is not None and comp_curr != target_currency:
-                converted = convert_amount(db, comp_cost, comp_curr, target_currency)
-                if converted is not None:
-                    currency_norm_info["conversions_applied"].append(
-                        {
-                            "component_name": c.component_name,
-                            "original": f"{comp_cost} {comp_curr}",
-                            "converted": f"{converted} {target_currency}",
-                        }
-                    )
-                    comp_cost = converted
-                    comp_curr = target_currency
+            if comp_curr != target_currency:
+                if comp_cost is not None:
+                    converted = convert_amount(db, comp_cost, comp_curr, target_currency)
+                    if converted is not None:
+                        currency_norm_info["conversions_applied"].append(
+                            {
+                                "component_name": c.component_name,
+                                "original": f"{comp_cost} {comp_curr}",
+                                "converted": f"{converted} {target_currency}",
+                            }
+                        )
+                        comp_cost = converted
+                        if unit_p is not None:
+                            unit_p = round(converted / qty, 6)
+                        comp_curr = target_currency
+                elif unit_p is not None:
+                    converted_unit = convert_amount(db, unit_p, comp_curr, target_currency)
+                    if converted_unit is not None:
+                        unit_p = converted_unit
+                        comp_cost = round(unit_p * qty, 4)
+                        comp_curr = target_currency
+            coo_iso = normalize_country_code(getattr(c, "origin_country_code", None) or c.country_of_origin)
             normalized_components.append(
                 {
                     "component_id": c.component_id,
                     "component_name": c.component_name,
                     "hs_code": c.hs_code,
                     "supplier_country": c.supplier_country,
-                    "country_of_origin": c.country_of_origin,
+                    "country_of_origin": coo_iso or c.country_of_origin,
+                    "declared_country_name": c.country_of_origin,
+                    "origin_country_code": coo_iso,
                     "component_cost": comp_cost,
+                    "unit_price": unit_p,
+                    "cost_basis": basis,
                     "currency": comp_curr,
-                    "quantity": c.quantity,
+                    "quantity": qty,
                     "unit": c.unit,
                     "component_mass": c.component_mass,
                     "mass_unit": c.mass_unit,
                     "manufacturing_process": c.manufacturing_process,
                     "origin_status": c.origin_status,
+                    "declared_origin_status": c.origin_status,
                     "evidence_reference": c.evidence_reference,
+                    "price_verification_status": getattr(c, "price_verification_status", "UNVERIFIED"),
+                    "origin_verification_status": getattr(c, "origin_verification_status", "UNKNOWN"),
+                    "hs_human_confirmed": bool(getattr(c, "hs_human_confirmed", False)),
                 }
             )
 
@@ -332,6 +364,17 @@ def run_compliance_analysis(
         )
         return saved.__dict__
 
+    # Resolve DECLARED / DECLARED_TEST origins against the agreement parties without mutating stored BOM values
+    originating_parties = set(selected_agreement.parties or []) or {exp}
+    for nc in bom_dict["components"]:
+        raw_st = (nc.get("origin_status") or "UNKNOWN").upper()
+        if raw_st in {"DECLARED", "DECLARED_TEST"}:
+            coo_code = nc.get("origin_country_code") or normalize_country_code(nc.get("country_of_origin"))
+            if coo_code:
+                nc["origin_status"] = "ORIGINATING" if coo_code in originating_parties else "NON_ORIGINATING"
+            else:
+                nc["origin_status"] = "UNKNOWN"
+
     eval_res = evaluate_origin_rule(
         rule=rule_dict,
         bom=bom_dict,
@@ -341,6 +384,40 @@ def run_compliance_analysis(
 
     outcome = eval_res["outcome"]
     explanation = eval_res["explanation"]
+
+    # Strict validation gate: incomplete/invalid mandatory fields cannot yield ELIGIBLE or NOT_ELIGIBLE
+    if bom_obj:
+        val_report = validate_bom_against_context(
+            db,
+            bom_obj,
+            exporting_country=exp,
+            importing_country=imp,
+            hs_code=hs_norm.digits,
+            agreement_id=selected_agreement.agreement_id,
+            rvc_method_override=rvc_method_override,
+        )
+        bom_obj.validation_report_json = val_report
+        if val_report["workflow_state"] in {"NEEDS_USER_INPUT", "VALIDATION_FAILED"} and rule.verification_status != "CANNOT_PARSE_MANUAL_REVIEW":
+            outcome = "INSUFFICIENT_DATA"
+            red_msgs: List[str] = []
+            hv = val_report.get("header_valuation") or {}
+            if hv.get("color") == "RED" and hv.get("explanation"):
+                red_msgs.append(hv["explanation"])
+            for cr in val_report.get("components", []):
+                for cell in (cr.get("cells") or {}).values():
+                    if cell.get("color") == "RED":
+                        red_msgs.append(f"{cr.get('component_name')}: {cell.get('field')} — {cell.get('explanation')}")
+            merged_missing = list(dict.fromkeys([*(eval_res.get("missing_information") or []), *red_msgs]))
+            eval_res["missing_information"] = merged_missing
+            explanation = (
+                f"BOM validation gate blocked compliance clearance ({val_report['workflow_state']}): "
+                "complete or fix missing/invalid required fields before evaluation."
+            )
+            bom_obj.workflow_state = val_report["workflow_state"]
+        elif outcome == "INSUFFICIENT_DATA":
+            bom_obj.workflow_state = "NEEDS_USER_INPUT"
+        else:
+            bom_obj.workflow_state = "EVALUATED"
 
     if selected_agreement.status != "IN_FORCE":
         outcome = "REQUIRES_HUMAN_REVIEW"

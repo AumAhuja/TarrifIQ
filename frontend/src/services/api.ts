@@ -1,6 +1,8 @@
 import type {
   Agreement,
   BOM,
+  BOMRequirementProfile,
+  BOMValidationReport,
   CatalogComponent,
   ComplianceAnalysis,
   CorridorStatus,
@@ -101,11 +103,75 @@ export const api = {
     return request<OriginRule[]>(`/agreements/${agreementId}/rules?${qs.toString()}`)
   },
 
-  listBoms: (search?: string) => {
+  listBoms: (search?: string, userOnly = false) => {
     const qs = new URLSearchParams()
     if (search) qs.set('search', search)
+    if (userOnly) qs.set('user_only', 'true')
     return request<BOM[]>(`/bom?${qs.toString()}`)
   },
+
+  getBom: (bomId: string) => request<BOM>(`/bom/${bomId}`),
+
+  getBomRequirements: (payload: {
+    exporting_country: string
+    importing_country: string
+    hs_code: string
+    agreement_id?: string
+    rvc_method_override?: string
+  }) =>
+    request<BOMRequirementProfile>('/bom/requirements', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  validateBom: (
+    bomId: string,
+    params: {
+      exporting_country: string
+      importing_country: string
+      hs_code?: string
+      agreement_id?: string
+      rvc_method_override?: string
+    }
+  ) => {
+    const qs = new URLSearchParams()
+    qs.set('exporting_country', params.exporting_country)
+    qs.set('importing_country', params.importing_country)
+    if (params.hs_code) qs.set('hs_code', params.hs_code)
+    if (params.agreement_id) qs.set('agreement_id', params.agreement_id)
+    if (params.rvc_method_override) qs.set('rvc_method_override', params.rvc_method_override)
+    return request<{ bom: BOM; validation_report: BOMValidationReport }>(`/bom/${bomId}/validate?${qs.toString()}`)
+  },
+
+  confirmBomMapping: (
+    bomId: string,
+    payload: {
+      column_mapping: Record<string, string>
+      exporting_country: string
+      importing_country: string
+      hs_code?: string
+      agreement_id?: string
+      rvc_method_override?: string
+    }
+  ) =>
+    request<{ bom: BOM; validation_report: BOMValidationReport }>(`/bom/${bomId}/confirm-mapping`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  revalidateBom: (
+    bomId: string,
+    payload: Partial<BOM> & {
+      exporting_country: string
+      importing_country: string
+      agreement_id?: string
+      rvc_method_override?: string
+    }
+  ) =>
+    request<{ bom: BOM; validation_report: BOMValidationReport }>(`/bom/${bomId}/revalidate`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
 
   searchCatalogComponents: (q?: string, limit = 30) => {
     const qs = new URLSearchParams()
@@ -135,6 +201,16 @@ export const api = {
     request<BOM>('/bom/upload', {
       method: 'POST',
       body: formData,
+    }),
+
+  enrichBom: (bomId: string) =>
+    request<{ stats: Record<string, any>; bom: BOM }>(`/bom/${bomId}/enrich`, {
+      method: 'POST',
+    }),
+
+  duplicateAsIllustrative: (bomId: string) =>
+    request<BOM>(`/bom/${bomId}/duplicate-illustrative`, {
+      method: 'POST',
     }),
 
   listCorridors: () => request<CorridorStatus[]>('/compliance/corridors'),

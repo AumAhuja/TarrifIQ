@@ -1,0 +1,79 @@
+[
+  {
+    "gap_id": "GAP-01",
+    "category": "HS Classification & Identity",
+    "severity": "HIGH",
+    "tradelens_state": "hs_versions (2 rows) & hs_correlations (171 rows) exist in DB but compliance/eligibility engine does not traverse them; TariffRate and OriginRule match raw HS prefix strings without versioned Concept URIs.",
+    "recommended_fix": "Model versioned SKOS HSConcept instances (hs2022:850760) linked by skos:exactMatch / correlatesTo with cardinality (1:1, 1:N, N:1)."
+  },
+  {
+    "gap_id": "GAP-02",
+    "category": "Origin vs Origin Qualification",
+    "severity": "CRITICAL",
+    "tradelens_state": "bom_components conflates country_of_origin, origin_country_code, manufacturer_country, and boolean-like origin_status (ORIGINATING/NON_ORIGINATING/DECLARED/UNKNOWN) without linking the origin status to the specific FTA agreement under which it qualifies.",
+    "recommended_fix": "Separate PhysicalCountryOfOrigin (non-preferential / declared) from AgreementSpecificOriginQualification (context-dependent under FTA X, cumulation Y, rule Z)."
+  },
+  {
+    "gap_id": "GAP-03",
+    "category": "Supplier & Legal Entity Disconnection",
+    "severity": "HIGH",
+    "tradelens_state": "SQL suppliers table (92 normalized rows) is unconnected by FK to bom_components; Neo4j graph_builder creates 164 duplicate Supplier nodes keyed per component rather than deduplicating legal organizations.",
+    "recommended_fix": "Introduce LegalOrganization entity deduplicated by tax/LEI/name, linked via SupplierRole and ManufacturerRole (IOF SCO role pattern)."
+  },
+  {
+    "gap_id": "GAP-04",
+    "category": "ManufacturingProcess Table Empty vs Graph",
+    "severity": "MEDIUM",
+    "tradelens_state": "SQL manufacturing_processes has 0 rows while graph_builder fabricates 34 ManufacturingProcess nodes from freetext bom_components.manufacturing_process strings.",
+    "recommended_fix": "Normalize process vocabularies aligned to IOF ManufacturingProcess and link OriginRule.specific_manufacturing_process directly to structured ProcessType individuals."
+  },
+  {
+    "gap_id": "GAP-05",
+    "category": "Composite Rule AST & Legal Clauses",
+    "severity": "HIGH",
+    "tradelens_state": "origin_rules stores composite OR/AND rules as flat columns + prose text (exceptions_and_tolerances); 281 of 287 rules are unverified/unparsed; LegalClause graph label is missing despite requirements.",
+    "recommended_fix": "Model LegalClause entities (article, annex, page, SHA-256) and composite OriginRule expression trees (AndRule, OrRule, AlternativeCriterion, ExceptionClause)."
+  },
+  {
+    "gap_id": "GAP-06",
+    "category": "Graph Coverage & Dangling Edges",
+    "severity": "CRITICAL",
+    "tradelens_state": "graph_fallback.json holds only 57/287 OriginRules and 617/11,583 TariffRates; 9 ComplianceAssessment-[APPLIES_RULE]->? edges point to nonexistent nodes; Country has 18 nodes instead of 4 canonical + partner codes; Neo4j runs offline and lacks CREATE CONSTRAINT/INDEX.",
+    "recommended_fix": "Enforce URI/node_id uniqueness constraints in Neo4j, normalize ISO-3166-1 alpha-2 Country nodes, and sync full SQL entities incrementally."
+  },
+  {
+    "gap_id": "GAP-07",
+    "category": "RegulatoryMeasures & ExportControls Isolation",
+    "severity": "HIGH",
+    "tradelens_state": "export_control_items (10,384) and regulatory_requirements (43) sit in isolated SQL tables with zero Neo4j nodes/edges and zero linkage to eligibility_service.",
+    "recommended_fix": "Promote RegulatoryMeasure and ExportControlClassification (ECCN/Schedule B) into first-class ontology classes connected to HSCode, Jurisdiction (GB vs XI vs US), and Product."
+  },
+  {
+    "gap_id": "GAP-08",
+    "category": "China & India Tariff Coverage Asymmetry",
+    "severity": "CRITICAL",
+    "tradelens_state": "TariffRecords: US=11,418, GB+XI=159, IN=1, CN=0 due to CBIC SSL verification error, GACC portal timeout/CAPTCHA, and China MOF 502/SSL errors.",
+    "recommended_fix": "Model explicit DataAvailabilityStatus & AcquisitionAttempt records via PROV-O so IN/CN gaps surface explicitly without blocking other ontology layers."
+  },
+  {
+    "gap_id": "GAP-09",
+    "category": "Publication Date vs Legal Effective Date & Validity",
+    "severity": "MEDIUM",
+    "tradelens_state": "legal_documents often has published_at=NULL (31/32 rows); TariffCommitment lacks per-row year-by-year staging schedule entities beyond a scalar preferential_rate.",
+    "recommended_fix": "Model TemporalValidityInterval (validFrom, validThrough) separately from prov:generatedAtTime (retrieved_at) and dcterms:issued (published_at)."
+  },
+  {
+    "gap_id": "GAP-10",
+    "category": "Missing Logistics, Shipment & Incoterm Model",
+    "severity": "MEDIUM",
+    "tradelens_state": "BOM valuation fields mix ex_works_price, fob_value, customs_value without formal Incoterm or transport leg (direct consignment / non-manipulation rule in FTAs).",
+    "recommended_fix": "Map to UN/CEFACT TradeDeliveryTerms (Incoterms 2020) and future PMD-LOG Consignment for direct-transport rule validation."
+  },
+  {
+    "gap_id": "GAP-11",
+    "category": "APTA Complete Party & Cumulation Representation",
+    "severity": "HIGH",
+    "tradelens_state": "agreements.parties for APTA_PSA only stores ['CN','IN'] instead of all 7 participating states (BD, CN, IN, KR, LA, MN, LK), breaking regional cumulation checks.",
+    "recommended_fix": "Model full TreatyParticipation relationships with accession effective dates for all agreement signatories, filtering queries to the 4 TradeLens corridors when evaluating trade routes."
+  }
+]

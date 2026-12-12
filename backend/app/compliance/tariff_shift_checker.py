@@ -83,13 +83,30 @@ def check_tariff_shift(
 
         shifted = not same_level
         if not shifted:
-            cost = float(comp.get("component_cost") or 0.0)
+            raw_total = comp.get("component_cost")
+            unit_p = comp.get("unit_price")
+            qty = float(comp.get("quantity") or 1.0)
+            basis = (comp.get("cost_basis") or "UNKNOWN").upper()
+            if basis == "UNIT_X_QTY" and unit_p is not None:
+                resolved_cost: Optional[float] = round(float(unit_p) * qty, 4)
+            elif raw_total is not None:
+                resolved_cost = float(raw_total)
+            elif unit_p is not None:
+                resolved_cost = round(float(unit_p) * qty, 4)
+            else:
+                resolved_cost = None
+
+            if de_minimis_pct is not None and resolved_cost is None:
+                missing.append(
+                    f"Cost missing for non-shifting component '{name}' required to evaluate {de_minimis_pct}% de minimis tolerance."
+                )
+            cost = resolved_cost or 0.0
             non_shifting_value += cost
             detail = (
                 f"Non-originating '{name}' (HS {comp_hs}) shares {level} classification with final product "
                 f"(HS {final_hs_code}); tariff shift {level} NOT satisfied."
             )
-            failing_components.append({"component_name": name, "hs_code": comp_hs, "cost": cost, "detail": detail})
+            failing_components.append({"component_name": name, "hs_code": comp_hs, "cost": resolved_cost, "detail": detail})
             component_checks.append(
                 {
                     "component_name": name,
