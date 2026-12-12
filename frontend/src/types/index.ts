@@ -324,3 +324,36 @@ export interface DashboardSummary {
   recent_changes: TariffChangeLog[]
   recent_compliance_results: ComplianceAnalysis[]
 }
+
+export interface DatasetRegistryEntry {
+  dataset_id: string
+  dataset_name: string
+  domain: string
+  country: string
+  jurisdiction?: string | null
+  official_authority: string
+  source_url: string
+  download_url?: string | null
+  format: string
+  licence?: string | null
+  auth_requirement: string
+  retrieval_method: string
+  version?: string | null
+  publication_date?: string | null
+  effective_date?: string | null
+  retrieved_at?: string | null
+  last_successful_at?: string | null
+  content_hash?: string | null
+  acquisition_status: string
+  ingestion_status: string
+  validation_status: string
+  records_extracted: number
+  records_imported: number
+  records_rejected: number
+  duplicates_skipped: number
+  local_path?: string | null
+  error_details?: string | null
+  refresh_frequency_hours: number
+  next_refresh_at?: string | null
+  validation_report_json: Record<string, any>
+}

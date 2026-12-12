@@ -123,7 +123,7 @@ def extract_psr_from_annex3a_pdf(
     rules: List[Dict[str, Any]] = []
     seen_keys = set()
 
-    hs_pattern = re.compile(r"\b(\d{4}(?:\.\d{2})?)\b")
+    hs_pattern = re.compile(r"(?:Chapter\s+)?(\d{2}(?:\d{2}(?:\.?\d{2})?)?)", re.I)
 
     for page in extracted.pages:
         for table in page.tables:
@@ -131,13 +131,17 @@ def extract_psr_from_annex3a_pdf(
                 if len(row) < 2:
                     continue
                 joined_head = row[0].strip()
+                if not joined_head or "column 1" in joined_head.lower() or "chapter/" in joined_head.lower():
+                    continue
                 match = hs_pattern.search(joined_head)
                 if not match:
                     continue
                 hs_prefix = match.group(1).replace(".", "")
+                if len(hs_prefix) not in {2, 4, 6}:
+                    continue
                 desc = row[1].strip() if len(row) >= 3 else ""
                 rule_text = row[-1].strip() if len(row) >= 2 else ""
-                if not rule_text or rule_text.lower() in {"product-specific rule", "origin rule", "psr"}:
+                if not rule_text or rule_text.lower() in {"product-specific rule", "product specific rule of origin", "origin rule", "psr", "(column 3)"}:
                     continue
 
                 dedup_key = (hs_prefix, rule_text[:80])
@@ -158,7 +162,7 @@ def extract_psr_from_annex3a_pdf(
                         "article_reference": "Chapter 3 (Rules of Origin)",
                         "annex_reference": "Annex 3A (Product-Specific Rules of Origin)",
                         "page_number": page.page_number,
-                        "clause_reference": f"HS {match.group(1)}",
+                        "clause_reference": joined_head[:80],
                         **parsed,
                     }
                 )

@@ -1,12 +1,13 @@
 """Scheduled and manual source refresh service powered by APScheduler."""
 
+from datetime import datetime, timezone
 import logging
 from typing import Any, Dict, Optional
 from apscheduler.schedulers.background import BackgroundScheduler
 from sqlalchemy.orm import Session
 
 from app.config.settings import get_settings
-from app.database.models import DataSource, utc_now
+from app.database.models import DataSource, DatasetRegistry, SourceRetrievalLog, utc_now
 from app.database.session import SessionLocal
 from app.services.tariff_service import COLLECTORS, SOURCE_ID_TO_COUNTRY, refresh_tariff_for_route
 
@@ -60,14 +61,16 @@ def refresh_single_source(db: Session, source_id: str, hs_code: str = "850760") 
 
 
 def scheduled_source_check() -> None:
+    """Periodic APScheduler job checking due sources, logging runs, and refreshing stale datasets incrementally."""
     db = SessionLocal()
     try:
         for source_id, collector in COLLECTORS.items():
+            started = utc_now()
             try:
                 hc = collector.health_check()
                 src = db.query(DataSource).filter(DataSource.source_id == collector.source_id).first()
                 if src:
-                    src.last_attempted_at = utc_now()
+                    src.last_attempted_at = started
                     if hc.get("reachable"):
                         src.last_successful_at = utc_now()
                         src.status = "CURRENT"
@@ -75,9 +78,35 @@ def scheduled_source_check() -> None:
                     else:
                         src.status = hc.get("status", "FAILED")
                         src.error_details = hc.get("error")
+                    db.add(
+                        SourceRetrievalLog(
+                            source_id=src.source_id,
+                            attempted_at=started,
+                            completed_at=utc_now(),
+                            status=src.status,
+                            extraction_method=src.collection_method,
+                            records_fetched=0,
+                            changes_detected=0,
+                            error_message=src.error_details,
+                        )
+                    )
                     db.commit()
             except Exception as exc:
                 logger.warning("Scheduled health check failed for %s: %s", source_id, exc)
+
+        # Conditional ETag / Last-Modified availability check for due DatasetRegistry entries
+        from app.services.acquisition_manager import TradeLensDataAcquisitionManager
+
+        mgr = TradeLensDataAcquisitionManager()
+        mgr.ensure_registry_initialized(db)
+        now = datetime.now(timezone.utc)
+        due = db.query(DatasetRegistry).all()
+        for ds in due:
+            if ds.next_refresh_at is None or ds.next_refresh_at.replace(tzinfo=timezone.utc) <= now:
+                try:
+                    mgr.check_source(db, ds.dataset_id)
+                except Exception as exc:
+                    logger.warning("Dataset availability check failed for %s: %s", ds.dataset_id, exc)
     finally:
         db.close()
 

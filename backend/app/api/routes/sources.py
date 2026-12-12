@@ -7,14 +7,15 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from sqlalchemy.orm import Session
 
 from app.config.settings import DATA_DIR
-from app.database.models import DataSource
+from app.database.models import DataSource, DatasetRegistry
 from app.database.repositories import list_data_sources, upsert_tariff_record
-from app.database.schemas import DataSourceOut
+from app.database.schemas import DataSourceOut, DatasetRegistryOut
 from app.database.session import get_db
 from app.extractors.excel_extractor import extract_tabular_file
 from app.knowledge_graph.graph_builder import rebuild_knowledge_graph
 from app.normalization.country_mapper import normalize_country_code
 from app.normalization.tariff_normalizer import normalize_tariff_record
+from app.services.acquisition_manager import TradeLensDataAcquisitionManager
 from app.services.update_service import refresh_single_source
 
 router = APIRouter(prefix="/sources", tags=["Data Sources"])
@@ -108,4 +109,53 @@ async def api_import_official_document(
         "country": iso2,
         "file_saved": str(dest_path),
         "records_imported": imported_count,
+    }
+
+
+@router.get("/datasets", response_model=List[DatasetRegistryOut])
+def api_list_datasets(db: Session = Depends(get_db)):
+    mgr = TradeLensDataAcquisitionManager()
+    return mgr.ensure_registry_initialized(db)
+
+
+@router.post("/datasets/{dataset_id}/check")
+def api_check_dataset(dataset_id: str, db: Session = Depends(get_db)):
+    try:
+        return TradeLensDataAcquisitionManager().check_source(db, dataset_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@router.post("/datasets/{dataset_id}/fetch")
+def api_fetch_dataset(dataset_id: str, db: Session = Depends(get_db)):
+    try:
+        res = TradeLensDataAcquisitionManager().run_dataset(db, dataset_id)
+        rebuild_knowledge_graph(db)
+        return res
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@router.post("/datasets/{dataset_id}/validate")
+def api_validate_dataset(dataset_id: str, db: Session = Depends(get_db)):
+    try:
+        return TradeLensDataAcquisitionManager().validate_dataset(db, dataset_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@router.get("/datasets/{dataset_id}/file")
+def api_dataset_file_info(dataset_id: str, db: Session = Depends(get_db)):
+    ds = db.query(DatasetRegistry).filter(DatasetRegistry.dataset_id == dataset_id).first()
+    if not ds:
+        raise HTTPException(status_code=404, detail=f"Dataset '{dataset_id}' not found.")
+    p = Path(ds.local_path) if ds.local_path else None
+    exists = bool(p and p.exists())
+    return {
+        "dataset_id": ds.dataset_id,
+        "local_path": ds.local_path,
+        "exists": exists,
+        "size_bytes": p.stat().st_size if exists and p.is_file() else None,
+        "content_hash": ds.content_hash,
+        "validation_report": ds.validation_report_json,
     }

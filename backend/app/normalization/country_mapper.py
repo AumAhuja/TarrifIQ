@@ -75,6 +75,8 @@ ALIASES: Dict[str, str] = {
     "UNITED KINGDOM": "GB",
     "GREAT BRITAIN": "GB",
     "BRITAIN": "GB",
+    "XI": "GB",
+    "NORTHERN IRELAND": "GB",
     "US": "US",
     "USA": "US",
     "UNITED STATES": "US",
@@ -119,6 +121,18 @@ def normalize_country_code(value: Optional[str]) -> Optional[str]:
     if len(cleaned) == 2 and cleaned.isalpha():
         return cleaned
     return cleaned
+
+
+def normalize_jurisdiction(country_or_jurisdiction: Optional[str]) -> Optional[str]:
+    """Distinguish UK jurisdictions ('GB' Great Britain vs 'XI' Northern Ireland) while keeping ISO-2."""
+    if not country_or_jurisdiction:
+        return None
+    cleaned = country_or_jurisdiction.strip().upper()
+    if cleaned in {"XI", "NORTHERN IRELAND", "UK(XI)"}:
+        return "XI"
+    if cleaned in {"GB", "UK", "GREAT BRITAIN", "UNITED KINGDOM"}:
+        return "GB"
+    return normalize_country_code(cleaned) or cleaned
 
 
 def get_country_name(code: Optional[str]) -> str:

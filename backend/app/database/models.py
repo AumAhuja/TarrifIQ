@@ -63,11 +63,13 @@ class HSClassification(Base):
     hs_code = Column(String(16), nullable=False, index=True)
     hs_version = Column(String(32), ForeignKey("hs_versions.version_code"), nullable=False, default="HS_2022")
     level = Column(String(24), nullable=False)  # CHAPTER | HEADING | SUBHEADING | NATIONAL
+    section = Column(String(16), nullable=True)
     parent_code = Column(String(16), nullable=True)
     country_code = Column(String(8), nullable=True)  # NULL for international 2/4/6-digit WCO HS
     description = Column(Text, nullable=False)
     chapter_notes = Column(Text, nullable=True)
     source_url = Column(Text, nullable=True)
+    data_quality_tag = Column(String(48), nullable=False, default="VERIFIED_REAL_DATA")
 
 
 class Product(Base):
@@ -143,6 +145,7 @@ class TariffRecord(Base):
     id = Column(Integer, primary_key=True, autoincrement=True)
     record_id = Column(String(64), unique=True, nullable=False, default=new_uuid, index=True)
     importing_country = Column(String(8), nullable=False, index=True)
+    jurisdiction = Column(String(16), nullable=True, index=True)  # GB | XI | national
     exporting_country = Column(String(8), nullable=True, index=True)
     country_of_origin = Column(String(8), nullable=True, index=True)
 
@@ -167,6 +170,9 @@ class TariffRecord(Base):
     additional_duties_or_measures = Column(JSON, nullable=False, default=list)
 
     agreement_id = Column(String(64), nullable=True, index=True)
+    trade_program = Column(String(128), nullable=True)
+    exemption_code = Column(String(128), nullable=True)
+    additional_code = Column(String(64), nullable=True)
     published_at = Column(String(32), nullable=True)
     effective_from = Column(String(32), nullable=True)
     effective_to = Column(String(32), nullable=True)
@@ -183,6 +189,7 @@ class TariffRecord(Base):
 
     content_hash = Column(String(64), nullable=False, index=True)
     is_current = Column(Boolean, nullable=False, default=True, index=True)
+    data_quality_tag = Column(String(48), nullable=False, default="VERIFIED_REAL_DATA")
     notes = Column(Text, nullable=True)
 
     __table_args__ = (
@@ -411,6 +418,7 @@ class BOM(Base):
     currency = Column(String(8), nullable=False, default="INR")
     source_dataset = Column(String(128), nullable=True)
     verification_status = Column(String(48), nullable=False, default="ILLUSTRATIVE_DEMO")
+    data_quality_tag = Column(String(48), nullable=False, default="PUBLIC_RESEARCH_DATA")
     is_sample = Column(Boolean, nullable=False, default=False)
     notes = Column(Text, nullable=True)
     created_at = Column(DateTime(timezone=True), nullable=False, default=utc_now)
@@ -445,6 +453,7 @@ class BOMComponent(Base):
     unit = Column(String(32), nullable=True, default="unit")
     component_mass = Column(Float, nullable=True)
     mass_unit = Column(String(16), nullable=True, default="g")
+    material = Column(String(128), nullable=True)
 
     origin_status = Column(String(24), nullable=False, default="UNKNOWN")  # ORIGINATING | NON_ORIGINATING | UNKNOWN
     evidence_reference = Column(Text, nullable=True)  # evidence_source
@@ -544,3 +553,108 @@ class OriginCertificate(Base):
     source_or_file_ref = Column(Text, nullable=True)
     notes = Column(Text, nullable=True)
     created_at = Column(DateTime(timezone=True), nullable=False, default=utc_now)
+
+
+class HSCorrelation(Base):
+    """24. WCO HS revision correlations (HS 2022 <-> HS 2028) preserving 1:1, 1:many, many:1 mappings."""
+
+    __tablename__ = "hs_correlations"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    source_version = Column(String(32), nullable=False, default="HS_2022")
+    target_version = Column(String(32), nullable=False, default="HS_2028")
+    source_code = Column(String(16), nullable=False, index=True)
+    target_code = Column(String(16), nullable=False, index=True)
+    mapping_type = Column(String(24), nullable=False, default="ONE_TO_ONE")  # ONE_TO_ONE | ONE_TO_MANY | MANY_TO_ONE | PARTIAL
+    is_partial = Column(Boolean, nullable=False, default=False)
+    notes = Column(Text, nullable=True)
+    source_url = Column(Text, nullable=False)
+    verification_status = Column(String(48), nullable=False, default="OFFICIAL_DOCUMENT")
+    retrieved_at = Column(DateTime(timezone=True), nullable=False, default=utc_now)
+
+
+class ExportControlItem(Base):
+    """25. Export-control classifications (BIS EAR/CCL ECCNs, US Schedule B, India DGFT Export Policy) separate from import duties."""
+
+    __tablename__ = "export_control_items"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    country_code = Column(String(8), nullable=False, index=True)
+    control_type = Column(String(32), nullable=False, index=True)  # CCL_ECCN | SCHEDULE_B | EXPORT_POLICY
+    code = Column(String(32), nullable=False, index=True)
+    parent_code = Column(String(32), nullable=True)
+    title = Column(String(512), nullable=False)
+    description = Column(Text, nullable=True)
+    control_reasons = Column(Text, nullable=True)
+    technical_parameters = Column(Text, nullable=True)
+    license_requirements = Column(Text, nullable=True)
+    effective_from = Column(String(32), nullable=True)
+    source_url = Column(Text, nullable=False)
+    source_document = Column(String(512), nullable=True)
+    verification_status = Column(String(48), nullable=False, default="OFFICIAL_DOCUMENT")
+    retrieved_at = Column(DateTime(timezone=True), nullable=False, default=utc_now)
+
+
+class RegulatoryRequirement(Base):
+    """26. Four-country structured regulatory, product-safety, certification, and standards records."""
+
+    __tablename__ = "regulatory_requirements"
+
+    req_id = Column(String(64), primary_key=True, default=new_uuid)
+    country = Column(String(8), nullable=False, index=True)
+    jurisdiction = Column(String(16), nullable=True, index=True)  # GB | XI | national
+    authority = Column(String(256), nullable=False)
+    regulation_id = Column(String(128), nullable=False, index=True)
+    title = Column(String(512), nullable=False)
+    product_category = Column(String(128), nullable=True, index=True)
+    hs_references = Column(JSON, nullable=False, default=list)
+    technical_requirements = Column(Text, nullable=True)
+    certification_requirements = Column(Text, nullable=True)
+    applicable_standards = Column(JSON, nullable=False, default=list)
+    legal_status = Column(String(32), nullable=False, default="IN_FORCE")  # IN_FORCE | PROPOSED | SUPERSEDED | HISTORICAL
+    effective_date = Column(String(32), nullable=True)
+    expiry_or_supersession_date = Column(String(32), nullable=True)
+    source_url = Column(Text, nullable=False)
+    local_path = Column(Text, nullable=True)
+    content_hash = Column(String(64), nullable=True)
+    verification_status = Column(String(48), nullable=False, default="OFFICIAL_DOCUMENT")
+    retrieved_at = Column(DateTime(timezone=True), nullable=False, default=utc_now)
+
+
+class DatasetRegistry(Base):
+    """27. Central Data Acquisition Manager registry tracking every dataset across acquisition, parsing, validation, and refresh."""
+
+    __tablename__ = "dataset_registry"
+
+    dataset_id = Column(String(64), primary_key=True)
+    dataset_name = Column(String(256), nullable=False)
+    domain = Column(String(48), nullable=False, index=True)  # HS_NOMENCLATURE | TARIFFS | FTA_ROO | BOM | REGULATORY | INTERNATIONAL
+    country = Column(String(16), nullable=False, index=True)  # IN | CN | GB | US | GLOBAL
+    jurisdiction = Column(String(16), nullable=True)
+    official_authority = Column(String(256), nullable=False)
+    source_url = Column(Text, nullable=False)
+    download_url = Column(Text, nullable=True)
+    format = Column(String(32), nullable=False)
+    licence = Column(String(256), nullable=True)
+    auth_requirement = Column(String(64), nullable=False, default="PUBLIC")
+    retrieval_method = Column(String(64), nullable=False)
+    version = Column(String(128), nullable=True)
+    publication_date = Column(String(32), nullable=True)
+    effective_date = Column(String(32), nullable=True)
+    retrieved_at = Column(DateTime(timezone=True), nullable=True)
+    last_successful_at = Column(DateTime(timezone=True), nullable=True)
+    content_hash = Column(String(64), nullable=True)
+    etag = Column(String(128), nullable=True)
+    last_modified = Column(String(128), nullable=True)
+    acquisition_status = Column(String(48), nullable=False, default="NOT_CHECKED", index=True)
+    ingestion_status = Column(String(48), nullable=False, default="NOT_CHECKED")
+    validation_status = Column(String(48), nullable=False, default="NOT_CHECKED")
+    records_extracted = Column(Integer, nullable=False, default=0)
+    records_imported = Column(Integer, nullable=False, default=0)
+    records_rejected = Column(Integer, nullable=False, default=0)
+    duplicates_skipped = Column(Integer, nullable=False, default=0)
+    local_path = Column(Text, nullable=True)
+    error_details = Column(Text, nullable=True)
+    refresh_frequency_hours = Column(Integer, nullable=False, default=24)
+    next_refresh_at = Column(DateTime(timezone=True), nullable=True)
+    validation_report_json = Column(JSON, nullable=False, default=dict)

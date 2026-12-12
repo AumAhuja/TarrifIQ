@@ -1,12 +1,15 @@
 import React, { useState } from 'react'
-import { RefreshCw, ExternalLink, Upload, AlertCircle } from 'lucide-react'
+import { RefreshCw, ExternalLink, Upload, AlertCircle, CheckCircle2, FileText, Download } from 'lucide-react'
 import { useAsync } from '../hooks/useAsync'
 import { api } from '../services/api'
 import { StatusBadge, formatTimestamp } from '../components/common/StatusBadge'
 
 export const DataSources: React.FC = () => {
   const { data: sources, loading, reload } = useAsync(() => api.listSources(), [])
+  const { data: datasets, loading: loadingDatasets, reload: reloadDatasets } = useAsync(() => api.listDatasets(), [])
   const [refreshingId, setRefreshingId] = useState<string | null>(null)
+  const [datasetBusyId, setDatasetBusyId] = useState<string | null>(null)
+  const [selectedReport, setSelectedReport] = useState<Record<string, any> | null>(null)
   const [feedback, setFeedback] = useState<string | null>(null)
 
   // Manual Official Document Import fallback state (for CAPTCHA-gated portals like China GACC)
@@ -43,6 +46,32 @@ export const DataSources: React.FC = () => {
       await reload()
     } catch (err) {
       setFeedback(err instanceof Error ? err.message : 'Document import failed')
+    }
+  }
+
+  const handleDatasetAction = async (datasetId: string, action: 'check' | 'fetch' | 'validate' | 'file') => {
+    setDatasetBusyId(`${datasetId}:${action}`)
+    setFeedback(null)
+    try {
+      if (action === 'check') {
+        const res = await api.checkDataset(datasetId)
+        setFeedback(`Checked '${datasetId}' — status: ${res.acquisition_status}`)
+      } else if (action === 'fetch') {
+        const res = await api.fetchDataset(datasetId)
+        setFeedback(`Fetched & ingested '${datasetId}' — status: ${res.acquisition_status}`)
+      } else if (action === 'validate') {
+        const res = await api.validateDataset(datasetId)
+        setSelectedReport(res)
+        setFeedback(`Validated '${datasetId}' cleanly.`)
+      } else {
+        const res = await api.getDatasetFileInfo(datasetId)
+        setSelectedReport(res)
+      }
+      await reloadDatasets()
+    } catch (err) {
+      setFeedback(err instanceof Error ? err.message : 'Dataset action failed')
+    } finally {
+      setDatasetBusyId(null)
     }
   }
 
@@ -138,6 +167,91 @@ export const DataSources: React.FC = () => {
           </div>
         )}
       </div>
+
+      {/* Dataset Acquisition Registry */}
+      <div className="rounded-xl bg-[#0f172a] border border-slate-800/90 overflow-hidden">
+        <div className="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between">
+          <span className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+            TradeLens Dataset Acquisition Registry ({datasets?.length ?? 0})
+          </span>
+          <span className="text-[11px] text-slate-400">HS · Tariffs · FTAs · BOMs · 4-Country Regulations</span>
+        </div>
+        {loadingDatasets ? (
+          <div className="p-6 text-center text-sm text-slate-400">Loading dataset registry...</div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-slate-900/90 text-slate-400 uppercase tracking-wider border-b border-slate-800">
+                <tr>
+                  <th className="px-4 py-3">Dataset & Authority</th>
+                  <th className="px-4 py-3">Domain / Scope</th>
+                  <th className="px-4 py-3">Version & Refresh</th>
+                  <th className="px-4 py-3">Acq / Ingest / Validate</th>
+                  <th className="px-4 py-3">Imported / Rej</th>
+                  <th className="px-4 py-3">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-800/70">
+                {(datasets || []).map((d) => (
+                  <tr key={d.dataset_id} className="hover:bg-slate-900/50 align-top">
+                    <td className="px-4 py-3 max-w-xs">
+                      <div className="font-medium text-slate-100">{d.dataset_name}</div>
+                      <div className="text-[11px] text-slate-400">{d.official_authority}</div>
+                      <a href={d.source_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[11px] text-blue-400 hover:underline mt-0.5 break-all">
+                        {d.source_url} <ExternalLink className="w-3 h-3 shrink-0" />
+                      </a>
+                      {d.error_details && (
+                        <div className="text-[11px] text-amber-300 mt-1">{d.error_details}</div>
+                      )}
+                    </td>
+                    <td className="px-4 py-3 whitespace-nowrap">
+                      <div className="font-mono text-cyan-300">{d.domain}</div>
+                      <div className="text-[11px] text-slate-400">{d.country} {d.jurisdiction ? `(${d.jurisdiction})` : ''} · {d.format}</div>
+                    </td>
+                    <td className="px-4 py-3 whitespace-nowrap text-[11px] text-slate-400">
+                      <div className="text-slate-200">{d.version || '—'}</div>
+                      <div>OK: {formatTimestamp(d.last_successful_at)}</div>
+                      <div>Next: {formatTimestamp(d.next_refresh_at)}</div>
+                    </td>
+                    <td className="px-4 py-3 whitespace-nowrap space-y-1">
+                      <div><StatusBadge value={d.acquisition_status} /></div>
+                      <div className="text-[11px] font-mono text-slate-300">{d.ingestion_status} / {d.validation_status}</div>
+                    </td>
+                    <td className="px-4 py-3 font-mono whitespace-nowrap">
+                      <div className="text-emerald-300">{d.records_imported} imp</div>
+                      <div className="text-[11px] text-slate-400">{d.records_rejected} rej / {d.duplicates_skipped} dup</div>
+                    </td>
+                    <td className="px-4 py-3 whitespace-nowrap">
+                      <div className="flex flex-wrap gap-1.5">
+                        <button onClick={() => void handleDatasetAction(d.dataset_id, 'check')} disabled={Boolean(datasetBusyId)} className="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-200 disabled:opacity-50">Check</button>
+                        <button onClick={() => void handleDatasetAction(d.dataset_id, 'fetch')} disabled={Boolean(datasetBusyId)} className="inline-flex items-center gap-1 px-2 py-1 rounded bg-cyan-900/50 hover:bg-cyan-800/60 border border-cyan-500/30 text-[11px] text-cyan-200 disabled:opacity-50">
+                          <Download className="w-3 h-3" /> Fetch
+                        </button>
+                        <button onClick={() => void handleDatasetAction(d.dataset_id, 'validate')} disabled={Boolean(datasetBusyId)} className="inline-flex items-center gap-1 px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-200 disabled:opacity-50">
+                          <CheckCircle2 className="w-3 h-3" /> Validate
+                        </button>
+                        <button onClick={() => void handleDatasetAction(d.dataset_id, 'file')} disabled={Boolean(datasetBusyId)} className="inline-flex items-center gap-1 px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-200 disabled:opacity-50">
+                          <FileText className="w-3 h-3" /> Report
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {selectedReport && (
+        <div className="rounded-xl bg-[#0f172a] border border-cyan-500/30 p-4 space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold uppercase tracking-wider text-cyan-300">Dataset File & Validation Report</span>
+            <button onClick={() => setSelectedReport(null)} className="text-xs text-slate-400 hover:text-slate-200">Close</button>
+          </div>
+          <pre className="text-[11px] font-mono text-slate-200 overflow-x-auto bg-slate-950/60 p-3 rounded-lg">{JSON.stringify(selectedReport, null, 2)}</pre>
+        </div>
+      )}
 
       {/* Official Document Fallback Workflow */}
       <div className="rounded-xl bg-[#0f172a] border border-slate-800/90 p-5 space-y-4">

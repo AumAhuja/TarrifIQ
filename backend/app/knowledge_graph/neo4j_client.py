@@ -1,6 +1,7 @@
 """Neo4j client with resilient local graph store fallback when Neo4j server is offline."""
 
 import json
+import threading
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 from neo4j import GraphDatabase
@@ -18,23 +19,30 @@ class KnowledgeGraphClient:
         self._driver = None
         self.mode = "uninitialized"
         self.last_error: Optional[str] = None
+        self._lock = threading.RLock()
         self._local_graph: Dict[str, Any] = {"nodes": {}, "edges": []}
+        self._edge_map: Dict[str, Dict[str, Any]] = {}
         self._load_local_graph()
 
     def _load_local_graph(self) -> None:
         FALLBACK_GRAPH_PATH.parent.mkdir(parents=True, exist_ok=True)
         if FALLBACK_GRAPH_PATH.exists():
             try:
-                self._local_graph = json.loads(FALLBACK_GRAPH_PATH.read_text(encoding="utf-8"))
+                loaded = json.loads(FALLBACK_GRAPH_PATH.read_text(encoding="utf-8"))
+                self._local_graph = loaded if isinstance(loaded, dict) else {"nodes": {}, "edges": []}
+                self._edge_map = {e["key"]: e for e in self._local_graph.get("edges", []) if isinstance(e, dict) and "key" in e}
             except Exception:
                 self._local_graph = {"nodes": {}, "edges": []}
+                self._edge_map = {}
 
     def _save_local_graph(self) -> None:
-        FALLBACK_GRAPH_PATH.parent.mkdir(parents=True, exist_ok=True)
-        FALLBACK_GRAPH_PATH.write_text(
-            json.dumps(self._local_graph, indent=2, ensure_ascii=False, default=str),
-            encoding="utf-8",
-        )
+        with self._lock:
+            FALLBACK_GRAPH_PATH.parent.mkdir(parents=True, exist_ok=True)
+            self._local_graph["edges"] = list(self._edge_map.values())
+            FALLBACK_GRAPH_PATH.write_text(
+                json.dumps(self._local_graph, ensure_ascii=False, default=str),
+                encoding="utf-8",
+            )
 
     def connect(self) -> bool:
         if not self.settings.NEO4J_ENABLED:
@@ -75,8 +83,10 @@ class KnowledgeGraphClient:
             return False
 
     def clear_graph(self) -> None:
-        self._local_graph = {"nodes": {}, "edges": []}
-        self._save_local_graph()
+        with self._lock:
+            self._local_graph = {"nodes": {}, "edges": []}
+            self._edge_map = {}
+            self._save_local_graph()
         if self.is_neo4j_connected() and self._driver is not None:
             with self._driver.session(database=self.settings.NEO4J_DATABASE) as session:
                 session.run("MATCH (n) DETACH DELETE n")
@@ -84,11 +94,12 @@ class KnowledgeGraphClient:
     def upsert_node(self, node_id: str, label: str, properties: Dict[str, Any]) -> None:
         clean_props = {k: v for k, v in properties.items() if v is not None}
         clean_props["node_id"] = node_id
-        self._local_graph["nodes"][node_id] = {
-            "id": node_id,
-            "label": label,
-            "properties": clean_props,
-        }
+        with self._lock:
+            self._local_graph["nodes"][node_id] = {
+                "id": node_id,
+                "label": label,
+                "properties": clean_props,
+            }
         if self.mode == "neo4j" and self._driver is not None:
             safe_label = "".join(ch for ch in label if ch.isalnum() or ch == "_")
             cypher = f"MERGE (n:{safe_label} {{node_id: $node_id}}) SET n += $props"
@@ -104,17 +115,14 @@ class KnowledgeGraphClient:
     ) -> None:
         props = {k: v for k, v in (properties or {}).items() if v is not None}
         edge_key = f"{source_id}|{rel_type}|{target_id}"
-        existing = [e for e in self._local_graph["edges"] if e.get("key") != edge_key]
-        existing.append(
-            {
+        with self._lock:
+            self._edge_map[edge_key] = {
                 "key": edge_key,
                 "source": source_id,
                 "target": target_id,
                 "type": rel_type,
                 "properties": props,
             }
-        )
-        self._local_graph["edges"] = existing
 
         if self.mode == "neo4j" and self._driver is not None:
             safe_rel = "".join(ch for ch in rel_type if ch.isalnum() or ch == "_")

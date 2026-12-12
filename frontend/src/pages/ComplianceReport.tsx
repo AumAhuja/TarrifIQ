@@ -43,8 +43,12 @@ export const ComplianceReport: React.FC = () => {
 
   useEffect(() => {
     if (boms && boms.length > 0 && !selectedBomId) {
-      const ev = boms.find((b) => b.hs_code === '850760') || boms[0]
-      setSelectedBomId(ev.bom_id)
+      const costedEv =
+        boms.find((b) => b.hs_code === '850760' && b.components.some((c) => c.component_cost !== null && c.component_cost !== undefined)) ||
+        boms.find((b) => b.components.some((c) => c.component_cost !== null && c.component_cost !== undefined)) ||
+        boms.find((b) => b.hs_code === '850760') ||
+        boms[0]
+      setSelectedBomId(costedEv.bom_id)
     }
   }, [boms, selectedBomId])
 
@@ -52,9 +56,18 @@ export const ComplianceReport: React.FC = () => {
     if (initialId) {
       setSelectedId(initialId)
     } else if (analyses && analyses.length > 0 && !selectedId) {
-      setSelectedId(analyses[0].analysis_id)
+      const complete = analyses.find((a) => a.outcome !== 'INSUFFICIENT_DATA')
+      setSelectedId((complete || analyses[0]).analysis_id)
     }
   }, [initialId, analyses, selectedId])
+
+  const selectedBomObj = boms?.find((b) => b.bom_id === selectedBomId)
+  const selectedBomMissingInputs =
+    selectedBomObj &&
+    (!(selectedBomObj.ex_works_price || selectedBomObj.fob_value || selectedBomObj.final_product_value) ||
+      selectedBomObj.components.some(
+        (c) => c.component_cost === null || c.component_cost === undefined || c.origin_status === 'UNKNOWN'
+      ))
 
   useEffect(() => {
     if (!selectedId) return
@@ -216,11 +229,17 @@ export const ComplianceReport: React.FC = () => {
               className="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-slate-100"
             >
               <option value="">No BOM (Rule Lookup Only)</option>
-              {(boms || []).map((b) => (
-                <option key={b.bom_id} value={b.bom_id}>
-                  {b.product_name} (HS {b.hs_code})
-                </option>
-              ))}
+              {(boms || []).map((b) => {
+                const isCosted =
+                  Boolean(b.ex_works_price || b.fob_value || b.final_product_value) &&
+                  b.components.length > 0 &&
+                  b.components.every((c) => c.component_cost !== null && c.component_cost !== undefined && c.origin_status !== 'UNKNOWN')
+                return (
+                  <option key={b.bom_id} value={b.bom_id}>
+                    [{isCosted ? 'Costed' : 'Mass-Only · Missing Inputs'}] {b.product_name} (HS {b.hs_code})
+                  </option>
+                )
+              })}
             </select>
           </div>
           <div>
@@ -247,6 +266,20 @@ export const ComplianceReport: React.FC = () => {
             />
           </div>
         </div>
+
+        {selectedBomObj && selectedBomMissingInputs && (
+          <div className="rounded-lg bg-amber-500/10 border border-amber-500/30 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-200">
+            <span>
+              Selected BOM <strong>{selectedBomObj.product_name}</strong> is an uncosted research/draft BOM missing commercial costs or verified origins.
+            </span>
+            <button
+              onClick={() => navigate(`/bom?bomId=${selectedBomObj.bom_id}`)}
+              className="px-2.5 py-1 rounded bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/40 text-amber-100 font-semibold"
+            >
+              Complete in BOM Analyzer &rarr;
+            </button>
+          </div>
+        )}
 
         {/* BOM Quick Controls + Evaluate CTA */}
         <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-800/80 text-xs">
@@ -325,11 +358,24 @@ export const ComplianceReport: React.FC = () => {
             </p>
 
             {active.missing_information && active.missing_information.length > 0 && (
-              <div className="rounded-lg bg-amber-500/10 border border-amber-500/30 p-4 text-xs text-amber-200 space-y-1">
-                <div className="font-semibold flex items-center gap-1.5">
-                  <AlertTriangle className="w-4 h-4 text-amber-400" />
-                  Missing Information Preventing Definitive Clearance
+              <div className="rounded-lg bg-amber-500/10 border border-amber-500/30 p-4 text-xs text-amber-200 space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="font-semibold flex items-center gap-1.5">
+                    <AlertTriangle className="w-4 h-4 text-amber-400" />
+                    Missing Information Preventing Definitive Clearance
+                  </div>
+                  {active.bom_id && (
+                    <button
+                      onClick={() => navigate(`/bom?bomId=${active.bom_id}`)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/40 text-amber-100 font-semibold transition-colors"
+                    >
+                      Complete Missing BOM Data &amp; Re-Run &rarr;
+                    </button>
+                  )}
                 </div>
+                <p className="text-[11px] text-amber-200/80">
+                  TradeLens strictly withholds fabricated commercial values on empirical research BOMs (such as Figshare disassembly datasets that measure physical mass only). Supply commercial costs, Ex-Works/FOB price, and verified Countries of Origin in BOM Analyzer to calculate deterministic RVC and Tariff Shift.
+                </p>
                 <ul className="list-disc list-inside space-y-0.5">
                   {active.missing_information.map((m, i) => (
                     <li key={i}>{m}</li>

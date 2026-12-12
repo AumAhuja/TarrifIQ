@@ -1,0 +1,213 @@
+{
+  "uk-tariff-2021-01-01": {
+    "latest_version": "v4.0.1681",
+    "tables": {
+      "tables": [
+        {
+          "id": "additional-code-descriptions"
+        },
+        {
+          "id": "additional-code-types"
+        },
+        {
+          "id": "additional-codes"
+        },
+        {
+          "id": "certificate-descriptions"
+        },
+        {
+          "id": "certificate-types"
+        },
+        {
+          "id": "certificates"
+        },
+        {
+          "id": "commodities-report"
+        },
+        {
+          "id": "commodities"
+        },
+        {
+          "id": "commodity-descriptions"
+        },
+        {
+          "id": "commodity-footnotes"
+        },
+        {
+          "id": "commodity-indent-nodes"
+        },
+        {
+          "id": "commodity-indents"
+        },
+        {
+          "id": "commodity-origins"
+        },
+        {
+          "id": "commodity-successors"
+        },
+        {
+          "id": "common-tracked-models"
+        },
+        {
+          "id": "common-transactions"
+        },
+        {
+          "id": "common-version-groups"
+        },
+        {
+          "id": "footnote-descriptions"
+        },
+        {
+          "id": "footnote-types"
+        },
+        {
+          "id": "footnotes"
+        },
+        {
+          "id": "geo-area-descriptions"
+        },
+        {
+          "id": "geo-area-memberships"
+        },
+        {
+          "id": "geo-areas"
+        },
+        {
+          "id": "measure-actions"
+        },
+        {
+          "id": "measure-additional-code-types"
+        },
+        {
+          "id": "measure-components"
+        },
+        {
+          "id": "measure-condition-codes"
+        },
+        {
+          "id": "measure-condition-components"
+        },
+        {
+          "id": "measure-conditions"
+        },
+        {
+          "id": "measure-duty-expressions"
+        },
+        {
+          "id": "measure-excluded-geo-areas"
+        },
+        {
+          "id": "measure-footnotes"
+        },
+        {
+          "id": "measure-measurement-qualifiers"
+        },
+        {
+          "id": "measure-measurements-units"
+        },
+        {
+          "id": "measure-measurements"
+        },
+        {
+          "id": "measure-monetary-units"
+        },
+        {
+          "id": "measure-type-series"
+        },
+        {
+          "id": "measure-types"
+        },
+        {
+          "id": "measures-as-defined"
+        },
+        {
+          "id": "measures-on-declarable-commodities"
+        },
+        {
+          "id": "measures"
+        },
+        {
+          "id": "quota-associations"
+        },
+        {
+          "id": "quota-blockings"
+        },
+        {
+          "id": "quota-definitions"
+        },
+        {
+          "id": "quota-order-numbers"
+        },
+        {
+          "id": "quota-origin-exclusions"
+        },
+        {
+          "id": "quota-origins"
+        },
+        {
+          "id": "quota-suspensions"
+        },
+        {
+          "id": "regulation-amendments"
+        },
+        {
+          "id": "regulation-groups"
+        },
+        {
+          "id": "regulation-replacements"
+        },
+        {
+          "id": "regulation-suspensions"
+        },
+        {
+          "id": "regulations"
+        }
+      ]
+    }
+  },
+  "uk-trade-quotas": {
+    "latest_version": "v1.0.1034",
+    "tables": {
+      "tables": [
+        {
+          "id": "quota--commodities"
+        },
+        {
+          "id": "quota--geographical-areas"
+        },
+        {
+          "id": "quota--headings"
+        },
+        {
+          "id": "quota-definition--blocking-periods"
+        },
+        {
+          "id": "quota-definition--suspension-periods"
+        },
+        {
+          "id": "quotas"
+        }
+      ]
+    }
+  },
+  "orp-regulations": {
+    "latest_version": "v1.0.6",
+    "tables": {
+      "tables": [
+        {
+          "id": "uk-regulatory-documents"
+        }
+      ]
+    }
+  },
+  "retained-eu-law": {
+    "latest_version": "v1.0.0",
+    "tables": {
+      "tables": [
+        {
+          "id": "reul--assimilated-laws"
+        }
+      ]
+    }
+  }
+}

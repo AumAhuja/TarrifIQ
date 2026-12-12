@@ -91,8 +91,14 @@ def rebuild_knowledge_graph(db: Session, client: KnowledgeGraphClient = graph_cl
         client.upsert_node(doc_id, "LegalDocument", {"title": r.source_document, "url": r.source_url})
         client.upsert_edge(doc_id, rule_id, "SUPPORTS", {"page": r.page_number, "article": r.article_reference})
 
-    # 3. TariffRates & CustomsNotifications
+    # 3. TariffRates & CustomsNotifications (include all IN/GB/CN rows + US rows matching active BOMs/analyses)
+    active_hs_prefixes = set(bom_hs_prefixes) | {a.hs_code[:4] for a in db.query(ComplianceAnalysis).all() if a.hs_code}
+    us_graph_count = 0
     for t in db.query(TariffRecord).filter(TariffRecord.is_current == True).all():  # noqa: E712
+        if t.importing_country == "US" and t.hs_code[:4] not in active_hs_prefixes:
+            if us_graph_count >= 120:
+                continue
+            us_graph_count += 1
         hs_id = f"hs:{t.hs_code}"
         client.upsert_node(hs_id, "HSCode", {"code": t.hs_code, "description": t.product_description[:160]})
         tariff_id = f"tariff:{t.record_id}"

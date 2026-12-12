@@ -1,96 +1,285 @@
-# TradeLens — AI Architecture, LLM Stack & Agent Specification (PC 2)
+# TradeLens — AI Intelligence Layer Architecture Specification (PC2)
 
-> **Architectural Boundary:** PC 2 develops an independent AI orchestration & Hybrid RAG microservice (`tradelens-ai` on port `8100`) that delegates all deterministic tariff normalization, official government retrieval, RVC/tariff-shift math, and compliance rulings to PC 1 (`TradeLens Core` on port `8000`).
+> **Document Status:** Grounded Reassessment (Created from live PC1 codebase, SQLite DB, and file inventory audit)  
+> **Scope Boundary:** This document specifies the **PC2 AI Intelligence Platform** (`tradelens-ai`). **No AI, RAG, LangGraph, or fine-tuning modules are implemented on PC1.** PC1 remains the authoritative system of record for structured trade data, government acquisition, and deterministic origin math.
 
 ---
 
-## 1. Recommended Technology Stack & Rationale
+## 1. Implementation Status Legend
 
-| Layer | Recommended Technology | Version / Variant | Why Required (Grounded in TradeLens Constraints) |
+All capabilities across the TradeLens documentation set use these canonical status labels:
+
+| Status Label | Definition |
+|---|---|
+| `IMPLEMENTED AND VERIFIED` | Exists in PC1 codebase and confirmed via DB/file/runtime inspection |
+| `IMPLEMENTED BUT NOT FULLY VERIFIED` | Code exists on PC1, but coverage is partial, unreviewed, or lacks full verification |
+| `PARTIALLY IMPLEMENTED` | Core scaffolding exists on PC1, but critical coverage or sub-features are missing |
+| `PROPOSED` | Specified for PC2 implementation or future PC1 integration API; not yet built |
+| `NOT IMPLEMENTED` | Currently absent from both PC1 and PC2 |
+| `UNVERIFIED` | Claim or external source whose behavior/completeness has not been verified |
+
+---
+
+## 2. TradeLens Project Overview & Country Scope
+
+TradeLens is an AI-powered cross-border trade intelligence, tariff analysis, Free Trade Agreement (FTA) discovery, Rules of Origin (RoO) evaluation, Bill of Materials (BOM) analysis, and regulatory compliance platform.
+
+### 2.1 Strict Four-Country Scope
+
+The initial implementation MUST support **exactly four countries** and all **12 directional trade corridors** between them:
+
+| Country | ISO-2 | ISO-3 | Primary Authority & Jurisdictional Note | Status (`PC1`) |
+|---|---|---|---|---|
+| **India** | `IN` | `IND` | CBIC / ICEGATE / DGFT | `PARTIALLY IMPLEMENTED` (ICEGATE live collector works; DGFT/CBIC source failed/empty) |
+| **China** | `CN` | `CHN` | GACC / MOF / MOFCOM | `PARTIALLY IMPLEMENTED` (Portal CAPTCHA-gated `BLOCKED_OR_RESTRICTED`; 0 CN tariffs currently seeded) |
+| **United Kingdom** | `GB` | `GBR` | HMRC Trade Tariff (`uk/api`) — **must distinguish Great Britain (`GB`) vs. Northern Ireland (`XI`)** | `IMPLEMENTED BUT NOT FULLY VERIFIED` (HMRC `/api/v2` GB implemented; `/xi/api` Northern Ireland distinction `NOT IMPLEMENTED`) |
+| **United States** | `US` | `USA` | USITC HTS (`reststop`) + USTR/CBP/Federal agencies | `IMPLEMENTED BUT NOT FULLY VERIFIED` (USITC import HTS API works; automated Ch. 99/Sec. 301 & export controls `NOT IMPLEMENTED`) |
+
+International datasets (WTO RTA, ITC Rules of Origin Facilitator, WCO HS Nomenclature, UNCTAD TRAINS, WTO I-TIP/ePing) may be used **strictly as supporting sources for these four countries**, never to silently expand platform scope to third countries.
+
+---
+
+## 3. Reassessed PC1 ↔ PC2 Architecture
+
+### 3.1 Architectural Separation Rationale
+
+PC1 (`c:\Users\ahuja\Downloads\TarrifIQ`) already runs a working FastAPI + SQLAlchemy + SQLite/PostgreSQL + Knowledge Graph + React 18 platform. Developing the AI intelligence layer as an **independent FastAPI microservice (`tradelens-ai`) on PC2** provides:
+1. **Zero risk to deterministic trade compliance:** PC1 tariff normalization, historical snapshots, and RoO arithmetic stay untouched and stable.
+2. **Independent GPU/RAM lifecycle:** PC2 hosts local LLM inference, embedding models, cross-encoder rerankers, QLoRA fine-tuning, and PostgreSQL + `pgvector` without burdening PC1.
+3. **Controlled API boundary:** PC2 communicates with PC1 strictly over authenticated HTTP REST APIs (and an approved document export/sync mechanism until PC1 exposes `/api/documents`), with **no direct read/write access to PC1's database (`tradelens.db` or PostgreSQL)**.
+
+### 3.2 High-Level System Architecture
+
+```mermaid
+flowchart TB
+    subgraph UserLayer["Presentation Layer (PC1 Frontend - React 18 / Vite / Tailwind)"]
+        UI["Existing TradeLens Dashboard & New AI Copilot Panel"]
+    end
+
+    subgraph PC1["PC1 — Authoritative Trade Data & Deterministic Core (FastAPI :8000)"]
+        API1["FastAPI REST API (/api/tariffs, /bom, /compliance, /agreements, /graph, /sources, /evidence, /hs, /currency)"]
+        COLL["Collectors: UK HMRC API, USITC API, ICEGATE Playwright, China CAPTCHA-Aware + Doc Import"]
+        COMP["Deterministic Compliance Engine (origin_rule_engine, rvc_calculator, tariff_shift_checker)"]
+        DB1[("SQLite tradelens.db / PostgreSQL 16 (24 tables)")]
+        KG1[("Neo4j / graph_fallback.json (335 nodes, 460 edges)")]
+        DOCS1[("Original Documents (backend/data/agreements, raw)")]
+    end
+
+    subgraph PC2["PC2 — AI Intelligence Platform (tradelens-ai FastAPI :8100)"]
+        API2["AI Service API (/ai/v1/chat, /analyze, /rag/sync, /regulatory/check, /health)"]
+        LG["LangGraph Central Orchestrator (13 Nodes, Conditional Routing, HITL)"]
+        TOOLS["Validated Tool Layer (Strict Schema Validation + Allowed Endpoints Only)"]
+        subgraph Retrieval["Hybrid Retrieval & Provenance"]
+            RAG["Hybrid Search (pgvector Dense + PostgreSQL tsvector BM25 + Metadata Filters)"]
+            RERANK["Cross-Encoder Reranker + Citation Builder"]
+            DB2[("PC2 PostgreSQL 16 + pgvector (rag_documents, rag_chunks, reg_metadata, eval_runs, conversations)")]
+        end
+        subgraph LLMStack["Local Inference & Fine-Tuning"]
+            INF["Local LLM Inference Server (Ollama / vLLM)"]
+            FT["Offline Training Pipeline (Transformers + PEFT + TRL + QLoRA + Eval Suite)"]
+        end
+    end
+
+    UI -->|"Structured pages"| API1
+    UI -->|"Conversational AI & Copilot"| API2
+    LG --> TOOLS
+    TOOLS -->|"HTTP REST (Read/Analyze only)"| API1
+    TOOLS -->|"Hybrid Evidence Lookup"| RAG
+    RAG --> RERANK --> LG
+    LG <-->|"Structured Tool Calls & Grounded Explanations"| INF
+    DOCS1 -->|"Approved Export / Proposed /api/documents"| RAG
+    API1 --> COMP
+    API1 --> DB1
+    API1 --> KG1
+    COLL --> DB1
+    DB2 <--> RAG
+    FT -.->|"Evaluated & Gated Model Weights"| INF
+```
+
+### 3.3 Strict Responsibility Split
+
+| Capability | PC1 Status | PC2 Role (`PROPOSED`) | Rule |
 |---|---|---|---|
-| **Runtime & Web API** | Python + FastAPI + Uvicorn + HTTPX | Python `3.12+` / `3.13`, FastAPI `>=0.115`, HTTPX `>=0.27` | Matches PC 1 stack cleanly; async HTTPX enables non-blocking tool calls to PC 1 (`/api/*`) and Ollama. |
-| **Local LLM Runtime** | Ollama | `>=0.5` (`OLLAMA_NUM_CTX=16384`–`32768`) | Zero-egress local inference for confidential commercial BOMs/invoices; OpenAI-compatible & native `/api/chat` tool-calling + JSON schema `format` enforcement. |
-| **LLM Model** | **Qwen3** (`qwen3:14b-q4_K_M` recommended; `qwen3:8b-q4_K_M` min; `qwen3:32b-q4_K_M` high-VRAM) | Qwen3 `8B` / `14B` / `32B` | Strong native Hermes-style function/tool calling, structured JSON output, bilingual **English + Chinese (`customs.gov.cn` / `mofcom.gov.cn`)** comprehension, and controllable `/no_think` vs reasoning modes. |
-| **Agent Orchestration** | **LangGraph** + `langgraph-checkpoint-postgres` | `langgraph >=0.2.50` | Explicit stateful graph (`StateGraph`) with conditional routing, persistent multi-turn memory in PostgreSQL, retry policies, and native `interrupt()` for Human-in-the-Loop missing-BOM follow-ups. |
-| **Vector & Relational Storage** | **PostgreSQL 16 + `pgvector`** | Postgres `16`, `pgvector >=0.3` | Reuses PC 1's existing PostgreSQL engine—no separate Chroma/Qdrant/Milvus server needed. Stores `ai_rag_chunks`, `tsvector` BM25 index, and LangGraph checkpoints. |
-| **Knowledge Graph Access** | Neo4j Python Driver (read-only Cypher) + PC 1 `/api/graph/*` | `neo4j >=5.25` | Queries PC 1's existing Neo4j graph (`Product -> BOM -> Component -> Origin -> HS -> FTA -> Rule`) or falls back to PC 1 HTTP endpoints when `graph_fallback.json` is active. |
-| **Embeddings & Reranker** | `BAAI/bge-m3` (`1024d`) + `BAAI/bge-reranker-v2-m3` | SentenceTransformers / FlagEmbedding | Multilingual EN+ZH dense+lexical support for CETA English PDFs and Chinese customs notices; cross-encoder reranking boosts legal clause precision. |
-| **Document Parsers** | PyMuPDF (`fitz`), `pdfplumber`, `beautifulsoup4`, `pandas`, `openpyxl`, `pytesseract` | Same versions as PC 1 | Handles Annex 3A tables, Chapter 3 prose, HTML bulletins, and scanned Chinese PDFs without introducing incompatible pipelines. |
-| **Testing & Eval** | `pytest`, `pytest-asyncio`, `respx` (HTTPX mock), `ragas` | `pytest >=8.3` | Unit tests for tool schemas, mocked PC 1 contract tests, RAG citation precision, and anti-hallucination adversarial tests. |
-| **Observability** | `structlog` + OpenTelemetry / LangSmith-compatible local trace table | `structlog >=24.4` | Logs every prompt, tool invocation, retrieved chunk ID, latency, and outcome in PostgreSQL `ai_agent_runs` for customs auditability. |
+| Government Tariff & Portal Collectors | `IMPLEMENTED BUT NOT FULLY VERIFIED` | **No** (triggers/reads via PC1 APIs only) | Never duplicate collectors on PC2 |
+| Structured Tariff, BOM, FX, HS DBs | `IMPLEMENTED AND VERIFIED` | **No authoritative copy** | Query PC1 HTTP APIs live at runtime |
+| Deterministic RoO / RVC / Tariff-Shift Engine | `IMPLEMENTED AND VERIFIED` | **No duplicate math** (calls `POST /api/compliance/analyze`) | LLM must never compute/override origin pass/fail |
+| Knowledge Graph (`Neo4j` + fallback) | `IMPLEMENTED AND VERIFIED` | **Graph query consumer** (`GET /api/graph/*`) | Do not copy full KG into `pgvector` |
+| Official Document Storage | `PARTIALLY IMPLEMENTED` | Stores approved copies/manifests + parsed chunks | Source files stay authoritative on PC1 |
+| Document Parsing, Chunking, Embeddings, `pgvector` | `NOT IMPLEMENTED` | **Yes** | PC2 owns ingestion, tables, metadata, sync |
+| Hybrid Retrieval & Cross-Encoder Reranking | `NOT IMPLEMENTED` | **Yes** | Combines semantic, lexical, HS/country/article filters |
+| LangGraph Workflow & Tool Validation | `NOT IMPLEMENTED` | **Yes** | Enforces missing-info & citation checks |
+| Local LLM Inference & Domain Fine-Tuning | `NOT IMPLEMENTED` (only unused `OPENAI_API_KEY` config in PC1) | **Yes** | Fine-tune behavior/tool-use, never memorize changing tariffs |
+| 4-Country Regulatory Intelligence & Engine | `NOT IMPLEMENTED` | **Yes** (or shared regulatory microservice contract) | Evaluates intended use/specs, flags uncertainty |
 
 ---
 
-## 2. PC 2 Hardware Requirements
+## 4. Recommended PC2 Technology Stack
 
-| Tier | CPU | System RAM | GPU & VRAM | Storage | Supported Qwen3 + RAG Config |
-|---|---|---|---|---|---|
-| **Minimum (Dev / CPU-assisted)** | 8-core x86_64 (AVX2) / Apple Silicon M1+ | 16 GB | 8 GB VRAM (e.g. RTX 3060/4060 8GB) or 16 GB Unified | 40 GB SSD | `qwen3:8b-q4_K_M` (~5.2 GB VRAM + 16K context KV cache) + `bge-m3` on CPU |
-| **Recommended (Standard Workstation)** | 12–16 cores (Ryzen 7/9 or Core i7/i9) | 32 GB | **16 GB VRAM** (e.g. RTX 4070 Ti Super / RTX 4080 / A4000) | 80 GB NVMe SSD | `qwen3:14b-q4_K_M` (~9.5 GB VRAM + 32K context) + `bge-m3` & `bge-reranker-v2-m3` on GPU/CPU |
-| **High-Performance (Production / Multi-user)** | 16–32 cores | 64 GB | **24–48 GB VRAM** (RTX 4090 / A6000 / L40S) | 150 GB NVMe SSD | `qwen3:32b-q4_K_M` (~20 GB VRAM + 32K context) + full GPU-accelerated reranking |
+All selections below are `PROPOSED` starting defaults for PC2, subject to confirmation of PC2's exact GPU/VRAM hardware before model weights and quantization targets are locked.
 
-**Context Window Budget (`num_ctx = 16384` minimum, `32768` recommended)**:
-- System instructions + 13 tool JSON schemas: ~2,200 tokens
-- Multi-turn conversation + BOM component summary: ~2,500 tokens
-- Top-5 reranked legal RAG chunks + Graph paths + PC 1 JSON result: ~5,500 tokens
-- Headroom for Qwen3 reasoning + structured cited answer: ~6,000+ tokens.
+| Layer | Candidate Technology | Rationale | Verification / Tradeoff Note |
+|---|---|---|---|
+| **Web API** | Python 3.11+ + FastAPI + Pydantic v2 + `httpx` | Matches PC1 stack; async HTTP calls to PC1 & Ollama; typed schemas | `PROPOSED` |
+| **Orchestration** | LangGraph (`langgraph`) + PostgreSQL Checkpointer | Explicit state machine, deterministic tool validation, conditional routing, human-in-the-loop pause/resume | `PROPOSED` — avoid multi-agent swarms in initial release |
+| **Local Inference** | Ollama (dev/single-GPU) or vLLM (high-throughput/LoRA serving) | Native OpenAI-compatible tool-calling APIs and clean local deployment | Must verify Qwen3/Llama tool-call template + adapter format compatibility |
+| **Embeddings** | `BAAI/bge-m3` or `BAAI/bge-large-en-v1.5` (multilingual check for CN) | `bge-m3` supports dense + sparse + multilingual (English + Chinese legal/customs texts) in one model | Evaluate latency & VRAM footprint during Phase 1 hardware audit |
+| **Reranker** | `BAAI/bge-reranker-v2-m3` (cross-encoder) | High precision reranking across English & Chinese customs/regulatory chunks | Applied to top-25/30 hybrid candidates -> top-5/8 evidence chunks |
+| **Vector & Metadata Store** | PostgreSQL 16 + `pgvector` + native `tsvector` GIN | Single ACID engine supporting vector similarity, BM25/FTS, exact HS/article filters, and LangGraph checkpoints | Separate AI database (`tradelens_ai`) on PC2; never touches PC1 DB |
+| **Document Extraction** | `PyMuPDF` (`fitz`) + `pdfplumber` + `Docling` + `openpyxl`/`pandas` + `BeautifulSoup4` + Tesseract/PaddleOCR | Complex FTA/Annex 2A multi-page PDFs (up to 1,401 pages) need layout-aware table extraction (`pdfplumber`/`Docling`) plus OCR fallback | Mandatory table preservation for Annex 3A PSRs & Annex 2A schedules |
+| **Fine-Tuning** | Hugging Face `transformers`, `peft`, `trl`, `bitsandbytes`, `datasets` | Industry-standard SFT + QLoRA pipeline with reproducible configs and adapter versioning | Requires GGUF merge/export check if deploying to Ollama |
 
 ---
 
-## 3. LangGraph Agent Architecture
+## 5. LLM Architecture & Fine-Tuning Strategy
+
+### 5.1 Model Selection & Hardware Assessment Gate
+
+> **Strict Rule:** Do not lock model parameter size or quantization until PC2 hardware (GPU model, VRAM, system RAM, NVMe free space) is profiled in Phase 1.
+
+| Model Class | Candidate Families | Indicative Inference VRAM (4-bit) | Indicative QLoRA Train VRAM | Suitability & Role |
+|---|---|---|---|---|
+| **8B–9B Class** *(Initial Candidate)* | `Qwen3-8B` / `Qwen2.5-7B-Instruct` / `Llama-3.1-8B-Instruct` | ~6–8 GB | ~12–16 GB (4-bit QLoRA, seq len 4k) | Fast tool calling, structured JSON, intent routing, consumer GPU friendly |
+| **14B Class** *(Recommended Upgrade)* | `Qwen3-14B` / `Qwen2.5-14B-Instruct` | ~10–12 GB | ~20–24 GB | Stronger multi-condition RoO/regulatory legal reasoning and Chinese-English comprehension |
+| **32B+ Class** | `Qwen3-32B` / `Qwen2.5-32B-Instruct` | ~20–24 GB | 40+ GB (multi-GPU/A6000+) | Best zero-shot legal nuance; overkill if PC2 has ≤16 GB VRAM |
+
+**Selection Criteria:** Apache-2.0 or permissive commercial license, verified native function/tool-calling accuracy, >= 32k context window for multi-chunk legal citations, and bilingual English/Chinese support for CN customs notices.
+
+### 5.2 Fine-Tuning Objectives & Strict Boundary
+
+Fine-tuning builds a specialized trade-intelligence assistant **only** for behavioral skills:
+1. **Trade Domain Semantics:** HS structure, BCD/AIDC/SWS/IGST vs. UK Measure `103`/`142` vs. US HTS General/Special/Ch.99, CTH/CTSH/CC, Build-Down/Build-Up/MaxNOM, cumulation, de minimis.
+2. **Intent Classification:** Separating Tariff Lookup, FTA Discovery, Preferential Tariff, Rules of Origin, BOM Analysis, Compliance Evaluation, Regulatory/Certification/Labelling, and General Trade Explanation.
+3. **Structured Tool Calling:** Generating valid typed arguments (`importing_country`, `exporting_country`, `hs_code`, `bom_id`, etc.), avoiding spurious calls, and **refusing to invent missing inputs**.
+4. **Grounded Regulatory & Compliance Explanation:** Explaining PC1 deterministic results accurately, surfacing `missing_information`, citing exact articles/pages, and respecting `NO_APPLICABLE_FTA` vs. `INSUFFICIENT_DATA` vs. `NOT_ELIGIBLE` vs. `REQUIRES_HUMAN_REVIEW`.
+
+**Hard Rule — Fine-Tuning Never Replaces RAG or PC1 APIs:**
+- **NEVER** fine-tune on raw tariff rate tables or memorize changing duty numbers/effective dates.
+- **NEVER** let the fine-tuned LLM decide origin eligibility arithmetically.
+- **ALWAYS** keep evaluation datasets 100% disjoint from `training/datasets/`.
+
+### 5.3 End-to-End Fine-Tuning Pipeline
+
+```text
+1. Audited PC1 Data + Verified Legal Provisions + Curated Human Scenarios
+2. Task-Specific Generators (Tool-Calling, Missing-Info, Explanation, Regulatory)
+3. Cleaning, Schema Validation & Deduplication (hash + near-dup filter)
+4. Stratified Split: Train / Val / Held-Out Eval (zero leakage by HS/rule/BOM)
+5. Supervised Fine-Tuning (SFT with LoRA / QLoRA via TRL SFTTrainer)
+6. Checkpoint Selection on Val Loss + Tool-Call Schema Accuracy
+7. Adapter Merge (FP16/BF16) -> Convert/Quantize (GGUF Q4_K_M / Q8_0 for Ollama or direct vLLM LoRA)
+8. 4-Way Benchmark Gate (Base vs Base+RAG vs FT vs FT+RAG+LangGraph)
+9. Promoted to Inference Registry ONLY if measurable gains + zero regression on refusal/missing-data safety
+```
+
+---
+
+## 6. RAG & Hybrid Retrieval Architecture
+
+PC2 implements a strict **two-tier information boundary**:
+- **Structured Trade Data -> PC1 REST APIs & Knowledge Graph** (Tariffs, HS codes, BOMs, Suppliers, FX rates, deterministic RoO calculations).
+- **Legal, Treaty, Schedule Text & Regulatory Prose -> PC2 RAG (`PostgreSQL + pgvector`)**.
+
+### 6.1 Ingestion & Legal-Structure Preservation Pipeline
+
+```text
+PC1 Document Discovery (Proposed GET /api/documents or Approved Export Manifest)
+   -> Metadata Validation & Quarantine Check (reject/isolate unverified noise)
+   -> Approved Content Retrieval & SHA-256 Change Detection (skip unchanged files)
+   -> Format Router (PDF | DOCX | XLSX | CSV | HTML | TXT)
+   -> Structure-Aware Extraction:
+        * PDF: PyMuPDF / pdfplumber / Docling (tables intact, page_number preserved) + OCR fallback
+        * XLSX: openpyxl/pandas (sheet_name, row range, headers preserved)
+        * HTML: BeautifulSoup4 (GOV.UK chapters/articles cleaned)
+   -> Document-Type-Specific Chunking (NEVER split PSR conditions from exceptions)
+   -> Rich Metadata Enrichment (country, jurisdiction GB/XI, agreement_id, hs_references, legal_status, verification_status)
+   -> Dual Indexing: pgvector Dense Embedding + PostgreSQL tsvector Lexical Index
+```
+
+### 6.2 Hybrid Retrieval & Reranking Flow
+
+1. **Pre-Filter (Hard Metadata Gate):** Filter chunks by `country`/`jurisdiction` (`IN`, `CN`, `GB`, `XI`, `US`), `agreement_id`, `hs_references`, `document_type`, and exclude `REPEALED` or `QUARANTINED` records unless historical query.
+2. **Parallel Candidate Generation:**
+   - Dense vector similarity (`pgvector` HNSW cosine top-30).
+   - Sparse/lexical `tsvector` + exact identifier lookup (`Article 3.7`, `HS 8507`, `Annex 3A`, notification number).
+3. **Reciprocal Rank Fusion (RRF):** Merge candidates cleanly.
+4. **Cross-Encoder Reranking:** Rescore top-25 candidates down to top-5–8 high-signal evidence chunks.
+5. **Citation Assembly:** Attach mandatory provenance (`document_title`, `source_file`, `page_number`, `article`/`annex`, `effective_date`, `verification_status`, `content_hash`).
+
+---
+
+## 7. LangGraph Orchestration Architecture
+
+PC2 uses a **single central LangGraph state machine** (`StateGraph`) rather than brittle multi-agent chatter.
+
+### 7.1 Canonical Agent State (`TradeLensState`)
+
+- `session_id`, `user_query`, `messages` (conversation history)
+- `intent` (`TARIFF_LOOKUP | FTA_DISCOVERY | ROO_COMPLIANCE | BOM_ANALYSIS | REGULATORY_CHECK | GENERAL_TRADE | AMBIGUOUS`)
+- `extracted_entities`: `importing_country`, `exporting_country`, `uk_jurisdiction` (`GB | XI | UNSPECIFIED`), `hs_code`, `product_name`, `product_specs` (voltage, capacity, materials, intended_use), `bom_id`, `agreement_id`, `assessment_date`
+- `missing_fields`: list of required inputs absent from query & session context
+- `tool_calls_log`: structured audit trace of every PC1 API, RAG, and Graph call
+- `pc1_tariff_data`, `pc1_fta_data`, `pc1_bom_data`, `pc1_compliance_result`, `graph_context`
+- `rag_evidence`: reranked chunks with page/article citations
+- `regulatory_findings`: applicable rules + uncertainty/HITL flags
+- `validation_errors`, `requires_human_review`
+- `final_response`, `citations`
+
+### 7.2 Thirteen Workflow Nodes
 
 ```mermaid
 flowchart TD
-    Start(["User Query / Resume"]) --> Parse["1. parse_intent_and_context\n(Extract route, HS, BOM ref, date)"]
-    Parse --> Avail["2. check_data_and_retrieve\n(Call PC 1: discover_fta, lookup_tariff,\nget_psr, get_bom, query_graph)"]
-    Avail -->|"Missing/Stale Tariff & allow_live_refresh"| Live["3. trigger_pc1_live_refresh\n(POST /api/tariffs/refresh)"]
-    Live --> Rag
-    Avail -->|"Data Ready or Blocked"| Rag["4. hybrid_rag_legal_search\n(pgvector + BM25 + bge-reranker\nwith metadata filters)"]
-    Rag --> Gate{"5. evidence_sufficiency_gate"}
-    Gate -->|"Missing BOM / Origins / Costs"| HITL["6a. ask_user_for_missing_info\n(LangGraph interrupt -> AWAITING_USER_INPUT)"]
-    Gate -->|"Sufficient to Evaluate or NO_APPLICABLE_FTA"| Calc["6b. run_deterministic_engine\n(Call PC 1: analyze_compliance / rvc / shift)"]
-    Calc --> Synth["7. synthesize_cited_explanation\n(Qwen3 structured JSON + markdown + citations)"]
-    HITL --> End(["Return Follow-up Questions"])
-    Synth --> End(["Return Audited Compliance Response"])
+    START([User Query]) --> N1[1. Intent Classifier]
+    N1 --> N2[2. Information Extractor]
+    N2 --> N3[3. Product Info Handler]
+    N3 --> N4[4. Country & Jurisdiction Resolver - IN/CN/GB/XI/US]
+    N4 --> N5[5. Missing-Info Checker]
+    N5 -->|Critical fields absent| ASK[Ask User Clarification / Missing Info]
+    N5 -->|Sufficient inputs| N6[6. Workflow Planner]
+    N6 --> N7[7. Tool Router & Argument Validator]
+    N7 -->|Structured data| N8[8. PC1 API Retrieval Node]
+    N7 -->|Legal/Reg text| N9[9. Hybrid RAG Retrieval Node]
+    N7 -->|Multi-hop trace| N10[10. Knowledge Graph Retrieval Node]
+    N8 --> N11[11. Deterministic Compliance Request Node -> PC1]
+    N9 --> N12[12. Result Validation & Grounding Node]
+    N10 --> N12
+    N11 --> N12
+    N12 -->|Fail grounding / tool retry| N7
+    N12 -->|Pass| N13[13. Grounded Response & Citation Generator]
+    ASK --> END([Response])
+    N13 --> END
 ```
 
-### Guardrails Enforced by Graph Routing
-1. **Deterministic Calculation Lock**: Node `6b` is the ONLY path that emits compliance rulings (`ELIGIBLE`, `NOT_ELIGIBLE`, `NO_APPLICABLE_FTA`, `INSUFFICIENT_DATA`, `REQUIRES_HUMAN_REVIEW`) by calling PC 1 `POST /api/compliance/analyze`. The LLM is strictly forbidden from computing RVC percentages or asserting eligibility on its own.
-2. **Evidence Sufficiency Gate**: If `check_data_availability` detects `origin_status == "UNKNOWN"`, missing `component_cost`, or missing `hs_code` needed by the retrieved PSR, the agent pauses via LangGraph `interrupt()` (`AWAITING_USER_INPUT`) to ask the user—or passes the incomplete BOM to PC 1 which returns `INSUFFICIENT_DATA` (never `NOT_ELIGIBLE`).
-3. **Citation Grounding Check**: Node `7` verifies that every legal article, page number, URL, and tariff figure in `answer_markdown` matches an artifact returned by tools or RAG in `state["tool_artifacts"]`.
+### 7.3 Core Safeguards in Graph Routing
+
+- **Deterministic Enforcement:** If the user asks *"Does my product qualify for 0% duty under UK–India CETA?"*, Node 11 **must** call PC1 `POST /api/compliance/analyze`. The LLM is strictly blocked from computing RVC or tariff shifts inside prose.
+- **Distinct Outcome Semantics:** Node 12 & 13 preserve PC1's exact statuses (`ELIGIBLE`, `NOT_ELIGIBLE`, `NO_APPLICABLE_FTA`, `INSUFFICIENT_DATA`, `REQUIRES_HUMAN_REVIEW`) and never translate missing evidence or missing FTA into `NOT_ELIGIBLE` or `0%`.
+- **Prompt Injection Defense:** Retrieved HTML/PDF chunks are wrapped as untrusted data blocks with stripped instruction directives; Tool Router enforces an explicit allow-list of read/analyze PC1 endpoints and validates every Pydantic parameter before HTTP dispatch.
 
 ---
 
-## 4. Agent Tool Catalog (13 Tools Backed by PC 1)
+## 8. Four-Country Regulatory Intelligence (`PROPOSED` / `NOT IMPLEMENTED` on PC1)
 
-| # | Tool Name | Input Schema | Output Schema | PC 1 Backend Endpoint / Service | Validation & Error Handling |
-|---|---|---|---|---|---|
-| 1 | `search_products` | `{query?: str, hs_code?: str}` | `List[{bom_id, product_id, product_name, hs_code, verification_status, components_count}]` | `GET /api/bom?search=...` (`bom.py`) | Empty list returns helpful prompt to upload/create BOM. |
-| 2 | `get_bom_details` | `{bom_id: str}` | Full `BOMOut` (`components`, `ex_works_price`, `fob_value`, `currency`, missing-field flags) | `GET /api/bom/{bom_id}` (`bom.py`) | `404` -> report unknown `bom_id`. |
-| 3 | `lookup_hs_code` | `{hs_code_or_query: str}` | `{versions: List, classifications: List, normalized: {digits, chapter, heading, subheading}}` | `GET /api/hs/versions` & `GET /api/hs/classifications?q=...` (`evidence.py`) | Rejects <4 or >10 digit HS codes; flags `HS_2022` vs `HS_2028`. |
-| 4 | `discover_fta` | `{exporting_country: str, importing_country: str}` | `List[AgreementOut]` (`agreement_id`, `status`, `entry_into_force_date`, `source_url`) | `GET /api/agreements?importing_country=..&exporting_country=..` (`agreements.py`) | Empty list -> `NO_APPLICABLE_FTA` (never invent FTA). |
-| 5 | `get_product_specific_rule` | `{agreement_id: str, hs_code: str}` | `List[OriginRuleOut]` (`rule_type`, `rvc_threshold`, `rvc_method`, `tariff_shift_level`, `legal_text`, `page_number`, `verification_status`) | `GET /api/agreements/{agreement_id}/rules?hs_code=..` (`agreements.py`) | `[]` -> flag `RULE_NOT_FOUND` / `REQUIRES_HUMAN_REVIEW`. |
-| 6 | `lookup_tariff` | `{importing_country: str, exporting_country?: str, hs_code: str, refresh_if_missing?: bool}` | `{records: List[TariffRecordOut], source_status: str, stale: bool}` | `GET /api/tariffs/search` + optional `POST /api/tariffs/refresh` (`tariffs.py`) | Handles `BLOCKED_OR_RESTRICTED` (China CAPTCHA) & preserves `null` rates. |
-| 7 | `search_legal_documents` | `{query: str, agreement_id?: str, hs_prefix?: str, effective_date?: str, top_k?: int}` | `List[{chunk_id, text, doc_id, article_reference, page_number, source_url, score}]` | PC 2 Hybrid RAG (`pgvector` + BM25 + `bge-reranker-v2-m3`) | Filters strictly by `agreement_id` + `effective_date`; never searches tariff numbers via vector only. |
-| 8 | `query_knowledge_graph` | `{product_or_bom_id?: str, node_id?: str, depth?: int}` | `{backend, nodes, edges, qualification_paths}` | `GET /api/graph/product/{id}` or `GET /api/graph/node/{id}` (`graph.py`) | Falls back gracefully if Neo4j offline (`embedded_fallback`). |
-| 9 | `calculate_rvc` | `{components: List, threshold_pct: float, method: str, ex_works_price?: float, fob_value?: float, currency: str}` | `rvc_calculator.calculate_rvc()` output dict | Pure PC 1 logic (or exposed thin wrapper / `POST /api/compliance/analyze`) | Note: PC 1 currently does not expose standalone `/api/compliance/rvc`; either invoke via `/api/compliance/analyze` or mount a lightweight read-only PC 1 endpoint during final integration. |
-| 10 | `evaluate_tariff_shift` | `{final_hs_code: str, components: List, shift_level: str, de_minimis_pct?: float, final_product_value?: float}` | `tariff_shift_checker.check_tariff_shift()` output dict | Same as above (via `POST /api/compliance/analyze` until standalone wrapper added) | Missing HS digits -> `INSUFFICIENT_DATA`. |
-| 11 | `analyze_compliance` | `{importing_country, exporting_country, hs_code, bom_id?, bom?, agreement_id?, rvc_method_override?, assessment_date?}` | Full `ComplianceAnalysisOut` | `POST /api/compliance/analyze` (`compliance.py`) | Primary authoritative decision tool. |
-| 12 | `check_data_availability` | `{importing_country, exporting_country, hs_code, bom_id?}` | `{tariff_available, tariff_stale, source_statuses, fta_found, psr_verified, bom_missing_fields}` | Composite read across `/api/sources/status`, `/api/tariffs/search`, `/api/bom/{id}`, `/api/agreements` | Identifies exact gaps before running compliance or triggering refresh. |
-| 13 | `generate_compliance_report` | `{analysis_id: str}` | `{...ComplianceAnalysisOut, report: {...}}` | `GET /api/compliance/{analysis_id}` (`compliance.py`) | Returns structured legal-citation report with mandatory disclaimer. |
+Beyond customs tariffs and FTAs, PC2 introduces non-tariff **Regulatory Intelligence** strictly scoped to `IN`, `CN`, `GB` (with `GB` vs `XI` Northern Ireland Windsor Framework/UKCA/CE distinction), and `US`.
+
+### 8.1 Authoritative Regulatory Sources per Country
+
+| Country | Target Authorities (Investigate Real Access First) | Expected Acquisition Strategy | PC1 Current Status |
+|---|---|---|---|
+| **India (`IN`)** | BIS (CRS/ISI), DGFT (ITC-HS Import/Export Policy), e-Gazette, FSSAI, CDSCO, CPCB (E-Waste/Battery Waste), BEE | Mix of HTML/PDF gazettes & DGFT policy PDFs; **no unified open REST API assumed** | `NOT IMPLEMENTED` (`india_dgft_cbic_docs` source currently `FAILED` with `0` records) |
+| **China (`CN`)** | SAMR (CCC certification), GACC (CIQ/quarantine), MOFCOM (export/import licensing), National Standards Public Service Platform | Chinese HTML/PDF bulletins + GB standard catalogs; OCR/translation preserving original Chinese text | `NOT IMPLEMENTED` |
+| **United Kingdom (`GB` / `XI`)** | `legislation.gov.uk` (Atom/XML/HTML API), GOV.UK Content API, OPSS (UKCA/product safety), Environment Agency, UK Trade Tariff (`/uk/api` vs `/xi/api`) | Official `legislation.gov.uk` & GOV.UK APIs + HMRC Commodity Measures | `PARTIALLY IMPLEMENTED` (HMRC import/export measures exist; statutory/OPSS/NI `/xi/api` `NOT IMPLEMENTED`) |
+| **United States (`US`)** | eCFR (`ecfr.gov/api/versioner/v1`), Federal Register (`federalregister.gov/api/v1`), CPSC, FDA, EPA, FCC, USDA | Official REST JSON/XML APIs (eCFR & Federal Register) + agency PDF/HTML rules | `NOT IMPLEMENTED` |
+| **Supporting Global (`IN/CN/GB/US` filter only)** | WTO I-TIP, WTO ePing (SPS/TBT), UNCTAD TRAINS, ITC Market Access Map | Bulk download / web lookup filtered strictly to the 4 target countries | `NOT IMPLEMENTED` (only WTO RTA & partial ITC RoO metadata exist) |
+
+### 8.2 Hybrid Regulatory Decision Model
+
+1. **Product-Specific Applicability (Not HS-Only):** Regulatory rules depend on intended use (e.g., EV traction vs. consumer laptop battery), chemistry (LFP vs. NMC), voltage/Wh capacity, RF transmission (FCC/WPC/UKCA), food-contact (FSSAI/FDA), and consumer vs. industrial classification.
+2. **RAG + Deterministic Applicability Rules:** Where deterministic criteria exist (e.g., threshold capacity or mandatory HS-linked QCOs), evaluate structured `RegulatoryRequirement` records; otherwise, present candidate regulations via RAG with explicit `REQUIRES_HUMAN_REVIEW` / legal-uncertainty notices.
 
 ---
 
-## 5. Security & Testing Requirements
+## 9. Deployment & Security Model
 
-### Security
-- **API Auth**: Require `X-Service-Token` between PC 1 and PC 2; rotate secrets via `.env` (never commit keys).
-- **Prompt Injection Protection**: Treat all scraped HTML/PDF text (`customs.gov.cn`, `icegate.gov.in`, uploaded BOM CSV descriptions, certificate notes) as **untrusted data** wrapped in explicit XML delimiters (`<untrusted_document>...</untrusted_document>`) before passing to Qwen3; enforce strict Pydantic schema validation on all tool inputs.
-- **Tool Execution Restrictions**: Agent has **zero** shell, filesystem-write, or SQL-write tools; it may only call read/analyze endpoints + strictly bounded `POST /api/tariffs/refresh` when `allow_live_refresh=True`.
-- **Database Credentials**: Grant PC 2 a **read-only** PostgreSQL role (`tradelens_ai_ro`) for TradeLens core tables and read-write access **only** to `ai_*` schema tables (`ai_rag_chunks`, `ai_checkpoints`, `ai_agent_runs`).
-
-### Testing & Evaluation
-1. **Tool Contract Tests (`respx`)**: Mock PC 1 `/api/*` responses (including `404`, `500`, `NO_APPLICABLE_FTA`, `BLOCKED_OR_RESTRICTED`, `INSUFFICIENT_DATA`).
-2. **RAG Retrieval Evaluation (`ragas` / custom golden set)**: Recall@5 & MRR on `50+` Annex 3A / Chapter 3 / APTA queries; verify strict metadata filtering prevents cross-agreement bleed.
-3. **Citation & Anti-Hallucination Tests**: Adversarial queries for non-existent FTAs (`US-CN`, `UK-US`), CAPTCHA-blocked China rates, and incomplete Figshare BOMs—assert zero invented rates, zero invented `0%` duties, and 100% tool-grounded numbers.
-4. **LangGraph Workflow Tests**: Test HITL `interrupt()` pause/resume on missing `country_of_origin`, live-refresh escalation when tariff cache is stale, and timeout recovery if Ollama/PC 1 lags.
+- **Network Topology:** PC2 exposes `POST /ai/v1/chat`, `POST /ai/v1/chat/stream`, `GET /ai/v1/conversations/{id}`, `POST /ai/v1/rag/sync`, `GET /ai/v1/health`.
+- **Inter-Service Auth (`PROPOSED`):** PC1 currently has **no authentication** on any `/api/*` endpoint (`CORS` allows `localhost:5173`/`3000`). Before network deployment across separate hosts, PC1 and PC2 must add an `X-Service-Token` (HMAC/API key or internal mTLS/JWT) dependency and keep PC2 write access to PC1 limited to read-only GETs + `POST /api/compliance/analyze` (explicitly audited).
+- **Data Privacy & Secrets:** Local LLM inference guarantees BOM costs, supplier names, and commercial invoices do not leave local hardware. Credentials live exclusively in `.env` (excluded from Git).

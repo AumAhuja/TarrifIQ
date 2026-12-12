@@ -78,23 +78,30 @@ class USITCCollector(BaseTariffCollector):
         return {"name": "USITC HTS REST API", "release_date": None}
 
     def export_hts_range(self, hts_from: str, hts_to: str) -> List[Dict[str, Any]]:
-        """Call USITC /exportList?format=JSON&from=...&to=... endpoint."""
+        """Call USITC /exportList?format=JSON&from=...&to=...&styles=false endpoint."""
         resp = requests.get(
             f"{self.base_url}/exportList",
-            params={"format": "JSON", "from": hts_from, "to": hts_to},
-            timeout=self.settings.REQUEST_TIMEOUT_SECONDS,
+            params={"format": "JSON", "from": hts_from, "to": hts_to, "styles": "false"},
+            timeout=max(self.settings.REQUEST_TIMEOUT_SECONDS, 30),
         )
         resp.raise_for_status()
         data = resp.json()
         return data if isinstance(data, list) else []
 
+    def fetch_hts_chapter(self, chapter_two_digits: str) -> List[Dict[str, Any]]:
+        """Download all HTSUS lines for a 2-digit chapter (e.g. '85' -> 8500 to 8599)."""
+        ch = str(chapter_two_digits).zfill(2)
+        return self.export_hts_range(f"{ch}00", f"{ch}99")
+
     def _parse_special_for_country(self, special_text: Optional[str], exp_iso2: Optional[str]) -> Optional[str]:
         if not special_text or not exp_iso2:
             return None
         indicators = US_SPECIAL_PROGRAM_COUNTRIES.get(exp_iso2, [])
+        # Also match ISO-2 country indicator directly inside Special column parentheses per USITC General Note 3(c)
+        if exp_iso2 not in indicators and exp_iso2 not in {"IN", "CN", "GB"}:
+            indicators = [exp_iso2]
         if not indicators:
             return None
-        # Check whether any indicator for exp_iso2 appears inside parentheses e.g. "Free (A,AU,...,SG)"
         for ind in indicators:
             if re.search(rf"\b{re.escape(ind)}\b", special_text):
                 if "free" in special_text.lower():

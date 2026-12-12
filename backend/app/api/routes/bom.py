@@ -6,7 +6,7 @@ import uuid
 from typing import List, Optional
 import pandas as pd
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
-from sqlalchemy import desc, or_
+from sqlalchemy import case, desc, or_
 from sqlalchemy.orm import Session
 
 from app.database.models import BOM, BOMComponent, CatalogComponent, Product
@@ -29,7 +29,9 @@ def api_list_boms(
     if search:
         pat = f"%{search.strip()}%"
         q = q.filter(or_(BOM.product_name.ilike(pat), BOM.hs_code.ilike(pat), BOM.source_dataset.ilike(pat)))
-    return q.order_by(desc(BOM.created_at)).limit(100).all()
+    costed_rank = case((BOM.ex_works_price.isnot(None) & (BOM.ex_works_price > 0), 0), else_=1)
+    demo_rank = case((BOM.verification_status == "ILLUSTRATIVE_DEMO", 0), else_=1)
+    return q.order_by(costed_rank, demo_rank, desc(BOM.created_at)).limit(300).all()
 
 
 @router.get("/catalog/components", response_model=List[CatalogComponentOut])

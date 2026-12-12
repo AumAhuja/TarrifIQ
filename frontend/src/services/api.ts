@@ -8,6 +8,7 @@ import type {
   CurrencyRate,
   DashboardSummary,
   DataSource,
+  DatasetRegistryEntry,
   GraphResponse,
   OriginCertificate,
   OriginRule,
@@ -196,4 +197,14 @@ export const api = {
       method: 'POST',
       body: formData,
     }),
+
+  listDatasets: () => request<DatasetRegistryEntry[]>('/sources/datasets'),
+  checkDataset: (datasetId: string) =>
+    request<Record<string, any>>(`/sources/datasets/${datasetId}/check`, { method: 'POST' }),
+  fetchDataset: (datasetId: string) =>
+    request<Record<string, any>>(`/sources/datasets/${datasetId}/fetch`, { method: 'POST' }),
+  validateDataset: (datasetId: string) =>
+    request<Record<string, any>>(`/sources/datasets/${datasetId}/validate`, { method: 'POST' }),
+  getDatasetFileInfo: (datasetId: string) =>
+    request<Record<string, any>>(`/sources/datasets/${datasetId}/file`),
 }

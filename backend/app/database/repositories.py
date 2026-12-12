@@ -26,23 +26,23 @@ def upsert_tariff_record(db: Session, payload: Dict) -> Tuple[TariffRecord, bool
     """
     hs_code = payload["hs_code"]
     imp = payload["importing_country"]
+    jur = payload.get("jurisdiction")
     exp = payload.get("exporting_country")
     duty_type = payload.get("duty_type", "MFN_DUTY")
     duty_scope = payload.get("duty_scope", "IMPORT")
     content_hash = payload["content_hash"]
 
-    existing_current = (
-        db.query(TariffRecord)
-        .filter(
-            TariffRecord.importing_country == imp,
-            TariffRecord.exporting_country == exp,
-            TariffRecord.hs_code == hs_code,
-            TariffRecord.duty_type == duty_type,
-            TariffRecord.duty_scope == duty_scope,
-            TariffRecord.is_current == True,  # noqa: E712
-        )
-        .first()
+    q_existing = db.query(TariffRecord).filter(
+        TariffRecord.importing_country == imp,
+        TariffRecord.exporting_country == exp,
+        TariffRecord.hs_code == hs_code,
+        TariffRecord.duty_type == duty_type,
+        TariffRecord.duty_scope == duty_scope,
+        TariffRecord.is_current == True,  # noqa: E712
     )
+    if jur is not None:
+        q_existing = q_existing.filter(TariffRecord.jurisdiction == jur)
+    existing_current = q_existing.first()
 
     if existing_current and existing_current.content_hash == content_hash:
         # Identical snapshot already stored; update retrieved_at timestamp only

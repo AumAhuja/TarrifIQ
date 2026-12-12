@@ -2,7 +2,7 @@
 
 from pathlib import Path
 from typing import Generator
-from sqlalchemy import create_engine, event
+from sqlalchemy import create_engine, event, text
 from sqlalchemy.orm import declarative_base, sessionmaker, Session
 
 from app.config.settings import get_settings
@@ -34,10 +34,44 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine, futu
 Base = declarative_base()
 
 
+def _ensure_sqlite_columns() -> None:
+    """Safely add newly introduced columns to existing SQLite tables without losing historical rows."""
+    if not settings.DATABASE_URL.startswith("sqlite"):
+        return
+    migrations = {
+        "hs_classifications": [
+            ("section", "VARCHAR(16)"),
+            ("data_quality_tag", "VARCHAR(48) NOT NULL DEFAULT 'VERIFIED_REAL_DATA'"),
+        ],
+        "tariff_records": [
+            ("jurisdiction", "VARCHAR(16)"),
+            ("trade_program", "VARCHAR(128)"),
+            ("exemption_code", "VARCHAR(128)"),
+            ("additional_code", "VARCHAR(64)"),
+            ("data_quality_tag", "VARCHAR(48) NOT NULL DEFAULT 'VERIFIED_REAL_DATA'"),
+        ],
+        "boms": [
+            ("data_quality_tag", "VARCHAR(48) NOT NULL DEFAULT 'PUBLIC_RESEARCH_DATA'"),
+        ],
+        "bom_components": [
+            ("material", "VARCHAR(128)"),
+        ],
+    }
+    with engine.begin() as conn:
+        for table, cols in migrations.items():
+            existing = {row[1] for row in conn.execute(text(f"PRAGMA table_info({table})")).fetchall()}
+            if not existing:
+                continue
+            for col_name, col_def in cols:
+                if col_name not in existing:
+                    conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {col_name} {col_def}"))
+
+
 def init_db() -> None:
-    """Create all relational tables if they do not exist."""
+    """Create all relational tables if they do not exist and apply safe additive migrations."""
     from app.database import models  # noqa: F401
     Base.metadata.create_all(bind=engine)
+    _ensure_sqlite_columns()
 
 
 def get_db() -> Generator[Session, None, None]:

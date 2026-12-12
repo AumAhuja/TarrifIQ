@@ -1,0 +1,180 @@
+{
+  "ext_rta": {
+    "title": "Regional Trade Agreements",
+    "notes": "The WTO Regional Trade Agreements (RTA) Database is a comprehensive resource maintained by the World Trade Organization. It compiles information on all regional trade agreements officially notified by WTO Members, offering a global overview of trade arrangements in place today. Updated regularly, th",
+    "metadata_modified": "2026-12-10T06:22:39.790876",
+    "resources": [
+      {
+        "name": "Regional Trade Agreements Database",
+        "format": "HTML",
+        "url": "https://rtais.wto.org/UI/PublicMaintainRTAHome.aspx"
+      },
+      {
+        "name": "Figures on RTAs notified to the GATT/WTO and in force",
+        "format": "HTML",
+        "url": "https://rtais.wto.org/UI/publicsummarytable.aspx"
+      },
+      {
+        "name": "Graphs on RTAs notified to the GATT/WTO and in force",
+        "format": "HTML",
+        "url": "https://rtais.wto.org/UI/charts.aspx"
+      },
+      {
+        "name": "Search for an RTA",
+        "format": "HTML",
+        "url": "https://rtais.wto.org/UI/PublicSearchByCr.aspx"
+      },
+      {
+        "name": "List of all RTAs",
+        "format": "XLSX",
+        "url": "https://rtais.wto.org/UI/ExportAllRTAList.aspx"
+      },
+      {
+        "name": "RTA provisions",
+        "format": "PDF",
+        "url": "https://rtais.wto.org/USERGUIDE/Glossary_MT_Eng.pdf"
+      },
+      {
+        "name": "Regional trade agreements",
+        "format": "HTML",
+        "url": "https://www.wto.org/english/tratop_e/region_e/region_e.htm"
+      },
+      {
+        "name": "User guide",
+        "format": "PDF",
+        "url": "https://rtais.wto.org/UserGuide/User%20Guide_Eng.pdf"
+      },
+      {
+        "name": "Environmental database",
+        "format": "HTML",
+        "url": "https://edb.wto.org/notifications/14276"
+      }
+    ]
+  },
+  "ext_roo": {
+    "title": "Rules of Origin",
+    "notes": "The Rules of Origin Facilitator dataset is a comprehensive resource developed by the International Trade Centre (ITC), in collaboration with the World Trade Organization (WTO) and the World Customs Organization (WCO). It provides detailed information on rules of origin and origin-related provisions ",
+    "metadata_modified": "2026-12-10T06:22:35.289107",
+    "resources": [
+      {
+        "name": "List of preferential agreements",
+        "format": "HTML",
+        "url": "https://findrulesoforigin.org/en/home/agreements"
+      },
+      {
+        "name": "Rules of Origin Facilitator",
+        "format": "HTML",
+        "url": "https://findrulesoforigin.org/en?culture=en"
+      },
+      {
+        "name": "Notification portal",
+        "format": "HTML",
+        "url": "https://notifications.wto.org/"
+      },
+      {
+        "name": "Environmental database",
+        "format": "HTML",
+        "url": "https://edb.wto.org/notifications/15970"
+      }
+    ]
+  },
+  "ext_eping": {
+    "title": "ePing SPS & TBT Platform \u2013 Notifications and Specific Trade Concerns",
+    "notes": "The ePing SPS & TBT Platform is a comprehensive online tool that covers all Sanitary and Phytosanitary\u202f(SPS) and Technical Barriers to Trade\u202f(TBT) notifications submitted by WTO Members, the trade concerns raised in the SPS and TBT committees, and the official contact details of all national enquiry",
+    "metadata_modified": "2026-12-10T06:22:40.946548",
+    "resources": [
+      {
+        "name": "ePing SPS & TBT Platform",
+        "format": "HTML",
+        "url": "https://eping.wto.org/"
+      },
+      {
+        "name": "API for the ePing platform",
+        "format": "API",
+        "url": "https://apiportal.wto.org/api-details#api=eping&operation=members"
+      },
+      {
+        "name": "SPS gateway",
+        "format": "HTML",
+        "url": "https://www.wto.org/english/tratop_e/sps_e/sps_e.htm"
+      },
+      {
+        "name": "TBT gateway ",
+        "format": "HTML",
+        "url": "https://www.wto.org/english/tratop_e/tbt_e/tbt_e.htm"
+      },
+      {
+        "name": "Standards and Trade Development Facility (STDF)",
+        "format": "HTML",
+        "url": "https://www.standardsfacility.org/"
+      },
+      {
+        "name": "I-TIP Goods",
+        "format": "HTML",
+        "url": "http://i-tip.wto.org/goods/Default.aspx"
+      },
+      {
+        "name": "Trade Concerns Database",
+        "format": "HTML",
+        "url": "https://tradeconcerns.wto.org/"
+      },
+      {
+        "name": "Environmental database, SPS",
+        "format": "HTML",
+        "url": "https://edb.wto.org/notifications/14191"
+      },
+      {
+        "name": "Environmental database, TBT",
+        "format": "HTML",
+        "url": "https://edb.wto.org/notifications/13521"
+      }
+    ]
+  },
+  "ext_itip_1": {
+    "title": "I-TIP Goods: Non-Tariff Measures Information (1995-2021)",
+    "notes": "The Integrated Trade Intelligence Portal \u2013 Goods (I-TIP Goods) dataset offers comprehensive information on non-tariff measures (NTM) applied by World Trade Organization (WTO) Members in merchandise trade. It consolidates data from various WTO notifications and trade policy documents, providing insig",
+    "metadata_modified": "2026-12-10T06:22:21.898078",
+    "resources": [
+      {
+        "name": "I-TIP Goods",
+        "format": "HTML",
+        "url": "http://i-tip.wto.org/goods/Default.aspx"
+      },
+      {
+        "name": "I-TIP Goods: anti-dumping",
+        "format": "API",
+        "url": "https://ad-notification.wto.org/api/v2/itip/measures"
+      },
+      {
+        "name": "I-TIP Goods: countervailing",
+        "format": "API",
+        "url": "https://cv-notification.wto.org/api/v2/itip/measures"
+      },
+      {
+        "name": "I-TIP Goods: quantitative restrictions",
+        "format": "API",
+        "url": "https://qr-notification.wto.org/api/itip/qrs"
+      },
+      {
+        "name": "I-TIP Goods: import licences",
+        "format": "API",
+        "url": "https://lic-notification.wto.org/api/itip/legislations"
+      },
+      {
+        "name": "I-TIP Goods: ePing platform",
+        "format": "API",
+        "url": "https://apiportal.wto.org/api-details#api=eping&operation=members"
+      },
+      {
+        "name": "Agriculture Information Management System",
+        "format": "HTML",
+        "url": "https://agims.wto.org/"
+      },
+      {
+        "name": "Trade Concerns Database",
+        "format": "HTML",
+        "url": "https://tradeconcerns.wto.org/"
+      }
+    ]
+  }
+}

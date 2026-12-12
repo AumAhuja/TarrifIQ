@@ -61,6 +61,7 @@ def compute_tariff_content_hash(canonical_dict: Dict[str, Any]) -> str:
     """Compute SHA-256 hash over semantic tariff fields for duplicate & change detection."""
     hash_payload = {
         "importing_country": canonical_dict.get("importing_country"),
+        "jurisdiction": canonical_dict.get("jurisdiction"),
         "exporting_country": canonical_dict.get("exporting_country"),
         "country_of_origin": canonical_dict.get("country_of_origin"),
         "hs_code": canonical_dict.get("hs_code"),
@@ -135,6 +136,7 @@ def normalize_tariff_record(raw: Dict[str, Any]) -> Dict[str, Any]:
     canonical = {
         "record_id": raw.get("record_id") or str(uuid.uuid4()),
         "importing_country": imp,
+        "jurisdiction": raw.get("jurisdiction") or ("XI" if str(raw.get("importing_country", "")).strip().upper() == "XI" else imp),
         "exporting_country": exp,
         "country_of_origin": origin,
         "hs_code": hs_norm.digits,
@@ -155,6 +157,9 @@ def normalize_tariff_record(raw: Dict[str, Any]) -> Dict[str, Any]:
         "currency_or_unit_if_applicable": unit,
         "additional_duties_or_measures": measures,
         "agreement_id": raw.get("agreement_id"),
+        "trade_program": raw.get("trade_program"),
+        "exemption_code": raw.get("exemption_code"),
+        "additional_code": raw.get("additional_code"),
         "published_at": raw.get("published_at"),
         "effective_from": raw.get("effective_from"),
         "effective_to": raw.get("effective_to"),
@@ -167,6 +172,7 @@ def normalize_tariff_record(raw: Dict[str, Any]) -> Dict[str, Any]:
         "source_version": raw.get("source_version"),
         "retrieval_method": raw.get("retrieval_method") or "official_api",
         "verification_status": raw_verif,
+        "data_quality_tag": raw.get("data_quality_tag") or "VERIFIED_REAL_DATA",
         "notes": raw.get("notes"),
     }
     canonical["content_hash"] = compute_tariff_content_hash(canonical)

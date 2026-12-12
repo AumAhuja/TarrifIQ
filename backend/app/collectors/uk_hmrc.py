@@ -17,9 +17,17 @@ class UKHMRCCollector(BaseTariffCollector):
     source_name = "UK HMRC Trade Tariff API (v2)"
     country_code = "GB"
 
-    def __init__(self) -> None:
+    def __init__(self, jurisdiction: str = "GB") -> None:
         self.settings = get_settings()
-        self.base_url = self.settings.UK_HMRC_API_BASE.rstrip("/")
+        self.jurisdiction = "XI" if jurisdiction.upper() == "XI" else "GB"
+        if self.jurisdiction == "XI":
+            self.base_url = "https://www.trade-tariff.service.gov.uk/xi/api/v2"
+            self.source_id = "uk_hmrc_xi_api"
+            self.source_name = "UK HMRC Trade Tariff API v2 — Northern Ireland (XI)"
+        else:
+            self.base_url = self.settings.UK_HMRC_API_BASE.rstrip("/")
+            self.source_id = "uk_hmrc_api"
+            self.source_name = "UK HMRC Trade Tariff API (v2) — Great Britain (GB)"
         self.official_url = self.base_url
 
     def _headers(self) -> Dict[str, str]:
@@ -205,10 +213,11 @@ class UKHMRCCollector(BaseTariffCollector):
                 records.append(
                     {
                         "importing_country": "GB",
+                        "jurisdiction": self.jurisdiction,
                         "exporting_country": exp_iso2,
                         "country_of_origin": exp_iso2,
                         "hs_code": cid,
-                        "hs_nomenclature_version": "UK Global Tariff (HS 2022)",
+                        "hs_nomenclature_version": f"UK {'Northern Ireland (XI)' if self.jurisdiction == 'XI' else 'Global Tariff (GB)'} (HS 2022)",
                         "product_description": desc,
                         "duty_type": "MFN_DUTY",
                         "duty_scope": "IMPORT",
@@ -236,10 +245,11 @@ class UKHMRCCollector(BaseTariffCollector):
                     records.append(
                         {
                             "importing_country": "GB",
+                            "jurisdiction": self.jurisdiction,
                             "exporting_country": exp_iso2,
                             "country_of_origin": exp_iso2,
                             "hs_code": cid,
-                            "hs_nomenclature_version": "UK Global Tariff (HS 2022)",
+                            "hs_nomenclature_version": f"UK {'Northern Ireland (XI)' if self.jurisdiction == 'XI' else 'Global Tariff (GB)'} (HS 2022)",
                             "product_description": desc,
                             "duty_type": "PREFERENTIAL_DUTY",
                             "duty_scope": "IMPORT",
@@ -265,10 +275,11 @@ class UKHMRCCollector(BaseTariffCollector):
                     records.append(
                         {
                             "importing_country": "GB",
+                            "jurisdiction": self.jurisdiction,
                             "exporting_country": exp_iso2,
                             "country_of_origin": "GB",
                             "hs_code": cid,
-                            "hs_nomenclature_version": "UK Global Tariff (HS 2022)",
+                            "hs_nomenclature_version": f"UK {'Northern Ireland (XI)' if self.jurisdiction == 'XI' else 'Global Tariff (GB)'} (HS 2022)",
                             "product_description": desc,
                             "duty_type": "OTHER_CHARGE",
                             "duty_scope": "EXPORT",

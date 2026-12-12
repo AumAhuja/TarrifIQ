@@ -1,149 +1,143 @@
-# TradeLens — PC 1 ↔ PC 2 Integration Contract & Service Inventory
+# TradeLens — PC1 ↔ PC2 Integration Contract
 
-> **Status:** Planning / Architecture Contract (PC 1 codebase untouched).
-> **Authoritative Source of Truth:** PC 1 TradeLens Core Backend (`FastAPI`, `SQLAlchemy`, deterministic Compliance Engine, Official Source Collectors, Knowledge Graph).
+> **Scope:** Authoritative API, data access, synchronization, and security contract between **PC1** (existing TradeLens FastAPI backend) and **PC2** (`tradelens-ai` microservice).  
+> **Grounding:** Every existing endpoint, HTTP method, query/path parameter, and Pydantic schema below is verified directly against `backend/app/main.py`, `backend/app/api/routes/*.py`, and `backend/app/database/schemas.py`. Unimplemented capabilities are explicitly labeled `NOT IMPLEMENTED` or `PROPOSED`.
 
 ---
 
-## 1. Existing PC 1 Backend Service & API Inventory
+## 1. Integration Architecture & Rules
 
-All paths below are verified against the existing PC 1 repository (`backend/app/`).
+1. **Topology:** Option A — Independent Service (`PC2` calls `PC1` over HTTP REST JSON via a typed async `httpx` client).
+2. **Authoritative Source of Truth:** PC1 owns structured trade records (`backend/data/tradelens.db` / PostgreSQL) and the Knowledge Graph (`Neo4j` / `backend/data/processed/graph_fallback.json`). **PC2 must NEVER connect directly to PC1's SQLite file or PostgreSQL database for writes or reads.**
+3. **Read/Compute Separation:** PC2 retrieves tariffs, agreements, rules, BOMs, FX rates, HS nomenclature, and Knowledge Graph paths from PC1, and delegates all origin math (`RVC`, `CTH/CTSH/CC`, compliance verdict) to PC1 `POST /api/compliance/analyze`.
+4. **Authentication Current State (`NOT IMPLEMENTED`):** PC1 currently has **zero authentication or authorization middleware** (`CORSMiddleware` allows `http://localhost:5173`, `http://127.0.0.1:5173`, `http://localhost:3000`). Production or LAN deployment across PC1–PC2 requires adding `X-Service-Token` header verification (`PROPOSED`).
 
-### 1.1 Deterministic Compliance & Calculation Services (Never Duplicate on PC 2)
+---
 
-| Service / Function | File Path | Input Parameters | Output Structure | Dependencies | Error Handling | Independent Call? | HTTP Endpoint |
-|---|---|---|---|---|---|---|---|
-| `run_compliance_analysis()` | `backend/app/compliance/eligibility_service.py` | `db: Session`, `importing_country: str`, `exporting_country: str`, `hs_code: str`, `bom_id: Optional[str]`, `bom_payload: Optional[Dict]`, `product_name: Optional[str]`, `agreement_id: Optional[str]`, `rvc_method_override: Optional[str]`, `assessment_date: Optional[str]` | `{"analysis_id": str, "outcome": str}` (persists `ComplianceAnalysis` + `AssessmentEvidence` in DB) | `repositories`, `origin_rule_engine`, `currency_service`, `tariff_service` (for GB/US live MFN recovery) | Raises `ValueError` on invalid countries/HS/missing BOM ID; never returns `ELIGIBLE` when inputs missing | Yes (with DB session) | `POST /api/compliance/analyze` |
-| `evaluate_origin_rule()` | `backend/app/compliance/origin_rule_engine.py` | `rule: Dict`, `bom: Dict`, `de_minimis_pct: Optional[float]`, `rvc_method_override: Optional[str]` | `{"outcome", "rvc_result", "tariff_shift_result", "process_check_result", "missing_information", "explanation"}` | `rvc_calculator`, `tariff_shift_checker` | Pure function; emits `REQUIRES_HUMAN_REVIEW` if rule unparsed/unverified; `INSUFFICIENT_DATA` if missing fields | Yes (pure Python) | Indirect via `/api/compliance/analyze` |
-| `calculate_rvc()` | `backend/app/compliance/rvc_calculator.py` | `components: List[Dict]`, `threshold_pct: Optional[float]`, `method: Optional[str]` (`BUILD_DOWN`/`BUILD_UP`/`NET_COST`/`MAX_NOM`/`EX_WORKS`), `fob_value`, `ex_works_price`, `final_product_value`, `customs_value`, `product_currency` | `{"applicable", "status", "method", "threshold_pct", "calculated_pct", "vom", "vnm", "denominator", "formula", "missing_information", "explanation"}` | None | Pure function; returns `INSUFFICIENT_DATA` on missing costs, unknown origins, mixed currencies, or missing denominator | Yes (pure Python) | Indirect via `/api/compliance/analyze` |
-| `check_tariff_shift()` | `backend/app/compliance/tariff_shift_checker.py` | `final_hs_code: str`, `components: List[Dict]`, `shift_level: Optional[str]` (`CC`/`CTH`/`CTSH`), `de_minimis_pct: Optional[float]`, `final_product_value: Optional[float]` | `{"applicable", "status", "level", "de_minimis_applied", "failing_components", "component_checks", "missing_information", "explanation"}` | `hs_normalizer` | Pure function; returns `INSUFFICIENT_DATA` when non-originating component lacks HS digits or origin | Yes (pure Python) | Indirect via `/api/compliance/analyze` |
-| `format_compliance_report()` | `backend/app/services/report_service.py` | `analysis: ComplianceAnalysis` | Structured dict (`report_title`, `trade_route`, `outcome`, `tariff_comparison`, `rvc_result`, `tariff_shift_result`, `citations`, `explanation`, `legal_disclaimer`) | None | Pure serializer | Yes | `GET /api/compliance/{analysis_id}` |
+## 2. Complete Inventory of Existing PC1 Endpoints (`IMPLEMENTED AND VERIFIED`)
 
-### 1.2 Repository, Collector, Currency & Knowledge Graph Services
+Base URL (PC1 default): `http://localhost:8000` (API prefix `/api`, Swagger at `/docs`).
 
-| Service / Function | File Path | Inputs | Outputs | HTTP Endpoint |
+### 2.1 System & Health (`backend/app/main.py`)
+
+| Method | Path | Purpose | Response Highlights | Status |
 |---|---|---|---|---|
-| `find_applicable_agreements()` | `backend/app/database/repositories.py` | `db`, `country_a: str`, `country_b: str` | `List[Agreement]` | `GET /api/agreements?importing_country=..&exporting_country=..` |
-| `find_origin_rules_for_hs()` | `backend/app/database/repositories.py` | `db`, `agreement_id: str`, `hs_code: str` | `List[OriginRule]` (sorted by prefix specificity + `HUMAN_VERIFIED`) | `GET /api/agreements/{agreement_id}/rules?hs_code=..` |
-| `search_tariffs()` / `get_tariff_history()` | `backend/app/database/repositories.py` | `importing_country`, `exporting_country`, `hs_code`, `query`, `include_historical` | `List[TariffRecord]` / `(snapshots, changes)` | `GET /api/tariffs/search`, `GET /api/tariffs/history` |
-| `refresh_tariff_for_route()` | `backend/app/services/tariff_service.py` | `db`, `importing_country`, `hs_code`, `exporting_country`, `live_fetch: bool` | `{"source_id", "success", "status", "records_saved", "changes_detected", "records"}` | `POST /api/tariffs/refresh` |
-| `refresh_single_source()` | `backend/app/services/update_service.py` | `db`, `source_id`, `hs_code` | Source refresh status dict | `POST /api/sources/{source_id}/refresh` |
-| `convert_amount()` / `list_current_rates()` | `backend/app/services/currency_service.py` | `db`, `amount`, `from_currency`, `to_currency` | `Optional[float]` / `List[CurrencyRate]` | `GET /api/currency/rates`, `POST /api/currency/refresh` |
-| `query_product_graph()` / `get_subgraph_for_node()` | `backend/app/knowledge_graph/graph_queries.py`, `neo4j_client.py` | `product_or_bom_id: str` / `node_id: str`, `depth: int` | `{"backend", "nodes", "edges", "qualification_paths"}` | `GET /api/graph/product/{product_id}`, `GET /api/graph/node/{node_id}`, `GET /api/graph` |
+| `GET` | `/api/health` | Service health & entity counts | `{status, database_dialect, neo4j_connected, graph_backend, current_tariff_records, registered_sources, boms_count, catalog_components_count}` | `IMPLEMENTED AND VERIFIED` |
+| `GET` | `/api/countries` | Supported 4 countries + 12 routes | `List[CountryInfo]` (`iso2`, `iso3`, `name`, `customs_authority`, `primary_source_url`, `default_currency`, `supported_routes`) | `IMPLEMENTED AND VERIFIED` |
+| `GET` | `/api/dashboard/summary` | Aggregate counts, FX summary, recent changes & analyses | `{countries_supported, directional_routes_supported, tariff_records_collected, historical_snapshots_total, data_sources_total, data_sources_connected, pending_source_updates, last_successful_refresh, compliance_analyses_performed, agreements_count, origin_rules_count, products_count, boms_count, catalog_components_count, origin_certificates_count, fx_rates, graph_backend, recent_changes, recent_compliance_results}` | `IMPLEMENTED AND VERIFIED` |
 
-### 1.3 Complete Existing PC 1 HTTP Endpoint Reference
+### 2.2 Tariffs (`backend/app/api/routes/tariffs.py`)
 
-- **System**: `GET /api/health`, `GET /api/countries`, `GET /api/dashboard/summary`
-- **Tariffs**: `GET /api/tariffs/search`, `POST /api/tariffs/refresh`, `GET /api/tariffs/history`
-- **Agreements & Rules**: `GET /api/agreements`, `GET /api/agreements/{agreement_id}/rules`
-- **BOM & Catalog**: `GET /api/bom`, `GET /api/bom/{bom_id}`, `POST /api/bom`, `PUT /api/bom/{bom_id}`, `DELETE /api/bom/{bom_id}`, `POST /api/bom/upload`, `GET /api/bom/catalog/components`
-- **Compliance & Corridors**: `GET /api/compliance/corridors`, `GET /api/compliance`, `POST /api/compliance/analyze`, `GET /api/compliance/{analysis_id}`
-- **Knowledge Graph**: `GET /api/graph`, `GET /api/graph/product/{product_id}`, `GET /api/graph/node/{node_id}`, `POST /api/graph/rebuild`
-- **Data Sources**: `GET /api/sources`, `GET /api/sources/status`, `POST /api/sources/{source_id}/refresh`, `POST /api/sources/import-document`
-- **Currency, Evidence & HS**: `GET /api/currency/rates`, `POST /api/currency/refresh`, `GET /api/evidence`, `POST /api/evidence`, `POST /api/evidence/upload`, `DELETE /api/evidence/{cert_id}`, `GET /api/hs/versions`, `GET /api/hs/classifications`
+| Method | Path | Parameters / Body | Response Schema | Freshness / Provenance |
+|---|---|---|---|---|
+| `GET` | `/api/tariffs/search` | Query: `importing_country`, `exporting_country`, `hs_code`, `query`, `include_historical` (bool=false), `limit` (1–200, default 50) | `List[TariffRecordOut]` | Returns `retrieved_at`, `effective_from`, `effective_to`, `source_name`, `source_url`, `source_document`, `source_version`, `retrieval_method`, `verification_status`, `is_current` |
+| `POST` | `/api/tariffs/refresh` | Body `TariffRefreshRequest`: `{importing_country (2-3 chars), exporting_country?, hs_code (4-12 chars), live_fetch: bool=true}` | `{source_id, live_fetch, success, status, error_message, records_saved, changes_detected, records: List[TariffRecordOut]}` | Triggers live HMRC/USITC/ICEGATE/China lookup + appends `TariffChangeLog` + rebuilds KG. Errors: `400`, `500` |
+| `GET` | `/api/tariffs/history` | Query: `hs_code`, `importing_country`, `limit` (1–300, default 100) | `{snapshots: List[TariffRecordOut], changes: List[TariffChangeLogOut]}` | Preserves non-current historical snapshots and field diffs |
 
-> **Auth Status on PC 1**: Currently **no authentication or authorization middleware** is implemented on PC 1; CORS is configured via `CORS_ORIGINS`.
+> **Critical Provenance Note:** `mfn_rate` and `preferential_rate` are `float | null`. PC2 must treat `null` as unavailable/unknown, never `0%`.
+
+### 2.3 Agreements & Rules of Origin (`backend/app/api/routes/agreements.py`)
+
+| Method | Path | Parameters | Response Schema | Integration Note |
+|---|---|---|---|---|
+| `GET` | `/api/agreements` | Query: `importing_country?`, `exporting_country?` (if both supplied, filters active/pending bilateral & regional agreements containing both parties) | `List[AgreementOut]` | Includes `agreement_type`, `parties`, `status` (`IN_FORCE`, etc.), `entry_into_force_date`, `signed_date`, `tolerance_de_minimis_pct`, `default_rvc_formula`, `default_rvc_threshold`, `cumulation_notes`, `source_url`, `source_document` |
+| `GET` | `/api/agreements/{agreement_id}/rules` | Path: `agreement_id`; Query: `hs_code?` (longest HS prefix first, `HUMAN_VERIFIED` prioritized) | `List[OriginRuleOut]` | Includes `rule_type`, `rule_logic`, `rvc_threshold`, `rvc_method`, `tariff_shift_level`, `specific_manufacturing_process`, `exceptions_and_tolerances`, `legal_text`, `source_document`, `source_url`, `article_reference`, `annex_reference`, `page_number`, `clause_reference`, `confidence_score`, `verification_status`. `404` if agreement missing |
+
+### 2.4 Bill of Materials & Component Catalog (`backend/app/api/routes/bom.py`)
+
+| Method | Path | Parameters / Body | Response Schema | Notes |
+|---|---|---|---|---|
+| `GET` | `/api/bom` | Query: `search?` | `List[BOMOut]` (max 100 ordered by `created_at` desc) | Returns nested `components: List[BOMComponentOut]` |
+| `GET` | `/api/bom/catalog/components` | Query: `q?`, `category?`, `limit` (1–200, default 30) | `List[CatalogComponentOut]` | Queries 791 HuggingFace electronics components (CC BY 4.0) |
+| `GET` | `/api/bom/{bom_id}` | Path: `bom_id` | `BOMOut` (`404` if missing) | Includes `verification_status` (`ILLUSTRATIVE_DEMO`, `OFFICIAL_RESEARCH_DATASET`, `OPEN_SOURCE_HARDWARE_BOM`, `USER_ENTERED`) |
+| `POST` | `/api/bom` | Body: `BOMCreateIn` | `BOMOut` | Side effect: creates `Product` if `product_id` omitted & triggers `rebuild_knowledge_graph(db)` |
+| `PUT` | `/api/bom/{bom_id}` | Path: `bom_id`; Body: `BOMUpdateIn` | `BOMOut` | Side effect: replaces `components` if supplied & rebuilds KG |
+| `DELETE` | `/api/bom/{bom_id}` | Path: `bom_id` | `{status: "deleted", bom_id}` | Mutating endpoint — **PC2 agent must NOT call automatically without explicit user action** |
+| `POST` | `/api/bom/upload` | Multipart form: `file` (`.csv/.xlsx/.xls`), `product_name`, `hs_code`, `final_product_value?`, `ex_works_price?`, `fob_value?`, `currency="INR"` | `BOMOut` | Side effect: creates Product + BOM + rebuilds KG |
+
+### 2.5 Compliance Analysis (`backend/app/api/routes/compliance.py`)
+
+| Method | Path | Parameters / Body | Response Schema | Notes |
+|---|---|---|---|---|
+| `GET` | `/api/compliance/corridors` | None | `List[CorridorStatus]` (all 12 directional corridors) | Reports `route`, `has_fta`, `agreement_id`, `agreement_name`, `agreement_status`, `entry_into_force_date`, `origin_rules_count`, `sample_mfn_rate`, `expected_baseline_status` |
+| `GET` | `/api/compliance` | None | `List[ComplianceAnalysisOut]` (max 50) | Past assessments |
+| `POST` | `/api/compliance/analyze` | Body `ComplianceAnalyzeRequest`: `{bom_id?, bom?, importing_country, exporting_country, hs_code, product_name?, agreement_id?, rvc_method_override?, assessment_date?}` | `ComplianceAnalysisOut` | **Primary deterministic compliance endpoint for PC2.** Outcomes: `ELIGIBLE`, `NOT_ELIGIBLE`, `NO_APPLICABLE_FTA`, `INSUFFICIENT_DATA`, `REQUIRES_HUMAN_REVIEW`. Auto-attempts live GB/US tariff recovery if cached tariff missing; creates persisted analysis + `AssessmentEvidence` + rebuilds KG |
+| `GET` | `/api/compliance/{analysis_id}` | Path: `analysis_id` | `ComplianceAnalysisOut` merged with `report` object | Returns full formatted report (`format_compliance_report`) |
+
+### 2.6 Knowledge Graph (`backend/app/api/routes/graph.py`)
+
+| Method | Path | Parameters | Response | Notes |
+|---|---|---|---|---|
+| `GET` | `/api/graph` | Query: `limit_nodes` (10–500, default 180) | `{backend, neo4j_error, node_count, edge_count, nodes, edges}` | Reads from local `graph_fallback.json` (syncs from Neo4j on build) |
+| `GET` | `/api/graph/product/{product_id}` | Path: `product_id` (accepts raw ID, `product:<id>`, `bom:<id>`, `hs:<code >`) | `{backend, root_id, nodes, edges, qualification_paths}` | **Primary multi-hop KG explanation endpoint for PC2** (depth=4 traversal + textual `qualification_paths`) |
+| `GET` | `/api/graph/node/{node_id:path}` | Path: `node_id` (e.g. `fta:UK_INDIA_CETA`); Query: `depth` (1–4, default 2) | `{backend, root_id, nodes, edges}` | Subgraph around any node |
+| `POST` | `/api/graph/rebuild` | None | `{status: "rebuilt", backend, nodes, edges}` | Administrative rebuild |
+
+### 2.7 Data Sources (`backend/app/api/routes/sources.py`)
+
+| Method | Path | Parameters | Response | Notes |
+|---|---|---|---|---|
+| `GET` | `/api/sources` | None | `List[DataSourceOut]` | All 9 registered sources |
+| `GET` | `/api/sources/status` | None | `{total_sources, status_breakdown, sources}` | Freshness monitor |
+| `POST` | `/api/sources/{source_id}/refresh` | Path: `source_id`; Query: `hs_code="850760"` | `{source_id, status, ...}` | Triggers collector / CETA download + rebuilds KG |
+| `POST` | `/api/sources/import-document` | Multipart: `file`, `country`, `source_name`, `source_url` | `{status: "imported", country, file_saved, records_imported}` | Manual CBIC/GACC schedule CSV/XLSX ingestion |
+
+### 2.8 Currency, Evidence & HS Nomenclature (`backend/app/api/routes/evidence.py`)
+
+| Method | Path | Parameters / Body | Response Schema | Notes |
+|---|---|---|---|---|
+| `GET` | `/api/currency/rates` | None | `List[CurrencyRateOut]` | Latest USD-based INR, GBP, CNY, USD rates |
+| `POST` | `/api/currency/refresh` | None | `{success, source, rate_date, rates}` | Refreshes via ECB/Frankfurter or Open ER API |
+| `GET` | `/api/evidence` | Query: `bom_id?` | `List[OriginCertificateOut]` | Lists origin certificates/declarations |
+| `POST` | `/api/evidence` | Body: `OriginCertificateIn` | `OriginCertificateOut` | Metadata registration |
+| `POST` | `/api/evidence/upload` | Multipart: `file`, `document_name`, `certificate_type`, `issuing_organization`, `country`, `issue_date`, `valid_to?`, `bom_id?`, `component_name?`, `notes?` | `OriginCertificateOut` | Writes to `backend/data/evidence/` |
+| `DELETE` | `/api/evidence/{cert_id}` | Path: `cert_id` | `{status: "deleted", cert_id}` | Mutating endpoint — user-initiated only |
+| `GET` | `/api/hs/versions` | None | `List[HSVersion]` | Returns `HS_2022` (`ACTIVE`) & `HS_2028` (`SCHEDULED`) |
+| `GET` | `/api/hs/classifications` | Query: `q?` | `List[HSClassification]` (max 100) | WCO 2/4/6-digit hierarchy |
 
 ---
 
-## 2. Architecture Options Comparison: Option A vs. Option B
+## 3. Existing PC1 Limitations Affecting PC2 Integration
 
-```text
-OPTION A (Recommended): Independent AI Microservice (PC 2 -> HTTP API -> PC 1)
-  PC 1 (Core TradeLens :8000 + UI :5173)  <--- HTTP REST (JSON + X-Service-Token) --->  PC 2 (TradeLens AI Service :8100)
-                                                                                         |-- Ollama (Qwen3)
-                                                                                         |-- LangGraph Agent
-                                                                                         |-- Hybrid RAG (pgvector + BM25 + Neo4j)
-
-OPTION B: Separately Developed Module Merged into PC 1 FastAPI Process
-  Single FastAPI Process (:8000) containing /api/* + /api/ai/* + Ollama calls + Vector Retrieval
-```
-
-| Dimension | Option A: Independent AI Service | Option B: Embedded Backend Module |
-|---|---|---|
-| **Development Isolation** | Complete isolation; PC 2 experiments freely with LangGraph/Ollama/pgvector without risking PC 1 stability. | High merge-conflict risk on `main.py`, `requirements.txt`, `settings.py`, and DB sessions. |
-| **Deployment** | Independent container/GPU host (PC 2 GPU handles LLM + reranker while PC 1 runs Playwright + API). | Forces GPU/PyTorch/sentence-transformers dependencies onto PC 1 container. |
-| **API Communication** | Clean HTTP REST/SSE contract (`/ai/v1/*` calling PC 1 `/api/*`). | In-process Python calls; couples lifecycles and event loops. |
-| **Authentication** | Mutual service token (`X-Service-Token`) + user bearer forwarding when auth is added. | Shares single app auth middleware. |
-| **Database Access** | AI owns vector/checkpoint tables (`pgvector`, `langgraph_checkpoints`); reads TradeLens records via PC 1 API or read-only PostgreSQL/Neo4j replica. | Shares single SQLAlchemy engine; schema migrations tightly coupled. |
-| **Latency** | +2–10 ms per local HTTP tool call (negligible compared to 500–4000 ms LLM inference). | Zero network hop for tool calls. |
-| **Scalability** | Scale GPU inference workers independently from CPU Playwright scrapers. | Must scale heavyweight LLM + scraper together. |
-| **Maintenance & Integration** | Minimal integration effort: PC 1 frontend or API gateway simply proxies `/api/ai/*` to PC 2 URL. | Requires refactoring dependencies and async loops (Playwright sync API vs async LangGraph). |
-
-**Recommendation:** **Adopt Option A (Independent AI Service)** for PC 2 development and production deployment. Expose PC 2 via FastAPI on port `8100`; in final integration, PC 1's Vite proxy / Nginx gateway routes `/api/ai/*` to PC 2 without modifying PC 1 compliance logic.
+PC2's tool wrappers and LangGraph validation logic MUST account for these verified PC1 behaviors:
+1. **No standalone RVC or Tariff-Shift HTTP endpoints:** `rvc_calculator.py` and `tariff_shift_checker.py` exist as internal Python modules only; they are exposed exclusively via `POST /api/compliance/analyze`.
+2. **Persistence side effect on `/api/compliance/analyze`:** Every `POST /api/compliance/analyze` inserts a row into `compliance_analyses` and calls `rebuild_knowledge_graph(db)`. Do not spam this endpoint in tight retry loops or exploratory "what-if" loops without user intent.
+3. **Unreviewed Annex 3A Rules (`86/94`):** Calling `POST /api/compliance/analyze` on any HS heading other than the 6 `HUMAN_VERIFIED` CETA headings (`62`, `8471`, `8501`, `8507`, `8517`, `854143`) will return `REQUIRES_HUMAN_REVIEW` if the matched extracted rule has `verification_status = "EXTRACTED_REQUIRES_REVIEW"`.
+4. **UK GB vs. XI Gap:** `uk_hmrc.py` queries `/api/v2` (`UK_HMRC_API_BASE`), which returns Great Britain measures, and hardcodes `"importing_country": "GB"`. Northern Ireland (`/xi/api` EU Windsor Framework measures) is `NOT IMPLEMENTED` on PC1.
+5. **No Regulatory or Legal Document APIs:** `legal_documents` (`2` rows), `customs_notifications` (`0` rows), and `tariff_commitments` (`6` rows) have **no HTTP GET endpoints** on PC1.
+6. **Limited HS Classification Coverage:** `hs_classifications` currently has only **17** seeded rows. Any other HS lookup must fall back to UK HMRC / USITC tariff descriptions or RAG legal texts.
+7. **No Auth / Rate Limiting:** PC1 relies on local network trust. Do not pass untrusted end-user HTTP payloads directly through without schema validation on PC2.
 
 ---
 
-## 3. PC 1 ↔ PC 2 HTTP Communication Contract
+## 4. Missing Capabilities & Proposed Future PC1 APIs (`PROPOSED`)
 
-### 3.1 PC 2 AI Service Endpoints (Exposed by PC 2 to Frontend / PC 1 Gateway)
+To support clean production document discovery, regulatory queries, and cross-service security without breaking PC1, the following minimal additions to PC1 are `PROPOSED` (not implemented yet):
 
-1. **`POST /ai/v1/chat`** — Start or continue a compliance conversation.
-   - **Request**:
-     ```json
-     {
-       "thread_id": "optional-uuid-for-existing-conversation",
-       "message": "Does our Indian EV battery pack qualify for 0% duty when exported to the UK?",
-       "context": {
-         "exporting_country": "IN",
-         "importing_country": "GB",
-         "hs_code": "850760",
-         "bom_id": "optional-bom-uuid",
-         "assessment_date": "2026-12-11"
-       },
-       "allow_live_refresh": true
-     }
-     ```
-   - **Response (`200 OK`)**:
-     ```json
-     {
-       "run_id": "uuid",
-       "thread_id": "uuid",
-       "status": "COMPLETED | AWAITING_USER_INPUT | FAILED",
-       "answer_markdown": "...",
-       "compliance_result": {
-         "analysis_id": "uuid",
-         "outcome": "ELIGIBLE | NOT_ELIGIBLE | NO_APPLICABLE_FTA | INSUFFICIENT_DATA | REQUIRES_HUMAN_REVIEW",
-         "rule_applied_id": "UK_INDIA_CETA_PSR_8507_VERIFIED",
-         "rvc_result": {},
-         "tariff_shift_result": {},
-         "tariff_comparison": {}
-       },
-       "missing_information": [],
-       "follow_up_questions": [],
-       "citations": [
-         {
-           "source_type": "OFFICIAL_LEGAL_DOCUMENT | OFFICIAL_API | KNOWLEDGE_GRAPH | USER_BOM",
-           "title": "UK-India CETA Annex 3A",
-           "url": "https://assets.publishing.service.gov.uk/...",
-           "page_number": 26,
-           "clause_reference": "Heading 8507",
-           "verification_status": "HUMAN_VERIFIED",
-           "retrieved_at": "2026-12-11T16:04:47Z",
-           "effective_from": "2026-07-15"
-         }
-       ],
-       "tool_trace": [
-         {"tool": "discover_fta", "status": "ok", "duration_ms": 14},
-         {"tool": "analyze_compliance", "status": "ok", "duration_ms": 48}
-       ]
-     }
-     ```
-2. **`POST /ai/v1/chat/{thread_id}/resume`** — Submit missing user BOM/origin inputs when `status == "AWAITING_USER_INPUT"` (human-in-the-loop continuation).
-3. **`GET /ai/v1/runs/{run_id}`** — Retrieve async/long-running agent execution state (useful when PC 1 Playwright `INDIA_ICEGATE` live refresh takes 15–25s).
-4. **`GET /ai/v1/threads/{thread_id}`** — Retrieve full conversation history & cited tool artifacts.
-5. **`POST /ai/v1/rag/ingest`** — Trigger document ingestion/re-indexing of official PDFs/HTML/JSON from PC 1 `backend/data/agreements/` or uploaded documents.
-6. **`GET /ai/v1/health`** — Reports Ollama connectivity, active Qwen3 model, PostgreSQL/`pgvector` status, Neo4j status, and PC 1 `/api/health` reachability.
+| Endpoint (`PROPOSED`) | Method | Purpose | Needed By |
+|---|---|---|---|
+| `/api/documents` | `GET` | List registered `LegalDocument` records + approved filesystem manifest (`doc_id`, `title`, `doc_type`, `country_or_agreement`, `source_url`, `sha256_hash`, `page_count`, `verification_status`, `effective_date`, `updated_at`) | PC2 RAG Discovery (`rag/discovery.py`) |
+| `/api/documents/{doc_id}/content` | `GET` | Stream approved raw PDF/HTML/XLSX bytes or pre-verified manifest for SHA-256 hash verification & extraction | PC2 RAG Ingestion (`rag/ingestion.py`) |
+| `/api/agreements/{agreement_id}/commitments` | `GET` | Query `tariff_commitments` table (Annex 2A staging schedules, MOP %, base rates) by `hs_code`, `importing_country`, `exporting_country` | PC2 FTA Discovery & Preferential Comparison |
+| `/api/products` & `/api/products/{product_id}` | `GET` | Dedicated Product Master listing distinct from BOMs | PC2 Product Search |
+| `/api/regulatory/requirements` | `GET` | Query future `regulatory_requirements` / `customs_notifications` tables by `country`, `jurisdiction`, `hs_code`, `category` | PC2 Regulatory Workflow |
+| `/api/rvc/preview` | `POST` | Stateless RVC/tariff-shift dry-run without writing `compliance_analyses` or triggering `rebuild_knowledge_graph` | PC2 Interactive BOM Simulation |
+| `X-Service-Token` dependency | Header | Shared secret / service token validation on internal PC1↔PC2 requests | Security Boundary |
 
-### 3.2 Authentication & Error Contract
-- **Service-to-Service Auth**: Shared header `X-Service-Token: <TRADELENS_AI_SERVICE_TOKEN>` on PC 2 endpoints and optional forwarded header when PC 1 adds auth.
-- **Standard Error Payload**:
-  ```json
-  {
-    "error_code": "PC1_UNREACHABLE | SOURCE_BLOCKED | INSUFFICIENT_DATA | VALIDATION_ERROR | LLM_TIMEOUT",
-    "detail": "Human-readable explanation",
-    "recoverable": true,
-    "missing_fields": []
-  }
-  ```
-- **Non-Negotiable Error Propagation**: If PC 1 returns `NO_APPLICABLE_FTA`, `INSUFFICIENT_DATA`, `REQUIRES_HUMAN_REVIEW`, or `BLOCKED_OR_RESTRICTED` (e.g., China CAPTCHA), PC 2 MUST surface that exact status and explanation—never coercing it to `NOT_ELIGIBLE` or inventing a rate.
+**Bootstrap Interim Contract (While `/api/documents` is `NOT IMPLEMENTED`):**  
+Until PC1 exposes `GET /api/documents`, PC2 must ingest from an **explicitly approved read-only document export bundle / manifest JSON** generated from PC1's verified repositories (`backend/data/agreements/india_uk_ceta/` + `backend/data/raw/wto/WTO_AllRTAs.xlsx`), never by assuming live arbitrary filesystem access across machines and never by reading unverified/excluded files.
+
+---
+
+## 5. PC2 AI Service Outbound API Contract (`PROPOSED` for Frontend Integration)
+
+PC1's React frontend (`frontend/src/`) will call PC2 (`http://localhost:8100/ai/v1`) in Phase 8:
+
+| Method & Path (`PROPOSED`) | Request Schema | Response Schema | Purpose |
+|---|---|---|---|
+| `GET /ai/v1/health` | — | `{status, llm_backend, model_id, pc1_reachable, pgvector_ready, indexed_documents}` | Service & dependency health |
+| `POST /ai/v1/chat` | `{session_id?, message, context?: {importing_country?, exporting_country?, uk_jurisdiction?, hs_code?, bom_id?, agreement_id?}}` | `{session_id, intent, answer, compliance_outcome?, tool_calls_summary, missing_information[], citations[], requires_human_review, latency_ms}` | Grounded conversational trade intelligence |
+| `POST /ai/v1/chat/stream` | Same as `/chat` | Server-Sent Events (SSE): status events (`node_started`), final JSON payload | Streaming UX for React copilot |
+| `GET /ai/v1/conversations/{session_id}` | Path: `session_id` | `{session_id, messages[], context}` | Conversation history retrieval |
+| `POST /ai/v1/rag/sync` | `{manifest_path?, force_reindex?: bool}` | `{documents_scanned, new_indexed, updated, skipped_unchanged, quarantined}` | Controlled RAG document sync |
+| `POST /ai/v1/regulatory/assess` | `{country, jurisdiction?, hs_code?, product_name, intended_use?, specifications?}` | `{status, requirements[], rag_citations[], missing_specifications[], requires_human_review}` | 4-country product regulatory check |

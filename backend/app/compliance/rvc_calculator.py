@@ -68,7 +68,7 @@ def calculate_rvc(
         denominator = ex_works_price or fob_value or final_product_value or customs_value
         denom_label = (
             "Ex-Works Price"
-            if ex_works_price
+            if ex_works_price or denominator is None
             else ("FOB Value" if fob_value else ("Final Product Value" if final_product_value else "Customs Value"))
         )
     elif effective_method == "NET_COST":
@@ -78,7 +78,7 @@ def calculate_rvc(
         denominator = fob_value or ex_works_price or final_product_value or customs_value
         denom_label = (
             "FOB Value"
-            if fob_value
+            if fob_value or denominator is None
             else ("Ex-Works Price" if ex_works_price else ("Final Product Value" if final_product_value else "Customs Value"))
         )
 

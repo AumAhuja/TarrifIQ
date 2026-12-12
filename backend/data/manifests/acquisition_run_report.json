@@ -1,0 +1,225 @@
+{
+  "counts": {
+    "hs_classifications": 26238,
+    "hs_correlations": 171,
+    "export_control_items": 10384,
+    "tariff_records_current": 11559,
+    "uk_gb_tariffs": 63,
+    "uk_xi_tariffs": 53,
+    "agreements": 2,
+    "origin_rules": 287,
+    "tariff_commitments": 12205,
+    "legal_documents": 32,
+    "products": 266,
+    "boms_total": 268,
+    "boms_demo_isolated": 6,
+    "bom_components": 1914,
+    "catalog_components": 791,
+    "regulatory_requirements": 17,
+    "customs_notifications": 0,
+    "dataset_registry": 20
+  },
+  "knowledge_graph": {
+    "nodes": 200,
+    "edges": 255
+  },
+  "datasets": {
+    "wco_hs_2022_nomenclature": {
+      "dataset_id": "wco_hs_2022_nomenclature",
+      "acquisition_status": "AUTHENTICATION_REQUIRED",
+      "validation": {
+        "dataset_id": "wco_hs_2022_nomenclature",
+        "checked_at": "2026-12-12T03:58:36.494014+00:00",
+        "reason": "WCO Member Portal registration required for proprietary WCO machine-readable files."
+      },
+      "error": "WCO Trade Tools & HS 2022 machine-readable files require paid/member WCO authentication."
+    },
+    "wco_hs_2022_2028_correlations": {
+      "dataset_id": "wco_hs_2022_2028_correlations",
+      "acquisition_status": "DOWNLOAD_SUCCESS",
+      "validation": {
+        "dataset_id": "wco_hs_2022_2028_correlations",
+        "checked_at": "2026-12-12T03:52:56.730860+00:00",
+        "hs_correlations_in_db": 171
+      }
+    },
+    "usitc_htsus_full": {
+      "dataset_id": "usitc_htsus_full",
+      "acquisition_status": "DOWNLOAD_SUCCESS",
+      "validation": {
+        "dataset_id": "usitc_htsus_full",
+        "checked_at": "2026-12-12T03:54:46.764515+00:00",
+        "hs_classifications_in_db": 26255,
+        "us_tariff_records": 11418
+      }
+    },
+    "us_bis_ccl_part774": {
+      "dataset_id": "us_bis_ccl_part774",
+      "acquisition_status": "DOWNLOAD_SUCCESS",
+      "validation": {
+        "dataset_id": "us_bis_ccl_part774",
+        "checked_at": "2026-12-12T03:58:38.907656+00:00",
+        "ccl_eccns_in_db": 637
+      },
+      "error": null
+    },
+    "us_census_schedule_b_2026": {
+      "dataset_id": "us_census_schedule_b_2026",
+      "acquisition_status": "DOWNLOAD_SUCCESS",
+      "validation": {
+        "dataset_id": "us_census_schedule_b_2026",
+        "checked_at": "2026-12-12T03:55:27.215748+00:00",
+        "schedule_b_in_db": 9747
+      }
+    },
+    "uk_hmrc_gb_xi_tariffs": {
+      "dataset_id": "uk_hmrc_gb_xi_tariffs",
+      "acquisition_status": "DOWNLOAD_SUCCESS",
+      "validation": {
+        "dataset_id": "uk_hmrc_gb_xi_tariffs",
+        "checked_at": "2026-12-12T03:59:42.320609+00:00",
+        "uk_gb_rows": 63,
+        "uk_xi_rows": 53
+      },
+      "error": null
+    },
+    "india_icegate_cbic": {
+      "dataset_id": "india_icegate_cbic",
+      "acquisition_status": "AVAILABLE",
+      "validation": {
+        "dataset_id": "india_icegate_cbic",
+        "checked_at": "2026-12-12T03:59:42.350177+00:00"
+      },
+      "error": "ICEGATE Playwright runs on-demand per CTH; CBIC host unreachable from current network."
+    },
+    "china_mof_gacc_tariffs": {
+      "dataset_id": "china_mof_gacc_tariffs",
+      "acquisition_status": "BLOCKED_OR_RESTRICTED",
+      "validation": {
+        "dataset_id": "china_mof_gacc_tariffs",
+        "checked_at": "2026-12-12T03:59:42.378392+00:00"
+      },
+      "error": "China portal enforces image CAPTCHA (#code); MOF 2026 URL returned 502; GACC/MOFCOM timed out."
+    },
+    "wto_rta_all_rtas": {
+      "dataset_id": "wto_rta_all_rtas",
+      "acquisition_status": "DOWNLOAD_FAILED",
+      "validation": {
+        "dataset_id": "wto_rta_all_rtas",
+        "checked_at": "2026-12-12T03:59:43.412789+00:00",
+        "agreements_in_db": 2
+      },
+      "error": "Expecting value: line 1 column 1 (char 0)"
+    },
+    "uk_india_ceta_treaty_bundle": {
+      "dataset_id": "uk_india_ceta_treaty_bundle",
+      "acquisition_status": "DOWNLOAD_SUCCESS",
+      "validation": {
+        "dataset_id": "uk_india_ceta_treaty_bundle",
+        "checked_at": "2026-12-12T04:00:24.612365+00:00",
+        "ceta_origin_rules": 253,
+        "ceta_tariff_commitments": 12206
+      },
+      "error": null
+    },
+    "unescap_apta_bundle": {
+      "dataset_id": "unescap_apta_bundle",
+      "acquisition_status": "DOWNLOAD_SUCCESS",
+      "validation": {
+        "dataset_id": "unescap_apta_bundle",
+        "checked_at": "2026-12-12T04:00:50.843920+00:00",
+        "apta_rules_in_db": 34
+      },
+      "error": null
+    },
+    "bom_figshare_disassembly_95": {
+      "dataset_id": "bom_figshare_disassembly_95",
+      "acquisition_status": "DOWNLOAD_SUCCESS",
+      "validation": {
+        "dataset_id": "bom_figshare_disassembly_95",
+        "checked_at": "2026-12-12T04:00:54.039563+00:00",
+        "figshare_boms_in_db": 221
+      },
+      "error": null
+    },
+    "bom_zenodo_transience": {
+      "dataset_id": "bom_zenodo_transience",
+      "acquisition_status": "DOWNLOAD_SUCCESS",
+      "validation": {
+        "dataset_id": "bom_zenodo_transience",
+        "checked_at": "2026-12-12T04:00:54.305675+00:00",
+        "transience_boms_in_db": 21
+      },
+      "error": null
+    },
+    "bom_github_pcb_library": {
+      "dataset_id": "bom_github_pcb_library",
+      "acquisition_status": "DOWNLOAD_SUCCESS",
+      "validation": {
+        "dataset_id": "bom_github_pcb_library",
+        "checked_at": "2026-12-12T04:00:54.623387+00:00",
+        "pcb_boms_in_db": 16
+      },
+      "error": null
+    },
+    "bom_hf_electronic_components": {
+      "dataset_id": "bom_hf_electronic_components",
+      "acquisition_status": "DOWNLOAD_SUCCESS",
+      "validation": {
+        "dataset_id": "bom_hf_electronic_components",
+        "checked_at": "2026-12-12T04:00:54.702684+00:00",
+        "catalog_components_in_db": 791
+      },
+      "error": null
+    },
+    "reg_us_ecfr_federal_register": {
+      "dataset_id": "reg_us_ecfr_federal_register",
+      "acquisition_status": "DOWNLOAD_FAILED",
+      "validation": {
+        "dataset_id": "reg_us_ecfr_federal_register",
+        "checked_at": "2026-12-12T04:00:56.245297+00:00",
+        "regulatory_requirements_in_db": 6
+      },
+      "error": "400 Client Error: Bad Request for url: https://www.federalregister.gov/api/v1/documents.json?per_page=25&order=newest&conditions%5Bagencies%5D%5B%5D=trade-representative-office-of-united-states&conditions%5Bagencies%5D%5B%5D=international-trade-commission&conditions%5Bagencies%5D%5B%5D=industry-and-security-bureau&conditions%5Bagencies%5D%5B%5D=customs-and-border-protection&conditions%5Bagencies%5"
+    },
+    "reg_uk_govuk_dbt": {
+      "dataset_id": "reg_uk_govuk_dbt",
+      "acquisition_status": "DOWNLOAD_SUCCESS",
+      "validation": {
+        "dataset_id": "reg_uk_govuk_dbt",
+        "checked_at": "2026-12-12T04:01:06.813046+00:00",
+        "regulatory_requirements_in_db": 3
+      },
+      "error": null
+    },
+    "reg_in_bis_dgft_bee": {
+      "dataset_id": "reg_in_bis_dgft_bee",
+      "acquisition_status": "DOWNLOAD_SUCCESS",
+      "validation": {
+        "dataset_id": "reg_in_bis_dgft_bee",
+        "checked_at": "2026-12-12T04:01:11.535976+00:00",
+        "regulatory_requirements_in_db": 7
+      },
+      "error": "CBIC (https://www.cbic.gov.in/): unreachable from host (SSLError); CPCB (https://cpcb.nic.in/): unreachable from host (SSLError)"
+    },
+    "reg_cn_samr_gacc_mofcom": {
+      "dataset_id": "reg_cn_samr_gacc_mofcom",
+      "acquisition_status": "DOWNLOAD_SUCCESS",
+      "validation": {
+        "dataset_id": "reg_cn_samr_gacc_mofcom",
+        "checked_at": "2026-12-12T04:01:25.947844+00:00",
+        "regulatory_requirements_in_db": 1
+      },
+      "error": "GACC_English: SSLError; MOFCOM_English: SSLError"
+    },
+    "intl_wto_eping_itip_roo": {
+      "dataset_id": "intl_wto_eping_itip_roo",
+      "acquisition_status": "DOWNLOAD_SUCCESS",
+      "validation": {
+        "dataset_id": "intl_wto_eping_itip_roo",
+        "checked_at": "2026-12-12T04:01:28.844614+00:00"
+      },
+      "error": null
+    }
+  }
+}

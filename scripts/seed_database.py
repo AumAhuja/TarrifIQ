@@ -316,19 +316,20 @@ def main() -> None:
         print("ITC/APTA rules ingested:", itc_res)
 
         bom_conn = BOMDatasetConnector()
+        bom_conn.reclassify_legacy_demo_boms(db)
         hf_cnt = bom_conn.ingest_hf_component_catalog(db)
-        fig_cnt = bom_conn.ingest_figshare_disassembly_boms(db)
-        pcb_cnt = bom_conn.ingest_pcb_bom_library(db)
-        demo_cnt = bom_conn.seed_six_customs_demo_boms(db)
-        print(f"BOM Repository: HF catalog={hf_cnt}, Figshare={fig_cnt}, PCB={pcb_cnt}, Demo={demo_cnt}")
+        fig_res = bom_conn.ingest_figshare_disassembly_boms(db)
+        trans_res = bom_conn.ingest_transience_database(db)
+        pcb_res = bom_conn.ingest_pcb_bom_library(db)
+        print(f"BOM Repository: HF={hf_cnt}, Figshare={fig_res}, TRANSIENCE={trans_res}, PCB={pcb_res}")
+
+        from app.services.acquisition_manager import TradeLensDataAcquisitionManager
+
+        mgr = TradeLensDataAcquisitionManager()
+        mgr.ensure_registry_initialized(db)
+        mgr.export_manifest_json(db)
 
         seed_live_tariffs(db)
-
-        # Run initial compliance assessments on key corridors (IN->GB Eligible, CN->US No FTA)
-        ev_bom = db.query(BOM).filter(BOM.hs_code == "850760", BOM.verification_status == "ILLUSTRATIVE_DEMO").first()
-        if ev_bom and db.query(BOM).count() > 0:
-            run_compliance_analysis(db, importing_country="GB", exporting_country="IN", hs_code="850760", bom_id=ev_bom.bom_id, assessment_date="2026-12-11")
-            run_compliance_analysis(db, importing_country="US", exporting_country="CN", hs_code="850760", bom_id=ev_bom.bom_id, assessment_date="2026-12-11")
 
         summary = rebuild_knowledge_graph(db)
         print("Knowledge Graph rebuilt:", summary)

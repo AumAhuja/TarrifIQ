@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import {
   Upload,
   Plus,
@@ -19,6 +19,8 @@ import type { BOMComponent, CatalogComponent } from '../types'
 
 export const BOMAnalyzer: React.FC = () => {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const requestedBomId = searchParams.get('bomId')
   const { data: boms, reload } = useAsync(() => api.listBoms(), [])
   const [selectedBomId, setSelectedBomId] = useState<string>('')
   const [productName, setProductName] = useState('EV Lithium-Ion Battery Pack (48V/100Ah)')
@@ -51,11 +53,19 @@ export const BOMAnalyzer: React.FC = () => {
   const [certCountry, setCertCountry] = useState('IN')
 
   useEffect(() => {
-    if (boms && boms.length > 0 && !selectedBomId) {
+    if (!boms || boms.length === 0) return
+    if (requestedBomId) {
+      const target = boms.find((b) => b.bom_id === requestedBomId)
+      if (target && target.bom_id !== selectedBomId) {
+        loadBomIntoForm(target)
+        return
+      }
+    }
+    if (!selectedBomId) {
       const first = boms.find((b) => b.hs_code === '850760') || boms[0]
       loadBomIntoForm(first)
     }
-  }, [boms, selectedBomId])
+  }, [boms, selectedBomId, requestedBomId])
 
   const loadBomIntoForm = (found: any) => {
     setSelectedBomId(found.bom_id)
@@ -226,6 +236,61 @@ export const BOMAnalyzer: React.FC = () => {
     setComponents((prev) => prev.map((row, i) => (i === idx ? { ...row, [field]: val } : row)))
   }
 
+  const applyIllustrativeTemplate = () => {
+    const updatedRows = components.map((row, i) => {
+      const nameLow = (row.component_name || '').toLowerCase()
+      const inferredHs =
+        row.hs_code ||
+        (nameLow.includes('casing') || nameLow.includes('case') || nameLow.includes('housing')
+          ? '392690'
+          : nameLow.includes('charger') || nameLow.includes('power') || nameLow.includes('adapter')
+          ? '850440'
+          : nameLow.includes('drive') || nameLow.includes('cd') || nameLow.includes('optical')
+          ? '847170'
+          : nameLow.includes('board') || nameLow.includes('pcb')
+          ? '853400'
+          : '854390')
+      const isDomestic =
+        i % 2 === 0 ||
+        nameLow.includes('casing') ||
+        nameLow.includes('case') ||
+        nameLow.includes('assembly') ||
+        nameLow.includes('other')
+      const mass = row.component_mass && row.component_mass > 0 ? row.component_mass : 250
+      const draftCost =
+        row.component_cost !== null && row.component_cost !== undefined
+          ? row.component_cost
+          : Math.max(10, Math.round((mass * (currency === 'INR' ? 12 : 0.18)) * 100) / 100)
+      const originStatus =
+        row.origin_status && row.origin_status !== 'UNKNOWN'
+          ? row.origin_status
+          : isDomestic
+          ? 'ORIGINATING'
+          : 'NON_ORIGINATING'
+      const coo = row.country_of_origin || (isDomestic ? exportingCountry : 'CN')
+      return {
+        ...row,
+        hs_code: inferredHs,
+        supplier_country: row.supplier_country || coo,
+        country_of_origin: coo,
+        component_cost: draftCost,
+        origin_status: originStatus,
+        manufacturing_process:
+          row.manufacturing_process ||
+          (isDomestic ? `Domestic fabrication & testing (${exportingCountry})` : 'Imported sub-assembly'),
+      }
+    })
+    const draftSum = updatedRows.reduce((s, r) => s + (r.component_cost || 0), 0)
+    setComponents(updatedRows)
+    if (exWorksPrice <= 0) {
+      setExWorksPrice(Math.max(100, Math.round(draftSum * 1.45)))
+    }
+    setVerificationStatus('ILLUSTRATIVE_DEMO')
+    setMessage(
+      'Applied Illustrative Commercial Draft values (non-official estimates). Review/adjust costs and Countries of Origin, then click Evaluate FTA.'
+    )
+  }
+
   const addRow = () => {
     setComponents((prev) => [
       ...prev,
@@ -253,23 +318,46 @@ export const BOMAnalyzer: React.FC = () => {
     setBusy(true)
     setMessage(null)
     try {
-      const analysis = await api.analyzeCompliance({
-        importing_country: importingCountry,
-        exporting_country: exportingCountry,
-        hs_code: hsCode,
-        product_name: productName,
-        assessment_date: new Date().toISOString().slice(0, 10),
-        bom: {
+      let targetBomId = selectedBomId
+      if (selectedBomId) {
+        await api.updateBom(selectedBomId, {
           product_name: productName,
           hs_code: hsCode,
-          final_product_value: exWorksPrice > 0 ? exWorksPrice : undefined,
           ex_works_price: exWorksPrice > 0 ? exWorksPrice : undefined,
+          final_product_value: exWorksPrice > 0 ? exWorksPrice : undefined,
           fob_value: exWorksPrice > 0 ? exWorksPrice : undefined,
           currency,
-          is_sample: false,
           components,
-        },
-      })
+        })
+      }
+      const analysis = await api.analyzeCompliance(
+        targetBomId
+          ? {
+              bom_id: targetBomId,
+              importing_country: importingCountry,
+              exporting_country: exportingCountry,
+              hs_code: hsCode,
+              product_name: productName,
+              assessment_date: new Date().toISOString().slice(0, 10),
+            }
+          : {
+              importing_country: importingCountry,
+              exporting_country: exportingCountry,
+              hs_code: hsCode,
+              product_name: productName,
+              assessment_date: new Date().toISOString().slice(0, 10),
+              bom: {
+                product_name: productName,
+                hs_code: hsCode,
+                final_product_value: exWorksPrice > 0 ? exWorksPrice : undefined,
+                ex_works_price: exWorksPrice > 0 ? exWorksPrice : undefined,
+                fob_value: exWorksPrice > 0 ? exWorksPrice : undefined,
+                currency,
+                is_sample: false,
+                components,
+              },
+            }
+      )
       await reload()
       navigate(`/compliance?analysisId=${analysis.analysis_id}`)
     } catch (err) {
@@ -475,9 +563,12 @@ export const BOMAnalyzer: React.FC = () => {
             <div className="flex gap-1.5">
               <input
                 type="number"
-                value={exWorksPrice}
-                onChange={(e) => setExWorksPrice(Number(e.target.value))}
-                className="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-2 text-sm font-mono text-slate-100"
+                value={exWorksPrice || ''}
+                placeholder="Required for RVC"
+                onChange={(e) => setExWorksPrice(e.target.value === '' ? 0 : Number(e.target.value))}
+                className={`w-full rounded-lg bg-slate-900 border px-2.5 py-2 text-sm font-mono ${
+                  exWorksPrice <= 0 ? 'border-amber-500/60 text-amber-300' : 'border-slate-700 text-slate-100'
+                }`}
               />
               <select
                 value={currency}
@@ -537,13 +628,26 @@ export const BOMAnalyzer: React.FC = () => {
 
         <div className="rounded-xl bg-[#0f172a] border border-slate-800/90 p-5 flex flex-col justify-between gap-3">
           {missingOriginRows.length > 0 || missingCostRows.length > 0 || exWorksPrice <= 0 ? (
-            <div className="flex items-start gap-2.5 text-xs text-amber-300">
-              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-              <span>
-                Validation warning: {missingOriginRows.length} missing origin, {missingCostRows.length} missing cost
-                {exWorksPrice <= 0 ? ', final value missing' : ''}. Compliance engine will return{' '}
-                <em>INSUFFICIENT DATA</em> if required by the rule.
-              </span>
+            <div className="space-y-2">
+              <div className="flex items-start gap-2.5 text-xs text-amber-300">
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>
+                  Validation warning: {missingOriginRows.length} missing origin, {missingCostRows.length} missing cost
+                  {exWorksPrice <= 0 ? ', Ex-Works/FOB value missing' : ''}.{' '}
+                  {sourceDataset || verificationStatus === 'OFFICIAL_RESEARCH_DATASET'
+                    ? 'Disassembly research BOMs include physical weights only — fill commercial costs, Ex-Works/FOB price, and component origins below before evaluating FTA clearance.'
+                    : 'Compliance engine will return INSUFFICIENT DATA if required by the rule.'}
+                </span>
+              </div>
+              {components.length > 0 && (
+                <button
+                  type="button"
+                  onClick={applyIllustrativeTemplate}
+                  className="w-full px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-200 text-xs font-medium transition-colors"
+                >
+                  Apply Illustrative Commercial Draft (Fill Missing Costs &amp; Origins)
+                </button>
+              )}
             </div>
           ) : (
             <div className="flex items-start gap-2.5 text-xs text-teal-300">
@@ -634,8 +738,10 @@ export const BOMAnalyzer: React.FC = () => {
                       <input
                         value={c.hs_code || ''}
                         onChange={(e) => updateRow(idx, 'hs_code', e.target.value)}
-                        placeholder="850760"
-                        className="w-24 bg-slate-900/80 border border-slate-700/80 rounded px-2 py-1 font-mono text-cyan-300"
+                        placeholder="HS code"
+                        className={`w-24 bg-slate-900/80 border rounded px-2 py-1 font-mono ${
+                          !c.hs_code ? 'border-amber-500/60 text-amber-300' : 'border-slate-700/80 text-cyan-300'
+                        }`}
                       />
                     </td>
                     <td className="px-3 py-2.5">
@@ -660,11 +766,15 @@ export const BOMAnalyzer: React.FC = () => {
                       <input
                         type="number"
                         value={c.component_cost ?? ''}
-                        placeholder="NULL"
+                        placeholder="Cost req."
                         onChange={(e) =>
                           updateRow(idx, 'component_cost', e.target.value === '' ? null : Number(e.target.value))
                         }
-                        className="w-24 bg-slate-900/80 border border-slate-700/80 rounded px-2 py-1 font-mono text-slate-100"
+                        className={`w-24 bg-slate-900/80 border rounded px-2 py-1 font-mono ${
+                          c.component_cost === null || c.component_cost === undefined
+                            ? 'border-amber-500/60 text-amber-300'
+                            : 'border-slate-700/80 text-slate-100'
+                        }`}
                       />
                     </td>
                     <td className="px-3 py-2.5 font-mono text-slate-400">

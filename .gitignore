@@ -24,6 +24,7 @@ backend/data/processed/graph_fallback.json
 backend/data/raw/bom_datasets/hf_electronic_components.json
 backend/data/evidence/
 *.db
+*.db.bak
 *.sqlite
 *.log
 

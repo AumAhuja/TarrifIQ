@@ -1,11 +1,16 @@
-"""BOM Dataset Connector ingesting Figshare Disassembly (95 products), HuggingFace (791 components), GitHub PCB BOMs, and 6 domain BOMs."""
+"""BOM Dataset Connector ingesting real open-access BOM datasets (Figshare 95, TRANSIENCE, GitHub PCB BOM Library, HF 791)."""
 
 import csv
+import hashlib
 import json
-import pathlib
+import re
 import uuid
-from typing import Any, Dict, List
+import xml.etree.ElementTree as ET
+import zipfile
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
 import pandas as pd
+import requests
 from sqlalchemy.orm import Session
 
 from app.config.settings import DATA_DIR
@@ -13,7 +18,6 @@ from app.database.models import BOM, BOMComponent, CatalogComponent, Product, Su
 
 BOM_RAW_DIR = DATA_DIR / "raw" / "bom_datasets"
 PCB_RAW_DIR = DATA_DIR / "raw" / "pcb_bom_library"
-
 
 CATEGORY_TO_HS = {
     "RF Receivers, Transceivers": "854239",
@@ -25,22 +29,147 @@ CATEGORY_TO_HS = {
     "Power Management": "854239",
 }
 
+FIGSHARE_SHEET_HS = {
+    "basic mobile phone": ("851713", "Basic Mobile Phone"),
+    "blu-ray player": ("852190", "Blu-ray Player"),
+    "crt monitor": ("852842", "CRT Monitor"),
+    "crt tv": ("852872", "CRT Television"),
+    "dvd player": ("852190", "DVD Player"),
+    "traditional desktop": ("847141", "Desktop Computer"),
+    "integrated desktop": ("847141", "Integrated Desktop Computer"),
+    "desktop": ("847141", "Desktop Computer"),
+    "digital camcorder": ("852589", "Digital Camcorder"),
+    "digital camera": ("852589", "Digital Camera"),
+    "digital camcorders & camera": ("852589", "Digital Camcorder / Camera"),
+    "drone": ("880622", "Unmanned Aircraft / Drone"),
+    "e-reader": ("854370", "Electronic Book Reader"),
+    "fitness tracker": ("851762", "Wearable Fitness Tracker"),
+    "gaming console": ("950450", "Video Game Console"),
+    "laptop": ("847130", "Laptop / Portable Computer"),
+    "lcd monitor": ("852852", "LCD Monitor"),
+    "lcd tv": ("852872", "LCD Television"),
+    "led tv": ("852872", "LED Television"),
+    "led monitor": ("852852", "LED Monitor"),
+    "led tv & monitor": ("852852", "LED TV / Monitor"),
+    "mp3 player": ("851981", "Portable MP3 Media Player"),
+    "netbook": ("847130", "Netbook Portable Computer"),
+    "plasma tv": ("852872", "Plasma Television"),
+    "printer": ("844332", "Computer Printer"),
+    "smartphone": ("851713", "Smartphone"),
+    "smart & non-smart thermostat": ("903210", "Thermostat"),
+    "tablet": ("847130", "Tablet Computer"),
+    "vcr": ("852110", "Videocassette Recorder"),
+}
+
+MATERIAL_HS_HINTS = {
+    "aluminum": "760612",
+    "aluminium": "760612",
+    "copper": "740911",
+    "steel": "720839",
+    "plastic": "392690",
+    "casing": "392690",
+    "housing": "392690",
+    "chassis": "847330",
+    "li-ion battery": "850760",
+    "battery": "850760",
+    "pcb": "853400",
+    "flat panel glass": "700719",
+    "crt glass": "701120",
+    "other glass": "702000",
+    "display": "852411",
+    "screen": "852411",
+    "board": "853400",
+    "motherboard": "853400",
+    "fan": "841459",
+    "hard drive": "847170",
+    "cd tray": "847170",
+    "optical": "847170",
+    "storage": "847170",
+    "keyboard": "847160",
+    "charger": "850440",
+    "adapter": "850440",
+    "power supply": "850440",
+    "heatsink": "761699",
+    "heat sink": "761699",
+    "speaker": "851829",
+    "camera": "852589",
+    "sensor": "903180",
+    "cable": "854442",
+    "wire": "854442",
+}
+
+
+def _guess_component_hs(text: str) -> Optional[str]:
+    low = text.lower()
+    for kw, hs in MATERIAL_HS_HINTS.items():
+        if kw in low:
+            return hs
+    return None
+
+
+def _parse_ods_rows(ods_path: Path) -> List[List[str]]:
+    """Parse an OpenDocument Spreadsheet (.ods) using stdlib zipfile + XML without external dependencies."""
+    rows_out: List[List[str]] = []
+    ns = {
+        "table": "urn:oasis:names:tc:opendocument:xmlns:table:1.0",
+        "text": "urn:oasis:names:tc:opendocument:xmlns:text:1.0",
+    }
+    with zipfile.ZipFile(ods_path, "r") as zf:
+        xml_bytes = zf.read("content.xml")
+    root = ET.fromstring(xml_bytes)
+    for row_el in root.findall(".//table:table-row", ns):
+        row_vals: List[str] = []
+        for cell in row_el.findall("table:table-cell", ns):
+            rep = int(cell.attrib.get(f"{{{ns['table']}}}number-columns-repeated", "1") or "1")
+            txt = " ".join("".join(p.itertext()) for p in cell.findall("text:p", ns)).strip()
+            for _ in range(min(rep, 20)):
+                row_vals.append(txt)
+        if any(row_vals):
+            rows_out.append(row_vals)
+    return rows_out
+
 
 class BOMDatasetConnector:
-    """Ingests real open-access BOM & electronic component datasets plus 6 core trade compliance product BOMs."""
+    """Ingests real open-access BOM & electronic component datasets and manages demo isolation."""
 
-    def ingest_hf_component_catalog(self, db: Session, max_items: int = 791) -> int:
+    def reclassify_legacy_demo_boms(self, db: Session) -> int:
+        """
+        Ensure legacy illustrative demo BOMs remain isolated in a clearly labeled DEMO namespace
+        rather than appearing as verified production records.
+        """
+        updated = 0
+        for bom in db.query(BOM).filter(BOM.verification_status == "ILLUSTRATIVE_DEMO").all():
+            bom.data_quality_tag = "ILLUSTRATIVE_DEMO_DATA"
+            if bom.source_dataset and not bom.source_dataset.startswith("DEMO_NAMESPACE::"):
+                bom.source_dataset = f"DEMO_NAMESPACE::{bom.source_dataset}"
+            updated += 1
+        db.commit()
+        return updated
+
+    def ingest_hf_component_catalog(self, db: Session, max_items: int = 1000) -> int:
+        """Verify/download and ingest HuggingFace mdnh/electronic-components-supply-chain (CC BY 4.0)."""
+        BOM_RAW_DIR.mkdir(parents=True, exist_ok=True)
         hf_path = BOM_RAW_DIR / "hf_electronic_components.json"
         if not hf_path.exists():
-            return 0
-        if db.query(CatalogComponent).count() > 0:
-            return db.query(CatalogComponent).count()
+            # Download dataset_clean.json directly from HuggingFace dataset repo
+            url = "https://huggingface.co/datasets/mdnh/electronic-components-supply-chain/resolve/main/dataset_clean.json"
+            resp = requests.get(url, timeout=45, headers={"User-Agent": "TradeLens/2.0"})
+            resp.raise_for_status()
+            hf_path.write_bytes(resp.content)
 
+        existing_cnt = db.query(CatalogComponent).count()
         records = json.loads(hf_path.read_text(encoding="utf-8"))
-        seen_suppliers = set()
+        if existing_cnt >= len(records):
+            return existing_cnt
+
+        existing_mpns = {c.mpn for c in db.query(CatalogComponent.mpn).all() if c.mpn}
+        seen_suppliers = {s.supplier_name for s in db.query(Supplier.supplier_name).all()}
         inserted = 0
 
         for item in records[:max_items]:
+            mpn = item.get("mpn")
+            if mpn and mpn in existing_mpns:
+                continue
             suppliers = item.get("suppliers") or []
             first_price = None
             total_stock = 0
@@ -58,23 +187,22 @@ class BOMDatasetConnector:
                 sname = s.get("name")
                 if sname and sname not in seen_suppliers:
                     seen_suppliers.add(sname)
-                    if not db.query(Supplier).filter(Supplier.supplier_name == sname).first():
-                        db.add(
-                            Supplier(
-                                supplier_name=sname,
-                                supplier_country=None,  # Distributor HQ != component country of origin
-                                source_dataset="mdnh/electronic-components-supply-chain",
-                                verification_status="OFFICIAL_RESEARCH_DATASET",
-                            )
+                    db.add(
+                        Supplier(
+                            supplier_name=sname,
+                            supplier_country=None,
+                            source_dataset="huggingface:mdnh/electronic-components-supply-chain",
+                            verification_status="PUBLIC_RESEARCH_DATA",
                         )
+                    )
 
             cat = item.get("category") or ""
             suggested_hs = next((hs for k, hs in CATEGORY_TO_HS.items() if k.lower() in cat.lower()), "854239")
 
             db.add(
                 CatalogComponent(
-                    mpn=item.get("mpn"),
-                    component_name=item.get("mpn") or item.get("description") or "Electronic Component",
+                    mpn=mpn,
+                    component_name=mpn or item.get("description") or "Electronic Component",
                     manufacturer=item.get("manufacturer"),
                     manufacturer_country=item.get("manufacturer_country"),
                     category=cat,
@@ -87,362 +215,464 @@ class BOMDatasetConnector:
                     confidence_score=item.get("confidence_score"),
                     risk_score=item.get("risk_score"),
                     source_dataset="huggingface:mdnh/electronic-components-supply-chain",
-                    attribution="CC BY 4.0 (mdnh/electronic-components-supply-chain; underlying Nexar/Octopart metadata subject to source terms). Manufacturer country != Country of Origin.",
+                    attribution="CC BY 4.0 (mdnh/electronic-components-supply-chain; Nexar/Octopart terms apply). Manufacturer country != legal country of origin.",
                     suggested_hs_code=suggested_hs,
                 )
             )
+            if mpn:
+                existing_mpns.add(mpn)
             inserted += 1
 
         db.commit()
-        return inserted
+        return db.query(CatalogComponent).count()
 
-    def ingest_figshare_disassembly_boms(self, db: Session) -> int:
+    def ingest_figshare_disassembly_boms(self, db: Session) -> Dict[str, int]:
         """
-        Parse representative consumer electronic products from Disassembly_Detail_June2020.xlsx
-        (DOI: 10.6084/m9.figshare.12513695 / 11306792).
-        Preserves exact mass (g) measurements; leaves missing cost/supplier/origin as NULL/UNKNOWN.
+        Reconcile BOTH Figshare Disassembly workbooks (Disassembly_Detail_June2020.xlsx & Product_Bill_of_Materials_June2020.xlsx)
+        and import ALL 95 reported consumer electronics products, preserving mass (g) and materials with NULL costs / UNKNOWN origins.
         """
-        xlsx_path = BOM_RAW_DIR / "Disassembly_Detail_June2020.xlsx"
-        if not xlsx_path.exists():
-            return 0
+        detail_path = BOM_RAW_DIR / "Disassembly_Detail_June2020.xlsx"
+        pbom_path = BOM_RAW_DIR / "Product_Bill_of_Materials_June2020.xlsx"
+        if not detail_path.exists() and not pbom_path.exists():
+            return {"products_added": 0, "total_figshare_boms": 0}
 
-        target_sheets = [
-            ("Laptop", "847130", "Portable automatic data processing machines (Laptop)"),
-            ("Smartphone", "851713", "Smartphones (Disassembly empirical BOM)"),
-            ("Tablet ", "847130", "Tablet computing device (Disassembly empirical BOM)"),
-            ("Drone ", "880622", "Unmanned aircraft / Drone (Disassembly empirical BOM)"),
-            ("Gaming console", "950450", "Video game console (Disassembly empirical BOM)"),
-        ]
-        created = 0
-        for sheet_name, hs_code, desc in target_sheets:
-            try:
-                df = pd.read_excel(xlsx_path, sheet_name=sheet_name)
-            except Exception:
-                continue
+        existing_names = {
+            b.product_name.replace(" [Disassembly]", "").strip().lower()
+            for b in db.query(BOM).filter(BOM.source_dataset.like("%figshare%")).all()
+        }
+        added = 0
 
-            # Find header row containing 'Product name' and 'Component'
-            header_idx = None
-            for idx, row in df.iterrows():
-                vals = [str(v).strip().lower() for v in row.values]
-                if "product name" in vals and "component" in vals:
-                    header_idx = idx
-                    break
-            if header_idx is None:
-                continue
+        # 1. Extract all component-level disassembly products from Disassembly_Detail_June2020.xlsx
+        if detail_path.exists():
+            xl = pd.ExcelFile(detail_path)
+            for sheet_name in xl.sheet_names:
+                key = sheet_name.strip().lower()
+                hs_code, cat_label = FIGSHARE_SHEET_HS.get(key, ("854370", sheet_name.strip()))
+                df = pd.read_excel(xl, sheet_name=sheet_name)
 
-            headers = [str(v).strip() for v in df.iloc[header_idx].values]
-            sub = df.iloc[header_idx + 1 :].copy()
-            sub.columns = headers
-
-            # Take first complete product block from this sheet
-            current_product = None
-            components: List[Dict[str, Any]] = []
-            for _, row in sub.iterrows():
-                pname = str(row.get("Product name") or "").strip()
-                comp_name = str(row.get("Component") or "").strip()
-                if pname and pname.lower() != "nan":
-                    if current_product and components:
+                header_idx = None
+                for idx, row in df.iterrows():
+                    vals = [str(v).strip().lower() for v in row.values]
+                    if "product name" in vals and "component" in vals:
+                        header_idx = idx
                         break
-                    current_product = pname
-                if not current_product or not comp_name or comp_name.lower() in {"nan", "total mass (g)"}:
-                    if comp_name.lower() == "total mass (g)" and components:
-                        break
+                if header_idx is None:
                     continue
 
-                mass_raw = row.get("Total mass (g)")
-                try:
-                    mass_val = float(mass_raw) if pd.notna(mass_raw) else None
-                except Exception:
-                    mass_val = None
+                headers = [str(v).strip() for v in df.iloc[header_idx].values]
+                sub = df.iloc[header_idx + 1 :].copy()
+                sub.columns = headers
 
-                # Infer approximate component HS only as suggested classification or leave None
-                comp_hs = None
-                cl = comp_name.lower()
-                if "battery" in cl:
-                    comp_hs = "850760"
-                elif "display" in cl or "screen" in cl:
-                    comp_hs = "852411"
-                elif "board" in cl or "pcb" in cl or "motherboard" in cl:
-                    comp_hs = "853400"
-                elif "fan" in cl:
-                    comp_hs = "841459"
-                elif "hard drive" in cl or "storage" in cl:
-                    comp_hs = "847170"
-                elif "keyboard" in cl:
-                    comp_hs = "847160"
+                current_product: Optional[str] = None
+                product_blocks: List[Tuple[str, List[Dict[str, Any]]]] = []
+                components: List[Dict[str, Any]] = []
 
-                components.append(
-                    {
-                        "component_name": comp_name,
-                        "hs_code": comp_hs,
-                        "component_cost": None,  # Disassembly dataset has mass, not cost!
-                        "currency": "USD",
-                        "quantity": 1.0,
-                        "unit": "assembly",
-                        "component_mass": mass_val,
-                        "mass_unit": "g",
-                        "origin_status": "UNKNOWN",
-                        "evidence_reference": f"Figshare DOI 10.6084/m9.figshare.12513695 ({sheet_name.strip()} sheet)",
-                        "verification_status": "OFFICIAL_RESEARCH_DATASET",
-                    }
-                )
+                for _, row in sub.iterrows():
+                    pname = str(row.get("Product name") or "").strip()
+                    comp_name = str(row.get("Component") or "").strip()
+                    if pname and pname.lower() != "nan":
+                        if current_product and components:
+                            product_blocks.append((current_product, components))
+                            components = []
+                        current_product = pname
+                    if not current_product or not comp_name or comp_name.lower() == "nan":
+                        continue
+                    if comp_name.lower().startswith("total"):
+                        continue
 
-            if current_product and components:
-                existing = db.query(BOM).filter(BOM.product_name == f"{current_product} [Disassembly]").first()
-                if not existing:
-                    prod_id = str(uuid.uuid4())
+                    mass_raw = row.get("Total mass (g)")
+                    try:
+                        mass_val = float(mass_raw) if pd.notna(mass_raw) else None
+                    except Exception:
+                        mass_val = None
+
+                    mat_val = str(row.get("Primary material") or row.get("Material") or "").strip()
+                    if mat_val.lower() == "nan":
+                        mat_val = ""
+
+                    components.append(
+                        {
+                            "component_name": comp_name[:250],
+                            "hs_code": _guess_component_hs(comp_name),
+                            "component_cost": None,
+                            "currency": "USD",
+                            "quantity": 1.0,
+                            "unit": "assembly",
+                            "component_mass": mass_val,
+                            "mass_unit": "g",
+                            "material": mat_val or None,
+                            "origin_status": "UNKNOWN",
+                            "evidence_reference": f"Figshare DOI 10.6084/m9.figshare.12513695 ({sheet_name.strip()} detail)",
+                            "verification_status": "OFFICIAL_RESEARCH_DATASET",
+                        }
+                    )
+                if current_product and components:
+                    product_blocks.append((current_product, components))
+
+                for prod_name, comps in product_blocks:
+                    norm_name = prod_name.strip().lower()
+                    if norm_name in existing_names:
+                        continue
+                    existing_names.add(norm_name)
+                    pid = str(uuid.uuid4())
+                    full_title = f"{prod_name} [Disassembly]"
                     db.add(
                         Product(
-                            product_id=prod_id,
-                            product_name=f"{current_product} [Disassembly]",
-                            product_description=desc,
+                            product_id=pid,
+                            product_name=full_title[:250],
+                            product_description=f"{cat_label} — Empirical disassembly BOM (Babbitt et al., Scientific Data 2020).",
                             hs_code=hs_code,
-                            category=sheet_name.strip(),
+                            category=cat_label,
                             source_dataset="Figshare DOI:10.6084/m9.figshare.12513695",
                             verification_status="OFFICIAL_RESEARCH_DATASET",
                         )
                     )
                     db.flush()
                     bom = BOM(
-                        product_id=prod_id,
-                        product_name=f"{current_product} [Disassembly]",
-                        product_description=f"{desc} — Empirical mass-only disassembly BOM (origins & costs require user entry).",
+                        product_id=pid,
+                        product_name=full_title[:250],
+                        product_description=f"{cat_label} — Empirical mass & component breakdown (cost=NULL, origin=UNKNOWN).",
                         hs_code=hs_code,
                         currency="USD",
                         source_dataset="Figshare DOI:10.6084/m9.figshare.12513695",
                         verification_status="OFFICIAL_RESEARCH_DATASET",
-                        is_sample=True,
-                        notes="Empirical disassembly mass data (Babbitt et al., Scientific Data 2020). Missing supplier, origin, and cost fields are intentionally NULL/UNKNOWN.",
+                        data_quality_tag="PUBLIC_RESEARCH_DATA",
+                        is_sample=False,
+                        notes="Disassembly_Detail_June2020.xlsx (Babbitt et al., 2020). Missing commercial cost/origin fields preserved as NULL/UNKNOWN.",
                     )
                     db.add(bom)
                     db.flush()
-                    for c in components:
+                    for c in comps:
                         db.add(BOMComponent(bom_id=bom.bom_id, **c))
-                    db.commit()
-                    created += 1
+                    added += 1
+                db.commit()
 
-        return created
+        # 2. Reconcile any remaining products from Product_Bill_of_Materials_June2020.xlsx (95 products total)
+        if pbom_path.exists():
+            xl2 = pd.ExcelFile(pbom_path)
+            mat_cols = [
+                "Aluminum", "Copper", "Steel", "Plastic", "Li-ion battery", "PCB",
+                "Flat panel glass", "CRT glass", "Other glass", "Other metals", "Others",
+            ]
+            for sheet_name in xl2.sheet_names:
+                key = sheet_name.strip().lower()
+                if key in {"summary", "references"}:
+                    continue
+                hs_code, cat_label = FIGSHARE_SHEET_HS.get(key, ("854370", sheet_name.strip()))
+                df = pd.read_excel(xl2, sheet_name=sheet_name)
 
-    def ingest_pcb_bom_library(self, db: Session) -> int:
-        """Import open-source hardware PCB BOM examples from GitHub Chiragb16/PCB-BOM-LIBRARY."""
-        if not PCB_RAW_DIR.exists():
-            return 0
-        targets = [
-            ("gateway.csv", "IoT Gateway PCB Assembly (ESP32-WROOM)", "851762"),
-            ("power.csv", "Embedded Power Distribution PCB", "850440"),
-        ]
-        created = 0
-        for fname, title, hs_code in targets:
-            fpath = PCB_RAW_DIR / fname
-            if not fpath.exists() or db.query(BOM).filter(BOM.product_name == title).first():
+                header_idx = None
+                for idx, row in df.iterrows():
+                    vals = [str(v).strip().lower() for v in row.values]
+                    if "product name" in vals:
+                        header_idx = idx
+                        break
+                if header_idx is None:
+                    continue
+
+                headers = [str(v).strip() for v in df.iloc[header_idx].values]
+                sub = df.iloc[header_idx + 1 :].copy()
+                sub.columns = headers
+
+                for _, row in sub.iterrows():
+                    pname = str(row.get("Product name") or "").strip()
+                    if not pname or pname.lower() in {"nan", "average", "maximum", "minimum", "total"}:
+                        continue
+                    norm_name = pname.lower()
+                    if norm_name in existing_names:
+                        continue
+
+                    comps = []
+                    for mc in mat_cols:
+                        if mc in sub.columns:
+                            raw_val = row.get(mc)
+                            try:
+                                mval = float(raw_val) if pd.notna(raw_val) else 0.0
+                            except Exception:
+                                mval = 0.0
+                            if mval > 0:
+                                comps.append(
+                                    {
+                                        "component_name": f"{mc} Fraction",
+                                        "hs_code": _guess_component_hs(mc),
+                                        "component_cost": None,
+                                        "currency": "USD",
+                                        "quantity": 1.0,
+                                        "unit": "fraction",
+                                        "component_mass": round(mval, 3),
+                                        "mass_unit": "g",
+                                        "material": mc,
+                                        "origin_status": "UNKNOWN",
+                                        "evidence_reference": f"Figshare DOI 10.6084/m9.figshare.12513695 ({sheet_name.strip()} BOM)",
+                                        "verification_status": "OFFICIAL_RESEARCH_DATASET",
+                                    }
+                                )
+                    if not comps:
+                        continue
+                    existing_names.add(norm_name)
+                    pid = str(uuid.uuid4())
+                    full_title = f"{pname} [Material BOM]"
+                    db.add(
+                        Product(
+                            product_id=pid,
+                            product_name=full_title[:250],
+                            product_description=f"{cat_label} — Material composition BOM from Product_Bill_of_Materials_June2020.xlsx.",
+                            hs_code=hs_code,
+                            category=cat_label,
+                            source_dataset="Figshare DOI:10.6084/m9.figshare.12513695",
+                            verification_status="OFFICIAL_RESEARCH_DATASET",
+                        )
+                    )
+                    db.flush()
+                    bom = BOM(
+                        product_id=pid,
+                        product_name=full_title[:250],
+                        product_description=f"{cat_label} — Reconciled empirical material BOM (cost=NULL, origin=UNKNOWN).",
+                        hs_code=hs_code,
+                        currency="USD",
+                        source_dataset="Figshare DOI:10.6084/m9.figshare.12513695",
+                        verification_status="OFFICIAL_RESEARCH_DATASET",
+                        data_quality_tag="PUBLIC_RESEARCH_DATA",
+                        is_sample=False,
+                        notes="Product_Bill_of_Materials_June2020.xlsx. Missing supplier/cost/origin fields preserved as NULL/UNKNOWN.",
+                    )
+                    db.add(bom)
+                    db.flush()
+                    for c in comps:
+                        db.add(BOMComponent(bom_id=bom.bom_id, **c))
+                    added += 1
+                db.commit()
+
+        total_fig = db.query(BOM).filter(BOM.source_dataset.like("%figshare%")).count()
+        return {"products_added": added, "total_figshare_boms": total_fig}
+
+    def ingest_transience_database(self, db: Session) -> Dict[str, int]:
+        """Download and ingest TRANSIENCE Product-Service Database (Zenodo 15517592, CC BY 4.0)."""
+        BOM_RAW_DIR.mkdir(parents=True, exist_ok=True)
+        dest = BOM_RAW_DIR / "TRANSIENCE_Product_Service_P_S_Database_v1.00.xlsx"
+        if not dest.exists() or dest.stat().st_size < 10000:
+            url = "https://zenodo.org/api/records/15517592/files/TRANSIENCE%20Product%20&%20Service%20(P&S)%20Database_v1.00.xlsx/content"
+            resp = requests.get(url, timeout=60, headers={"User-Agent": "TradeLens/2.0"})
+            resp.raise_for_status()
+            dest.write_bytes(resp.content)
+
+        sheet_hs_map = {
+            "MInventory_batteries": ("850760", "Batteries & Energy Storage"),
+            "MInventory_solar_pv": ("854143", "Solar PV Systems"),
+            "MInventory_wind_turbines": ("850231", "Wind Turbines"),
+            "MInventory_devices": ("847130", "Electronic Devices"),
+            "MInventory_steel_vehicles": ("870380", "Passenger Vehicles"),
+        }
+
+        existing = {b.product_name for b in db.query(BOM).filter(BOM.source_dataset.like("%zenodo:15517592%")).all()}
+        added = 0
+        xl = pd.ExcelFile(dest)
+
+        for sheet, (hs_code, category) in sheet_hs_map.items():
+            if sheet not in xl.sheet_names:
                 continue
-            components = []
-            with fpath.open("r", encoding="utf-8", errors="ignore") as f:
-                reader = csv.DictReader(f)
-                for row in reader:
-                    mpn = (row.get("MANUFACTURER_PART_NUMBER") or row.get("Mpn") or "").strip()
-                    val = (row.get("Value") or row.get("Comment") or mpn or "PCB Part").strip()
-                    qty_raw = (row.get("Qty") or "1").strip()
-                    try:
-                        qty = float(qty_raw) if float(qty_raw) > 0 else 1.0
-                    except Exception:
-                        qty = 1.0
-                    components.append(
+            df = pd.read_excel(xl, sheet_name=sheet)
+            if "Product" not in df.columns or "Material" not in df.columns:
+                continue
+
+            df["Product"] = df["Product"].ffill()
+            mass_col = next((c for c in df.columns if "Mass (kg) [2025]" in str(c)), None)
+
+            for prod_name, grp in df.groupby("Product", sort=False):
+                pname = f"{str(prod_name).strip()} [TRANSIENCE]"
+                if pname in existing or len(pname) < 12:
+                    continue
+                comps = []
+                for _, r in grp.iterrows():
+                    mgroup = str(r.get("Material Group") or "").strip()
+                    mat = str(r.get("Material") or "").strip()
+                    if not mat or mat.lower() == "nan":
+                        continue
+                    cname = f"{mgroup}: {mat}" if mgroup and mgroup.lower() != "nan" and mat.lower() == "total" else f"{mat} ({mgroup})"
+                    mval = None
+                    if mass_col and pd.notna(r.get(mass_col)):
+                        try:
+                            mval = round(float(r[mass_col]), 5)
+                        except Exception:
+                            mval = None
+                    if mval is not None and mval <= 0:
+                        continue
+                    comps.append(
                         {
-                            "component_name": f"{val} ({mpn})" if mpn and mpn != val else val,
-                            "mpn": mpn or None,
-                            "hs_code": "854239" if "ESP" in val.upper() or "IC" in val.upper() else "853224",
-                            "supplier_name": "DigiKey / LCSC (from PCB BOM Library)",
-                            "component_cost": None,  # Not provided in source CSV
+                            "component_name": cname[:250],
+                            "hs_code": _guess_component_hs(cname),
+                            "component_cost": None,
                             "currency": "USD",
-                            "quantity": qty,
-                            "unit": "pcs",
+                            "quantity": 1.0,
+                            "unit": "material_inventory",
+                            "component_mass": mval,
+                            "mass_unit": "kg",
+                            "material": mat[:120],
                             "origin_status": "UNKNOWN",
-                            "evidence_reference": f"github.com/Chiragb16/PCB-BOM-LIBRARY ({fname})",
-                            "verification_status": "OPEN_SOURCE_HARDWARE_BOM",
+                            "evidence_reference": f"Zenodo 15517592 TRANSIENCE v1.00 ({sheet})",
+                            "verification_status": "OFFICIAL_RESEARCH_DATASET",
                         }
                     )
-            if components:
-                prod_id = str(uuid.uuid4())
+                if not comps:
+                    continue
+                existing.add(pname)
+                pid = str(uuid.uuid4())
                 db.add(
                     Product(
-                        product_id=prod_id,
-                        product_name=title,
-                        product_description="Open-source PCB BOM imported from Chiragb16/PCB-BOM-LIBRARY.",
+                        product_id=pid,
+                        product_name=pname[:250],
+                        product_description=f"{category} — TRANSIENCE P&S Material Inventory v1.00 (CC BY 4.0).",
                         hs_code=hs_code,
-                        category="PCB Assembly",
-                        source_dataset="github:Chiragb16/PCB-BOM-LIBRARY",
-                        verification_status="OPEN_SOURCE_HARDWARE_BOM",
+                        category=category,
+                        source_dataset="zenodo:15517592/TRANSIENCE_v1.00",
+                        verification_status="OFFICIAL_RESEARCH_DATASET",
                     )
                 )
                 db.flush()
                 bom = BOM(
-                    product_id=prod_id,
-                    product_name=title,
-                    product_description="Open-source PCB BOM (component costs and legal origins require verification).",
+                    product_id=pid,
+                    product_name=pname[:250],
+                    product_description=f"{category} — Preserved kg inventory (no synthetic costs; origins UNKNOWN).",
                     hs_code=hs_code,
                     currency="USD",
-                    source_dataset="github:Chiragb16/PCB-BOM-LIBRARY",
-                    verification_status="OPEN_SOURCE_HARDWARE_BOM",
-                    is_sample=True,
-                    notes="Imported from GitHub Chiragb16/PCB-BOM-LIBRARY; missing prices/origins preserved as NULL/UNKNOWN.",
+                    source_dataset="zenodo:15517592/TRANSIENCE_v1.00",
+                    verification_status="OFFICIAL_RESEARCH_DATASET",
+                    data_quality_tag="PUBLIC_RESEARCH_DATA",
+                    is_sample=False,
+                    notes="Zenodo Record 15517592 (CC BY 4.0). Not a manufacturer-issued costed BOM.",
                 )
                 db.add(bom)
                 db.flush()
-                for c in components[:20]:
+                for c in comps:
                     db.add(BOMComponent(bom_id=bom.bom_id, **c))
-                db.commit()
-                created += 1
-        return created
+                added += 1
+            db.commit()
 
-    def seed_six_customs_demo_boms(self, db: Session) -> int:
-        """
-        Ensure all 6 required product categories have customs-ready illustrative BOMs
-        explicitly labeled ILLUSTRATIVE_DEMO (distinct from empirical research datasets).
-        """
-        demos = [
-            {
-                "product_name": "EV Lithium-Ion Battery Pack (48V/100Ah)",
-                "product_description": "Illustrative EV traction battery pack assembled in India for UK/US/CN compliance evaluation.",
-                "hs_code": "850760",
-                "category": "Energy Storage / EV",
-                "ex_works_price": 85000.0,
-                "fob_value": 85000.0,
-                "currency": "INR",
-                "components": [
-                    ("Battery cells", "850760", "CN", "CN", 40000.0, "Cell manufacturing and electrolyte filling", "NON_ORIGINATING", "Illustrative CN cell supplier invoice"),
-                    ("Circuit board (BMS PCB)", "853400", "JP", "JP", 10000.0, "PCB fabrication and SMT assembly", "NON_ORIGINATING", "Illustrative JP PCB datasheet"),
-                    ("Aluminum thermal casing", "761699", "IN", "IN", 15000.0, "Aluminum stamping and enclosure machining", "ORIGINATING", "Illustrative IN mill certificate"),
-                    ("Module welding, BMS integration & testing", "850760", "IN", "IN", 20000.0, "Laser tab welding, BMS firmware calibration & thermal testing", "ORIGINATING", "Illustrative IN assembly work order"),
-                ],
-            },
-            {
-                "product_name": "Enterprise Laptop Computer (14-inch)",
-                "product_description": "Illustrative portable automatic data processing machine (HS 8471.30).",
-                "hs_code": "847130",
-                "category": "Consumer Electronics",
-                "ex_works_price": 45000.0,
-                "fob_value": 45000.0,
-                "currency": "INR",
-                "components": [
-                    ("Processor & SoC Motherboard", "847330", "TW", "TW", 16000.0, "Semiconductor packaging & SMT motherboard assembly", "NON_ORIGINATING", "Illustrative TW semiconductor invoice"),
-                    ("IPS LCD Display Module", "852411", "CN", "CN", 8500.0, "TFT panel lamination", "NON_ORIGINATING", "Illustrative CN display invoice"),
-                    ("Li-ion Laptop Battery Pack", "850760", "IN", "IN", 4500.0, "Battery pack assembly & protection circuit", "ORIGINATING", "Illustrative IN supplier declaration"),
-                    ("Magnesium Chassis & Final System Integration", "847130", "IN", "IN", 16000.0, "CNC chassis fabrication, BIOS provisioning & burn-in", "ORIGINATING", "Illustrative IN manufacturing log"),
-                ],
-            },
-            {
-                "product_name": "Industrial 3-Phase AC Electric Motor (15 kW)",
-                "product_description": "Illustrative multi-phase AC electric motor (HS 8501.52).",
-                "hs_code": "850152",
-                "category": "Industrial Machinery",
-                "ex_works_price": 32000.0,
-                "fob_value": 32000.0,
-                "currency": "INR",
-                "components": [
-                    ("Electrical steel stator laminations", "722511", "IN", "IN", 9500.0, "Silicon steel stamping & annealing", "ORIGINATING", "Illustrative IN steel mill certificate"),
-                    ("Enameled copper winding wire", "854411", "IN", "IN", 7500.0, "Copper rod drawing & enamel insulation", "ORIGINATING", "Illustrative IN wire certificate"),
-                    ("Precision ball bearings", "848210", "DE", "DE", 3500.0, "Bearing grinding & raceway heat treatment", "NON_ORIGINATING", "Illustrative DE bearing invoice"),
-                    ("Cast-iron housing, rotor balancing & winding", "850300", "IN", "IN", 11500.0, "Sand casting, CNC machining, coil insertion & load testing", "ORIGINATING", "Illustrative IN factory job sheet"),
-                ],
-            },
-            {
-                "product_name": "Men's Woven Cotton Dress Shirt",
-                "product_description": "Illustrative woven cotton garment (HS 6205.20).",
-                "hs_code": "620520",
-                "category": "Textiles & Apparel",
-                "ex_works_price": 1200.0,
-                "fob_value": 1200.0,
-                "currency": "INR",
-                "components": [
-                    ("Combed cotton woven shirting fabric", "520832", "IN", "IN", 620.0, "Spinning, weaving & reactive dyeing in India", "ORIGINATING", "Illustrative IN textile mill declaration"),
-                    ("Interlining & polyester buttons", "392690", "CN", "CN", 80.0, "Button molding", "NON_ORIGINATING", "Illustrative CN trim invoice"),
-                    ("Cutting, stitching, finishing & inspection", "620520", "IN", "IN", 500.0, "Pattern cutting, multi-needle stitching & garment washing", "ORIGINATING", "Illustrative IN garment factory log"),
-                ],
-            },
-            {
-                "product_name": "Monocrystalline Solar PV Module (550W)",
-                "product_description": "Illustrative assembled photovoltaic solar panel (HS 8541.43).",
-                "hs_code": "854143",
-                "category": "Renewable Energy",
-                "ex_works_price": 14000.0,
-                "fob_value": 14000.0,
-                "currency": "INR",
-                "components": [
-                    ("Monocrystalline silicon solar cells", "854142", "CN", "CN", 6800.0, "Wafer doping & PERC cell fabrication", "NON_ORIGINATING", "Illustrative CN cell invoice"),
-                    ("Tempered low-iron solar glass", "700719", "IN", "IN", 2200.0, "Float glass tempering & AR coating", "ORIGINATING", "Illustrative IN glass certificate"),
-                    ("Anodized aluminum frame & EVA encapsulant", "761090", "IN", "IN", 2400.0, "Aluminum extrusion & anodizing", "ORIGINATING", "Illustrative IN extrusion certificate"),
-                    ("Stringing, vacuum lamination & EL testing", "854143", "IN", "IN", 2600.0, "Tabbing-stringing, lamination & flash testing", "ORIGINATING", "Illustrative IN module assembly log"),
-                ],
-            },
-            {
-                "product_name": "5G Smartphone Handset (128GB)",
-                "product_description": "Illustrative 5G cellular smartphone (HS 8517.13).",
-                "hs_code": "851713",
-                "category": "Consumer Electronics",
-                "ex_works_price": 22000.0,
-                "fob_value": 22000.0,
-                "currency": "INR",
-                "components": [
-                    ("AMOLED touchscreen display", "852491", "KR", "KR", 5500.0, "OLED deposition & digitizer bonding", "NON_ORIGINATING", "Illustrative KR display invoice"),
-                    ("5G RF & Application Processor SoC", "854231", "TW", "TW", 6200.0, "Wafer foundry & BGA packaging", "NON_ORIGINATING", "Illustrative TW chipset invoice"),
-                    ("Lithium-polymer battery", "850760", "IN", "IN", 1800.0, "Cell pouch assembly", "ORIGINATING", "Illustrative IN battery invoice"),
-                    ("PCBA SMT, enclosure & RF calibration", "851713", "IN", "IN", 8500.0, "Surface-mount assembly, final integration & SAR/RF testing", "ORIGINATING", "Illustrative IN EMS factory log"),
-                ],
-            },
-        ]
+        return {"products_added": added, "total_transience_boms": len(existing)}
 
+    def ingest_pcb_bom_library(self, db: Session) -> Dict[str, int]:
+        """Inspect ALL CSV, XLSX, and ODS files in Chiragb16/PCB-BOM-LIBRARY, deduplicate boards, and import unique BOMs."""
+        if not PCB_RAW_DIR.exists():
+            return {"files_scanned": 0, "unique_boards": 0, "duplicates_skipped": 0, "added": 0}
+
+        existing_boms = db.query(BOM).filter(BOM.source_dataset.like("%PCB-BOM-LIBRARY%")).all()
+        existing_titles = {b.product_name for b in existing_boms}
+
+        seen_board_hashes = set()
+        files_scanned = 0
+        duplicates_skipped = 0
         added = 0
-        for d in demos:
-            if db.query(BOM).filter(BOM.product_name == d["product_name"]).first():
+
+        data_files = sorted(
+            p for p in PCB_RAW_DIR.iterdir()
+            if p.is_file() and p.suffix.lower() in {".csv", ".xlsx", ".xls", ".ods"}
+        )
+
+        for fpath in data_files:
+            files_scanned += 1
+            rows: List[Dict[str, str]] = []
+            try:
+                if fpath.suffix.lower() == ".csv":
+                    with fpath.open("r", encoding="utf-8", errors="ignore") as f:
+                        rows = list(csv.DictReader(f))
+                elif fpath.suffix.lower() in {".xlsx", ".xls"}:
+                    df = pd.read_excel(fpath, dtype=str).fillna("")
+                    rows = df.to_dict(orient="records")
+                elif fpath.suffix.lower() == ".ods":
+                    raw_rows = _parse_ods_rows(fpath)
+                    if len(raw_rows) >= 2:
+                        hdr = [str(c).strip() for c in raw_rows[0]]
+                        for r in raw_rows[1:]:
+                            rows.append({hdr[i]: (r[i] if i < len(r) else "") for i in range(len(hdr))})
+            except Exception:
                 continue
-            prod_id = str(uuid.uuid4())
+
+            components: List[Dict[str, Any]] = []
+            sig_parts: List[str] = []
+            for row in rows:
+                norm_row = {str(k).strip().lower(): str(v).strip() for k, v in row.items() if k is not None}
+                mpn = norm_row.get("manufacturer_part_number") or norm_row.get("mpn") or norm_row.get("part") or ""
+                val = norm_row.get("value") or norm_row.get("comment") or norm_row.get("description") or norm_row.get("designator") or mpn
+                if not val or val.lower() == "nan":
+                    continue
+                qty_raw = norm_row.get("qty") or norm_row.get("quantity") or "1"
+                try:
+                    qty = float(re.sub(r"[^0-9.]", "", qty_raw) or "1")
+                    qty = qty if qty > 0 else 1.0
+                except Exception:
+                    qty = 1.0
+                sup = "DigiKey / LCSC" if any(k in norm_row for k in ("digikey", "digikey part number", "lcsc", "lcpc part number")) else None
+                sig_parts.append(f"{mpn or val}:{qty}")
+                components.append(
+                    {
+                        "component_name": (f"{val} ({mpn})" if mpn and mpn != val else val)[:250],
+                        "mpn": mpn[:120] if mpn else None,
+                        "hs_code": _guess_component_hs(val) or ("854239" if any(k in val.upper() for k in ("ESP", "STM", "IC", "MCU", "RTC")) else "853224"),
+                        "supplier_name": sup,
+                        "component_cost": None,
+                        "currency": "USD",
+                        "quantity": qty,
+                        "unit": "pcs",
+                        "origin_status": "UNKNOWN",
+                        "evidence_reference": f"github.com/Chiragb16/PCB-BOM-LIBRARY ({fpath.name})",
+                        "verification_status": "OPEN_SOURCE_HARDWARE_BOM",
+                    }
+                )
+
+            if not components:
+                continue
+            board_hash = hashlib.sha256("|".join(sorted(sig_parts)).encode("utf-8")).hexdigest()
+            if board_hash in seen_board_hashes:
+                duplicates_skipped += 1
+                continue
+            seen_board_hashes.add(board_hash)
+
+            board_title = f"PCB Board — {fpath.stem.strip()} [PCB-BOM-LIBRARY]"
+            if board_title in existing_titles or any(fpath.stem.lower() in t.lower() for t in existing_titles):
+                continue
+
+            stem_low = fpath.stem.lower()
+            hs_code = "851762" if ("gateway" in stem_low or "sim" in stem_low) else ("850440" if "power" in stem_low else "853400")
+            pid = str(uuid.uuid4())
             db.add(
                 Product(
-                    product_id=prod_id,
-                    product_name=d["product_name"],
-                    product_description=d["product_description"],
-                    hs_code=d["hs_code"],
-                    category=d["category"],
-                    source_dataset="TradeLens Illustrative Customs BOM",
-                    verification_status="ILLUSTRATIVE_DEMO",
+                    product_id=pid,
+                    product_name=board_title[:250],
+                    product_description=f"Open-source hardware PCB BOM parsed from {fpath.name}.",
+                    hs_code=hs_code,
+                    category="PCB Assembly",
+                    source_dataset="github:Chiragb16/PCB-BOM-LIBRARY",
+                    verification_status="OPEN_SOURCE_HARDWARE_BOM",
                 )
             )
             db.flush()
             bom = BOM(
-                product_id=prod_id,
-                product_name=d["product_name"],
-                product_description=d["product_description"],
-                hs_code=d["hs_code"],
-                final_product_value=d["ex_works_price"],
-                ex_works_price=d["ex_works_price"],
-                fob_value=d["fob_value"],
-                currency=d["currency"],
-                source_dataset="TradeLens Illustrative Customs BOM",
-                verification_status="ILLUSTRATIVE_DEMO",
-                is_sample=True,
-                notes="ILLUSTRATIVE SAMPLE DATA — Replace supplier/origin/cost entries with verified commercial invoices & CoOs for production rulings.",
+                product_id=pid,
+                product_name=board_title[:250],
+                product_description=f"Unique board from Chiragb16/PCB-BOM-LIBRARY ({fpath.name}; costs=NULL, origins=UNKNOWN).",
+                hs_code=hs_code,
+                currency="USD",
+                source_dataset="github:Chiragb16/PCB-BOM-LIBRARY",
+                verification_status="OPEN_SOURCE_HARDWARE_BOM",
+                data_quality_tag="PUBLIC_RESEARCH_DATA",
+                is_sample=False,
+                notes=f"Unique fingerprint {board_hash[:12]}. Preserves NULL cost & UNKNOWN legal origin.",
             )
             db.add(bom)
             db.flush()
-            for cname, chs, sup_c, orig_c, cost, proc, status, ev in d["components"]:
-                db.add(
-                    BOMComponent(
-                        bom_id=bom.bom_id,
-                        component_name=cname,
-                        hs_code=chs,
-                        supplier_country=sup_c,
-                        country_of_origin=orig_c,
-                        component_cost=cost,
-                        currency=d["currency"],
-                        quantity=1.0,
-                        unit="unit",
-                        manufacturing_process=proc,
-                        origin_status=status,
-                        evidence_reference=ev,
-                        verification_status="ILLUSTRATIVE_DEMO",
-                    )
-                )
+            for c in components:
+                db.add(BOMComponent(bom_id=bom.bom_id, **c))
             db.commit()
+            existing_titles.add(board_title)
             added += 1
-        return added
+
+        return {
+            "files_scanned": files_scanned,
+            "unique_boards": len(seen_board_hashes),
+            "duplicates_skipped": duplicates_skipped,
+            "added": added,
+        }
+
+    def seed_six_customs_demo_boms(self, db: Session) -> int:
+        """Deprecated hardcoded seeder retained as no-op to enforce zero synthetic/hardcoded production data."""
+        return 0
